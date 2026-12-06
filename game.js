@@ -265,13 +265,13 @@
       blocks: [],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
-        { x: 95, y: 520, w: 125, h: 26, style: 'ledge', pillar: false },
-        { x: 95, y: 420, w: 135, h: 26, style: 'ledge', pillar: true },
+        { x: 165, y: 520, w: 125, h: 26, style: 'ledge', pillar: false },
+        { x: 75, y: 420, w: 135, h: 26, style: 'ledge', pillar: true },
         { x: 230, y: 315, w: 215, h: 24, style: 'bridge', optical: true, pillar: true },
         { x: 590, y: 185, w: 80, h: 265, style: 'ledge', pillar: false },
         { x: 1030, y: 520, w: 125, h: 26, style: 'ledge', pillar: false },
         { x: 980, y: 420, w: 130, h: 26, style: 'ledge', pillar: false },
-        { x: 780, y: 315, w: 215, h: 24, style: 'bridge', optical: true, pillar: true }
+        { x: 745, y: 315, w: 250, h: 24, style: 'bridge', optical: true, pillar: true }
       ],
       crystals: [],
       gears: [
@@ -369,21 +369,21 @@
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
-      energyPedestal: { x: 580, y: 495, w: 42, h: 52 },
+      energyPedestal: { x: 580, y: 510, w: 42, h: 52 },
       blocks: [{ id: 'B1', x: 705, y: 620, w: 44, h: 44 }],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 145, y: 528, w: 140, h: 26, style: 'ledge', pillar: false },
         { x: 75, y: 425, w: 150, h: 28, style: 'bridge', pillar: true },
-        { x: 430, y: 495, w: 340, h: 28, style: 'bridge', pillar: true },
-        { x: 855, y: 520, w: 145, h: 26, style: 'ledge', pillar: true },
-        { x: 865, y: 390, w: 150, h: 26, style: 'ledge', pillar: false }
+        { x: 430, y: 510, w: 340, h: 28, style: 'bridge', pillar: true },
+        { x: 785, y: 530, w: 135, h: 26, style: 'ledge', pillar: true },
+        { x: 865, y: 410, w: 150, h: 26, style: 'ledge', pillar: false }
       ],
       crystals: [
         { id: 'C1', x: 145, y: 425, scale: 1.05 },
         { id: 'C2', x: 215, y: 528, scale: 1.0 },
-        { id: 'C3', x: 940, y: 390, scale: 1.1 },
-        { id: 'C4', x: 928, y: 520, scale: 1.0 }
+        { id: 'C3', x: 940, y: 410, scale: 1.1 },
+        { id: 'C4', x: 855, y: 530, scale: 1.0 }
       ],
       gears: [
         { x: 290, y: 225, radius: 58, teeth: 14, hue: 'copper' },
@@ -404,7 +404,7 @@
       ],
       conduits: [
         [[145, 425], [145, 290], [528, 290]],
-        [[601, 495], [601, 310]],
+        [[601, 510], [601, 310]],
         [[675, 290], [1175, 290], [1175, 530]]
       ]
     },
@@ -494,8 +494,8 @@
         { x: 210, y: 455, w: 480, h: 24, style: 'bridge', pillar: false },
         { x: 760, y: 455, w: 260, h: 24, style: 'bridge', pillar: false },
         { x: 245, y: 370, w: 110, h: 24, style: 'ledge', pillar: false },
-        { x: 150, y: 285, w: 690, h: 24, style: 'bridge', pillar: false },
-        { x: 685, y: 538, w: 110, h: 24, style: 'ledge', pillar: false },
+        { x: 335, y: 285, w: 505, h: 24, style: 'bridge', pillar: false },
+        { x: 655, y: 538, w: 95, h: 24, style: 'ledge', pillar: false },
         { x: 350, y: 479, w: 28, h: 141, style: 'ledge', pillar: false },
         { x: 465, y: 309, w: 28, h: 146, style: 'ledge', pillar: false },
         { x: 965, y: 479, w: 28, h: 141, style: 'ledge', pillar: false }
@@ -615,7 +615,7 @@
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 175, y: 525, w: 120, h: 26, style: 'ledge', pillar: false },
         { x: 605, y: 375, w: 170, h: 26, style: 'bridge', pillar: true },
-        { x: 835, y: 440, w: 215, h: 24, style: 'bridge', optical: true, pillar: false }
+        { x: 820, y: 440, w: 230, h: 24, style: 'bridge', optical: true, pillar: false }
       ],
       crystals: [
         { id: 'C1', x: 455, y: 455, scale: 1.05 },
@@ -3135,11 +3135,12 @@
       ctx.fill();
       ctx.restore();
 
-      // Ground contact shadow
+      // Surface contact shadow (floor or ceiling when gravity inverted)
       if (this.onGround) {
+        const shadowY = this.gravityDir < 0 ? this.y - 1 : this.feetY + 1;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.44)';
         ctx.beginPath();
-        ctx.ellipse(cx, this.feetY + 1, 13, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, shadowY, 13, 3.5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -3623,6 +3624,8 @@
       const btnPauseLevels = document.getElementById('btn-pause-levels');
       btnPauseLevels.addEventListener('click', () => {
         this.triggerButtonFeedback(btnPauseLevels);
+        this.stopTimer();
+        this.clearTemporaryGameplayState();
         this.setState(GAME_STATES.LEVEL_SELECT);
       });
 
@@ -5427,7 +5430,14 @@
       this.cavern.renderStatic(ctx);
 
       // 2. Static conduit illumination
-      const conduitCount = this.puzzleSolved ? 5 : this.collectedCount;
+      const conduitCount =
+        this.activeLevel.puzzleType === 'castle_finale'
+          ? this.laserSolved
+            ? 5
+            : 0
+          : this.puzzleSolved
+            ? 5
+            : this.collectedCount;
       this.cavern.renderConduitPulses(ctx, this.activeLevel, conduitCount);
 
       // 2B. Hazard zones, moving platforms, terminals, pedestals, memory pillars, maze keys
