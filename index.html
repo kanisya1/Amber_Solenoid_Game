@@ -22,19 +22,17 @@
           <span class="badge-code" id="hud-chamber-code">G0708-01</span>
           <span class="badge-title" id="hud-chamber-name">The Awakening Conduit</span>
         </div>
-        <div class="hud-pill stat-pill" title="Activated Pressure Switches">
-          <span class="switch-dot" id="hud-switch-dot" aria-hidden="true"></span>
-          <span class="stat-label">SWITCHES</span>
-          <span class="stat-value" id="hud-switches">0 / 1</span>
-        </div>
-        <div class="hud-pill stat-pill" title="Resonated Amber Crystals">
+        <div class="hud-pill stat-pill" title="Collected Amber Crystals">
           <span class="crystal-icon" aria-hidden="true"></span>
-          <span class="stat-label">CRYSTALS</span>
-          <span class="stat-value" id="hud-crystals">0 / 3</span>
+          <span class="stat-value" id="hud-crystals">Crystals: 0/5</span>
         </div>
         <div class="hud-pill stat-pill" title="Chamber Elapsed Time">
           <span class="stat-label">TIME</span>
           <span class="stat-value mono" id="hud-timer">00:00</span>
+        </div>
+        <div class="hud-pill stat-pill" title="Best Completion Time">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value mono" id="hud-best-time">--:--</span>
         </div>
       </div>
 
@@ -66,14 +64,14 @@
       </div>
     </header>
 
-    <!-- Short Solenoid Instruction Banner -->
+    <!-- Short Solenoid / Level Instruction Banner -->
     <div id="solenoid-instruction" class="solenoid-instruction hidden" role="status" aria-live="polite">
       Press E to activate the Solenoid.
     </div>
 
-    <!-- Puzzle Solved Toast / Banner -->
+    <!-- Crystal / Puzzle Status Toast Banner -->
     <div id="puzzle-banner" class="puzzle-banner hidden" role="status" aria-live="polite">
-      Puzzle Solved!
+      Energy Door Unlocked!
     </div>
 
     <!-- Subtle Contextual Prompt Banner -->
@@ -90,7 +88,7 @@
         <div class="eyebrow">SECTOR G0708 // SUBTERRANEAN RESONANCE FACILITY</div>
         <h1 class="game-title">G0708: AMBER SOLENOID</h1>
         <p class="game-subtitle">
-          Awaken the ancient amber caverns. Activate magnetic solenoids, guide blocks onto pressure switches, unseal amber doors, and conquer all 10 chambers.
+          Awaken the ancient amber caverns. Gather glowing energy crystals, activate magnetic solenoids, redirect laser mirrors, and conquer all 10 chambers.
         </p>
 
         <nav class="title-actions" aria-label="Main Menu Navigation">
@@ -119,7 +117,7 @@
         </nav>
 
         <div class="title-footer">
-          <span class="phase-tag">PHASE 5 // SOLENOID POWER &amp; EXIT</span>
+          <span class="phase-tag">PHASE 7 // 10 UNIQUE CHALLENGES</span>
           <span class="divider-dot">•</span>
           <span>10 PLAYABLE CHAMBERS</span>
           <span class="divider-dot">•</span>
@@ -183,7 +181,7 @@
             <ul class="key-list">
               <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> <kbd>▶</kbd> <span>Walk &amp; push magnetic blocks</span></li>
               <li><kbd>Space</kbd> (or <kbd>W</kbd> / <kbd>▲</kbd>) <span>Jump across ledges &amp; blocks</span></li>
-              <li><kbd>E</kbd> or <kbd>Enter</kbd> <span>Toggle solenoid switch / attune crystal / enter gate</span></li>
+              <li><kbd>E</kbd> / <kbd>G</kbd> or <kbd>Enter</kbd> <span>Interact, rotate mirrors, play runes, or flip gravity</span></li>
               <li><kbd>R</kbd> <span>Reset current chamber</span></li>
               <li><kbd>P</kbd> or <kbd>Esc</kbd> <span>Pause / resume game</span></li>
             </ul>
@@ -194,14 +192,14 @@
             <ul class="key-list">
               <li><span class="touch-chip">◀ ▶</span> <span>Walk &amp; push magnetic blocks</span></li>
               <li><span class="touch-chip">▲</span> <span>Jump with responsive buffering</span></li>
-              <li><span class="touch-chip">⚡</span> <span>Activate solenoid switch, crystal, or gate</span></li>
+              <li><span class="touch-chip">⚡</span> <span>Activate solenoid switch, rotate mirror, or enter gate</span></li>
               <li><span class="touch-chip">EXIT</span> <span>Safely save progress &amp; return to Main Menu</span></li>
             </ul>
           </div>
         </div>
 
         <div class="briefing-note">
-          <strong>OBJECTIVE:</strong> Activate the Solenoid power switch (press <kbd>E</kbd> or click <strong>INTERACT</strong>) to pull magnetic blocks with the magnetic field—or push blocks manually—onto every pressure switch. When all switches activate, the amber door opens (<strong>Puzzle Solved!</strong>) so you can enter the Exit Gate.
+          <strong>OBJECTIVE:</strong> Master 10 unique chambers—from Crystal Energy Collection, Laser Avoidance, Mirror Reflection &amp; Moving Lifts to Memory Runes, Stone Mazes, Gravity Inversion, and the Ancient Castle Citadel Finale!
         </div>
       </div>
     </section>
@@ -259,7 +257,7 @@
           <div class="setting-row setting-danger-row">
             <div class="setting-info">
               <h3>SAVED PROGRESS</h3>
-              <p id="reset-progress-status">Saved level unlocks persist automatically in browser storage.</p>
+              <p id="reset-progress-status">Saved level unlocks and best times persist automatically in browser storage.</p>
             </div>
             <button id="btn-reset-progress" class="btn btn-danger btn-sm" type="button">
               RESET PROGRESS
@@ -317,8 +315,8 @@
 
           <div class="credit-block">
             <span class="credit-role">BUILD STATUS</span>
-            <strong class="credit-val">Phase 5: Solenoid Power &amp; Exit System</strong>
-            <span class="credit-sub">10 Playable Chambers • Persistent Save System</span>
+            <strong class="credit-val">Phase 7: 10 Unique Chamber Challenges</strong>
+            <span class="credit-sub">10 Distinct Mechanics • Persistent Progress &amp; Timers</span>
           </div>
         </div>
       </div>
@@ -382,8 +380,12 @@
             <span class="stat-value mono" id="complete-time">00:00</span>
           </div>
           <div class="complete-stat">
+            <span class="stat-label">BEST TIME</span>
+            <span class="stat-value mono" id="complete-best-time">--:--</span>
+          </div>
+          <div class="complete-stat">
             <span class="stat-label">CRYSTALS</span>
-            <span class="stat-value" id="complete-crystals">0 / 3</span>
+            <span class="stat-value" id="complete-crystals">0 / 5</span>
           </div>
           <div class="complete-stat">
             <span class="stat-label">CHAMBER</span>

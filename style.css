@@ -151,22 +151,6 @@ body {
   box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
 }
 
-.switch-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #a14820;
-  border: 1px solid rgba(255, 209, 102, 0.45);
-  box-shadow: 0 0 6px rgba(161, 72, 32, 0.6);
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
-
-.switch-dot.active {
-  background: #52d18a;
-  border-color: #bbf7d0;
-  box-shadow: 0 0 10px rgba(82, 209, 138, 0.85);
-}
-
 .stat-label {
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -1096,12 +1080,12 @@ kbd,
 }
 
 .confirm-overlay {
-  z-index: 45;
+  z-index: 50;
 }
 
 .complete-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   margin-bottom: 18px;
 }
