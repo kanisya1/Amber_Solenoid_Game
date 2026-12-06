@@ -1,6 +1,6 @@
 /* ==========================================================================
-   G0708 - AMBER SOLENOID
-   Phase 1: Responsive Canvas Engine, Ancient Amber Cavern & State Foundation
+   G0708: AMBER SOLENOID
+   Phase 1 & 2: Canvas Engine, Ancient Amber Cavern, Main Menu & Navigation
    ========================================================================== */
 
 (() => {
@@ -10,7 +10,7 @@
      1. ENGINE & PHYSICS CONFIGURATION
      ------------------------------------------------------------------------ */
   const CONFIG = Object.freeze({
-    TITLE: 'G0708 - AMBER SOLENOID',
+    TITLE: 'G0708: AMBER SOLENOID',
     LOGICAL_WIDTH: 1280,
     LOGICAL_HEIGHT: 720,
     MAX_DT: 0.05,
@@ -27,13 +27,17 @@
     COYOTE_TIME: 0.11,
     JUMP_BUFFER: 0.12,
     CRYSTAL_INTERACT_RADIUS: 68,
-    GATE_INTERACT_RADIUS: 64
+    GATE_INTERACT_RADIUS: 64,
+    STORAGE_SETTINGS_KEY: 'g0708_amber_solenoid_settings_v1',
+    STORAGE_PROGRESS_KEY: 'g0708_amber_solenoid_progress_v1'
   });
 
   const GAME_STATES = Object.freeze({
     TITLE: 'TITLE',
     LEVEL_SELECT: 'LEVEL_SELECT',
-    CONTROLS: 'CONTROLS',
+    HOW_TO_PLAY: 'HOW_TO_PLAY',
+    SETTINGS: 'SETTINGS',
+    CREDITS: 'CREDITS',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
     CHAMBER_COMPLETE: 'CHAMBER_COMPLETE'
@@ -280,16 +284,47 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. PROCEDURAL WEB AUDIO ENGINE (Zero external audio dependencies)
+     4. PROCEDURAL WEB AUDIO ENGINE (SFX + Subterranean Ambient Music)
      ------------------------------------------------------------------------ */
   class SoundEngine {
     constructor() {
       this.ctx = null;
-      this.enabled = true;
+      this.soundEnabled = true;
+      this.musicEnabled = true;
+      this.musicNodes = null;
+      this.musicTimer = null;
+      this.loadPreferences();
+    }
+
+    loadPreferences() {
+      try {
+        const raw = localStorage.getItem(CONFIG.STORAGE_SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.soundEnabled === 'boolean') this.soundEnabled = parsed.soundEnabled;
+          if (typeof parsed.musicEnabled === 'boolean') this.musicEnabled = parsed.musicEnabled;
+        }
+      } catch (_) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    savePreferences() {
+      try {
+        localStorage.setItem(
+          CONFIG.STORAGE_SETTINGS_KEY,
+          JSON.stringify({
+            soundEnabled: this.soundEnabled,
+            musicEnabled: this.musicEnabled
+          })
+        );
+      } catch (_) {
+        // Ignore storage errors
+      }
     }
 
     unlock() {
-      if (!this.enabled) return;
+      if (!this.soundEnabled && !this.musicEnabled) return;
       try {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -298,21 +333,116 @@
           }
         }
         if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
+          this.ctx.resume().then(() => this.syncMusic()).catch(() => {});
+        } else {
+          this.syncMusic();
         }
       } catch (_) {
         // Ignore audio restrictions in headless/restricted environments
       }
     }
 
-    toggle() {
-      this.enabled = !this.enabled;
-      if (this.enabled) this.unlock();
-      return this.enabled;
+    toggleSound() {
+      this.soundEnabled = !this.soundEnabled;
+      this.savePreferences();
+      if (this.soundEnabled) this.unlock();
+      return this.soundEnabled;
     }
 
-    playTone(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
-      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+    toggleMusic() {
+      this.musicEnabled = !this.musicEnabled;
+      this.savePreferences();
+      if (this.musicEnabled) {
+        this.unlock();
+      }
+      this.syncMusic();
+      return this.musicEnabled;
+    }
+
+    syncMusic() {
+      if (!this.ctx) return;
+      if (this.musicEnabled && this.ctx.state === 'running') {
+        this.startMusicLoop();
+      } else {
+        this.stopMusicLoop();
+      }
+    }
+
+    startMusicLoop() {
+      if (this.musicNodes || !this.ctx || this.ctx.state !== 'running') return;
+      try {
+        const now = this.ctx.currentTime;
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(0.032, now + 1.4);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, now);
+
+        const oscA = this.ctx.createOscillator();
+        oscA.type = 'sine';
+        oscA.frequency.setValueAtTime(110, now); // A2 warm cavern drone
+
+        const oscB = this.ctx.createOscillator();
+        oscB.type = 'triangle';
+        oscB.frequency.setValueAtTime(164.81, now); // E3 fifth harmonic
+
+        const padGainB = this.ctx.createGain();
+        padGainB.gain.setValueAtTime(0.45, now);
+
+        oscA.connect(filter);
+        oscB.connect(padGainB);
+        padGainB.connect(filter);
+        filter.connect(master);
+        master.connect(this.ctx.destination);
+
+        oscA.start(now);
+        oscB.start(now);
+
+        this.musicNodes = { master, oscA, oscB };
+
+        // Subtle periodic cavern harmonic chime while music is active
+        const chimeScale = [220, 277.18, 329.63, 440, 329.63, 277.18];
+        let step = 0;
+        this.musicTimer = setInterval(() => {
+          if (!this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          const freq = chimeScale[step % chimeScale.length];
+          step++;
+          this.playToneRaw(freq, 0.9, 'sine', 0.018, null);
+        }, 2600);
+      } catch (_) {
+        // Safe audio fallback
+      }
+    }
+
+    stopMusicLoop() {
+      if (this.musicTimer) {
+        clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      }
+      if (!this.musicNodes || !this.ctx) return;
+      try {
+        const { master, oscA, oscB } = this.musicNodes;
+        const now = this.ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        setTimeout(() => {
+          try {
+            oscA.stop();
+            oscB.stop();
+            oscA.disconnect();
+            oscB.disconnect();
+            master.disconnect();
+          } catch (_) {}
+        }, 400);
+      } catch (_) {}
+      this.musicNodes = null;
+    }
+
+    playToneRaw(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
+      if (!this.ctx || this.ctx.state !== 'running') return;
       try {
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
@@ -334,8 +464,17 @@
       }
     }
 
+    playTone(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
+      if (!this.soundEnabled) return;
+      this.playToneRaw(freq, duration, type, gainVal, slideTo);
+    }
+
     playClick() {
-      this.playTone(520, 0.06, 'triangle', 0.04, 380);
+      this.playTone(540, 0.065, 'triangle', 0.045, 390);
+    }
+
+    playLocked() {
+      this.playTone(145, 0.12, 'sawtooth', 0.035, 110);
     }
 
     playJump() {
@@ -357,6 +496,74 @@
       [220, 329.63, 440, 659.25].forEach((freq, idx) => {
         setTimeout(() => this.playTone(freq, 0.45, 'triangle', 0.07), idx * 75);
       });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     4B. PROGRESSION & FUTURE LEVEL UNLOCK MANAGER
+     Level 1 is unlocked initially; Levels 2-10 start locked and can be
+     unlocked sequentially in Phase 3+.
+     ------------------------------------------------------------------------ */
+  class ProgressionManager {
+    constructor() {
+      this.unlockedLevels = new Set([1]);
+      this.completedLevels = new Set();
+      this.load();
+    }
+
+    load() {
+      try {
+        const raw = localStorage.getItem(CONFIG.STORAGE_PROGRESS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.unlocked) && parsed.unlocked.length > 0) {
+            this.unlockedLevels = new Set(parsed.unlocked.map(Number));
+          }
+          if (Array.isArray(parsed.completed)) {
+            this.completedLevels = new Set(parsed.completed.map(Number));
+          }
+        }
+      } catch (_) {
+        // Fallback to default Level 1 unlocked
+      }
+      this.unlockedLevels.add(1);
+    }
+
+    save() {
+      try {
+        localStorage.setItem(
+          CONFIG.STORAGE_PROGRESS_KEY,
+          JSON.stringify({
+            unlocked: Array.from(this.unlockedLevels).sort((a, b) => a - b),
+            completed: Array.from(this.completedLevels).sort((a, b) => a - b)
+          })
+        );
+      } catch (_) {}
+    }
+
+    isUnlocked(levelId) {
+      return this.unlockedLevels.has(levelId);
+    }
+
+    isCompleted(levelId) {
+      return this.completedLevels.has(levelId);
+    }
+
+    unlockLevel(levelId) {
+      if (levelId >= 1 && levelId <= LEVEL_CONFIGS.length) {
+        this.unlockedLevels.add(levelId);
+        this.save();
+      }
+    }
+
+    markCompleted(levelId) {
+      this.completedLevels.add(levelId);
+      // Future Phase 3+: unlock next chamber when implemented
+      const next = LEVEL_CONFIGS.find((l) => l.id === levelId + 1);
+      if (next && next.implemented) {
+        this.unlockedLevels.add(next.id);
+      }
+      this.save();
     }
   }
 
@@ -465,7 +672,7 @@
       this.staticCanvas.height = height;
       this.staticCtx = this.staticCanvas.getContext('2d');
 
-      this.motes = this.createMotes(64);
+      this.motes = this.createMotes(92);
       this.lightShafts = [
         { x: 190, w: 120, tilt: 140, alpha: 0.08, speed: 0.45 },
         { x: 540, w: 165, tilt: 160, alpha: 0.095, speed: 0.35 },
@@ -1589,6 +1796,12 @@
   /* ------------------------------------------------------------------------
      8. MAIN GAME ENGINE & STATE MANAGEMENT SYSTEM
      ------------------------------------------------------------------------ */
+  const SVG_LOCK_CLOSED =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+  const SVG_LOCK_OPEN =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>';
+
   class AmberSolenoidEngine {
     constructor() {
       this.canvasStage = document.getElementById('canvas-stage');
@@ -1596,6 +1809,7 @@
       this.ctx = this.canvas.getContext('2d');
 
       this.sound = new SoundEngine();
+      this.progression = new ProgressionManager();
       this.input = new InputManager();
       this.cavern = new CavernRenderer(CONFIG.LOGICAL_WIDTH, CONFIG.LOGICAL_HEIGHT);
       this.player = new PlayerAutomaton(LEVEL_CONFIGS[0].spawn);
@@ -1617,6 +1831,7 @@
 
       this.cacheDOM();
       this.bindUIEvents();
+      this.syncSettingsUI();
       this.buildLevelRegistry();
       this.loadChamber(LEVEL_CONFIGS[0]);
       this.handleResize();
@@ -1641,9 +1856,14 @@
         btnPause: document.getElementById('btn-pause'),
         screenTitle: document.getElementById('screen-title'),
         screenLevels: document.getElementById('screen-levels'),
-        screenControls: document.getElementById('screen-controls'),
+        screenHowToPlay: document.getElementById('screen-how-to-play'),
+        screenSettings: document.getElementById('screen-settings'),
+        screenCredits: document.getElementById('screen-credits'),
         screenPause: document.getElementById('screen-pause'),
         screenComplete: document.getElementById('screen-complete'),
+        toggleSound: document.getElementById('toggle-sound'),
+        toggleMusic: document.getElementById('toggle-music'),
+        toggleTouchSetting: document.getElementById('toggle-touch-setting'),
         levelsGrid: document.getElementById('levels-grid'),
         inspCode: document.getElementById('insp-code'),
         inspStatus: document.getElementById('insp-status'),
@@ -1658,101 +1878,164 @@
       };
     }
 
-    bindUIEvents() {
-      const unlockAndClick = () => {
-        this.sound.unlock();
+    triggerButtonFeedback(el, isLocked = false) {
+      this.sound.unlock();
+      if (isLocked) {
+        this.sound.playLocked();
+      } else {
         this.sound.playClick();
-      };
+      }
+      if (el && el.classList) {
+        el.classList.remove('btn-clicked');
+        void el.offsetWidth;
+        el.classList.add('btn-clicked');
+      }
+    }
 
-      document.getElementById('btn-play').addEventListener('click', () => {
-        unlockAndClick();
-        this.startChamber(1);
-      });
-
-      document.getElementById('btn-levels').addEventListener('click', () => {
-        unlockAndClick();
+    bindUIEvents() {
+      // Main Menu Navigation Buttons
+      const btnPlay = document.getElementById('btn-play');
+      btnPlay.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnPlay);
         this.setState(GAME_STATES.LEVEL_SELECT);
       });
 
-      document.getElementById('btn-controls').addEventListener('click', () => {
-        unlockAndClick();
-        this.setState(GAME_STATES.CONTROLS);
+      const btnLevels = document.getElementById('btn-levels');
+      btnLevels.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnLevels);
+        this.setState(GAME_STATES.LEVEL_SELECT);
       });
 
-      document.getElementById('btn-levels-back').addEventListener('click', () => {
-        unlockAndClick();
-        this.setState(GAME_STATES.TITLE);
+      const btnHowToPlay = document.getElementById('btn-how-to-play');
+      btnHowToPlay.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnHowToPlay);
+        this.setState(GAME_STATES.HOW_TO_PLAY);
       });
 
-      document.getElementById('btn-controls-back').addEventListener('click', () => {
-        unlockAndClick();
-        this.setState(GAME_STATES.TITLE);
+      const btnSettings = document.getElementById('btn-settings');
+      btnSettings.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnSettings);
+        this.syncSettingsUI();
+        this.setState(GAME_STATES.SETTINGS);
       });
 
+      const btnCredits = document.getElementById('btn-credits');
+      btnCredits.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnCredits);
+        this.setState(GAME_STATES.CREDITS);
+      });
+
+      // Back to Main Menu Buttons
+      const backBindings = [
+        ['btn-levels-back', GAME_STATES.TITLE],
+        ['btn-how-to-play-back', GAME_STATES.TITLE],
+        ['btn-settings-back', GAME_STATES.TITLE],
+        ['btn-credits-back', GAME_STATES.TITLE]
+      ];
+      for (const [id, targetState] of backBindings) {
+        const el = document.getElementById(id);
+        el.addEventListener('click', () => {
+          this.triggerButtonFeedback(el);
+          this.setState(targetState);
+        });
+      }
+
+      // Level Launch
       this.dom.btnLaunchSelected.addEventListener('click', () => {
-        unlockAndClick();
         const cfg = LEVEL_CONFIGS.find((l) => l.id === this.selectedLevelId);
-        if (cfg && cfg.implemented) {
+        const unlocked = cfg && this.progression.isUnlocked(cfg.id);
+        if (cfg && unlocked && cfg.implemented) {
+          this.triggerButtonFeedback(this.dom.btnLaunchSelected);
           this.startChamber(cfg.id);
+        } else {
+          this.triggerButtonFeedback(this.dom.btnLaunchSelected, true);
         }
       });
 
-      this.dom.btnSound.addEventListener('click', () => {
-        const enabled = this.sound.toggle();
-        this.dom.soundIcon.textContent = enabled ? '♪' : '✕';
-        this.dom.btnSound.classList.toggle('active', enabled);
-        if (enabled) this.sound.playClick();
+      // Settings Screen Switches
+      this.dom.toggleSound.addEventListener('click', () => {
+        this.sound.toggleSound();
+        this.syncSettingsUI();
+        this.triggerButtonFeedback(this.dom.toggleSound);
       });
-      this.dom.btnSound.classList.add('active');
+
+      this.dom.toggleMusic.addEventListener('click', () => {
+        this.sound.toggleMusic();
+        this.syncSettingsUI();
+        this.triggerButtonFeedback(this.dom.toggleMusic);
+      });
+
+      this.dom.toggleTouchSetting.addEventListener('click', () => {
+        this.touchForced = !this.touchForced;
+        this.syncSettingsUI();
+        this.syncTouchVisibility();
+        this.triggerButtonFeedback(this.dom.toggleTouchSetting);
+      });
+
+      // HUD Buttons
+      this.dom.btnSound.addEventListener('click', () => {
+        this.sound.toggleSound();
+        this.syncSettingsUI();
+        this.triggerButtonFeedback(this.dom.btnSound);
+      });
 
       this.dom.btnTouchToggle.addEventListener('click', () => {
-        unlockAndClick();
         this.touchForced = !this.touchForced;
+        this.syncSettingsUI();
         this.syncTouchVisibility();
+        this.triggerButtonFeedback(this.dom.btnTouchToggle);
       });
 
       this.dom.btnRestart.addEventListener('click', () => {
-        unlockAndClick();
+        this.triggerButtonFeedback(this.dom.btnRestart);
         this.startChamber(this.activeLevel.id);
       });
 
       this.dom.btnPause.addEventListener('click', () => {
-        unlockAndClick();
+        this.triggerButtonFeedback(this.dom.btnPause);
         this.togglePause();
       });
 
-      document.getElementById('btn-resume').addEventListener('click', () => {
-        unlockAndClick();
+      // Pause & Complete Modals
+      const btnResume = document.getElementById('btn-resume');
+      btnResume.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnResume);
         this.setState(GAME_STATES.PLAYING);
       });
 
-      document.getElementById('btn-pause-restart').addEventListener('click', () => {
-        unlockAndClick();
+      const btnPauseRestart = document.getElementById('btn-pause-restart');
+      btnPauseRestart.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnPauseRestart);
         this.startChamber(this.activeLevel.id);
       });
 
-      document.getElementById('btn-pause-levels').addEventListener('click', () => {
-        unlockAndClick();
+      const btnPauseLevels = document.getElementById('btn-pause-levels');
+      btnPauseLevels.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnPauseLevels);
         this.setState(GAME_STATES.LEVEL_SELECT);
       });
 
-      document.getElementById('btn-pause-title').addEventListener('click', () => {
-        unlockAndClick();
+      const btnPauseTitle = document.getElementById('btn-pause-title');
+      btnPauseTitle.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnPauseTitle);
         this.setState(GAME_STATES.TITLE);
       });
 
-      document.getElementById('btn-replay').addEventListener('click', () => {
-        unlockAndClick();
+      const btnReplay = document.getElementById('btn-replay');
+      btnReplay.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnReplay);
         this.startChamber(this.activeLevel.id);
       });
 
-      document.getElementById('btn-complete-levels').addEventListener('click', () => {
-        unlockAndClick();
+      const btnCompleteLevels = document.getElementById('btn-complete-levels');
+      btnCompleteLevels.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnCompleteLevels);
         this.setState(GAME_STATES.LEVEL_SELECT);
       });
 
-      document.getElementById('btn-complete-title').addEventListener('click', () => {
-        unlockAndClick();
+      const btnCompleteTitle = document.getElementById('btn-complete-title');
+      btnCompleteTitle.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnCompleteTitle);
         this.setState(GAME_STATES.TITLE);
       });
 
@@ -1771,6 +2054,27 @@
         btn.addEventListener('pointercancel', (e) => setActive(false, e));
         btn.addEventListener('pointerleave', (e) => setActive(false, e));
       });
+    }
+
+    syncSettingsUI() {
+      const soundOn = this.sound.soundEnabled;
+      const musicOn = this.sound.musicEnabled;
+
+      // Sync HUD sound button
+      this.dom.soundIcon.textContent = soundOn ? '♪' : '✕';
+      this.dom.btnSound.classList.toggle('active', soundOn);
+
+      // Sync Settings switches
+      const updateSwitch = (el, active) => {
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-checked', String(active));
+        const label = el.querySelector('.toggle-label');
+        if (label) label.textContent = active ? 'ON' : 'OFF';
+      };
+
+      updateSwitch(this.dom.toggleSound, soundOn);
+      updateSwitch(this.dom.toggleMusic, musicOn);
+      updateSwitch(this.dom.toggleTouchSetting, this.touchForced);
     }
 
     observeResize() {
@@ -1796,23 +2100,33 @@
     buildLevelRegistry() {
       this.dom.levelsGrid.innerHTML = '';
       for (const lvl of LEVEL_CONFIGS) {
+        const unlocked = this.progression.isUnlocked(lvl.id);
+        const completed = this.progression.isCompleted(lvl.id);
+        const diffClass = `diff-${lvl.difficulty.toLowerCase()}`;
+
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `level-card${lvl.implemented ? '' : ' locked'}${lvl.id === this.selectedLevelId ? ' selected' : ''}`;
+        card.className = `level-card${unlocked ? '' : ' locked'}${lvl.id === this.selectedLevelId ? ' selected' : ''}`;
         card.dataset.levelId = String(lvl.id);
         card.setAttribute('role', 'listitem');
+        card.setAttribute('aria-label', `${lvl.code}: ${lvl.name}, ${lvl.difficulty}, ${unlocked ? 'Unlocked' : 'Locked'}`);
 
         card.innerHTML = `
-          <span class="level-card-code">${lvl.code}</span>
+          <div class="level-card-top">
+            <span class="level-card-code">${lvl.code}</span>
+            <span class="level-lock-icon ${unlocked ? 'unlocked' : ''}" title="${unlocked ? 'Unlocked' : 'Locked'}">
+              ${unlocked ? SVG_LOCK_OPEN : SVG_LOCK_CLOSED}
+            </span>
+          </div>
           <span class="level-card-name">${lvl.name}</span>
-          <span class="level-card-tag ${lvl.implemented ? 'tag-active' : 'tag-blueprint'}">
-            ${lvl.implemented ? 'ACTIVE' : 'BLUEPRINT'}
-          </span>
+          <div class="level-card-bottom">
+            <span class="difficulty-badge ${diffClass}">${lvl.difficulty}</span>
+            <span class="level-state-label">${completed ? 'CLEARED' : unlocked ? 'OPEN' : 'LOCKED'}</span>
+          </div>
         `;
 
         card.addEventListener('click', () => {
-          this.sound.unlock();
-          this.sound.playClick();
+          this.triggerButtonFeedback(card, !unlocked);
           this.selectLevelCard(lvl.id);
         });
 
@@ -1824,6 +2138,8 @@
     selectLevelCard(levelId) {
       this.selectedLevelId = levelId;
       const cfg = LEVEL_CONFIGS.find((l) => l.id === levelId) || LEVEL_CONFIGS[0];
+      const unlocked = this.progression.isUnlocked(cfg.id);
+      const completed = this.progression.isCompleted(cfg.id);
 
       const cards = this.dom.levelsGrid.querySelectorAll('.level-card');
       cards.forEach((c) => {
@@ -1831,26 +2147,36 @@
       });
 
       this.dom.inspCode.textContent = cfg.code;
-      this.dom.inspStatus.textContent = cfg.implemented
-        ? 'ACTIVE FOUNDATION CHAMBER'
-        : 'CONFIGURED BLUEPRINT (PHASE 2+)';
+      if (!unlocked) {
+        this.dom.inspStatus.textContent = 'LOCKED // COMPLETE PRIOR CHAMBER';
+      } else if (!cfg.implemented) {
+        this.dom.inspStatus.textContent = 'UNLOCKED // UPCOMING PHASE';
+      } else {
+        this.dom.inspStatus.textContent = completed ? 'CLEARED // REPLAYABLE' : 'UNLOCKED // READY TO ENTER';
+      }
+
       this.dom.inspName.textContent = cfg.name;
       this.dom.inspDesc.textContent = cfg.description;
 
       this.dom.inspMeta.innerHTML = [
         `SECTOR: ${cfg.sector}`,
+        `DIFFICULTY: ${cfg.difficulty.toUpperCase()}`,
         `DEPTH: -${cfg.depthMeters}m`,
         `CRYSTALS: ${cfg.crystalTarget}`,
-        `SOLENOIDS: ${cfg.solenoidCount}`,
-        `DIFFICULTY: ${cfg.difficulty.toUpperCase()}`
+        `SOLENOIDS: ${cfg.solenoidCount}`
       ]
         .map((txt) => `<span class="meta-chip">${txt}</span>`)
         .join('');
 
-      this.dom.btnLaunchSelected.disabled = !cfg.implemented;
-      this.dom.btnLaunchSelected.textContent = cfg.implemented
-        ? `LAUNCH ${cfg.code}`
-        : `${cfg.code} LOCKED (BLUEPRINT READY)`;
+      const canLaunch = unlocked && cfg.implemented;
+      this.dom.btnLaunchSelected.disabled = !canLaunch;
+      if (!unlocked) {
+        this.dom.btnLaunchSelected.textContent = `LOCKED (${cfg.code})`;
+      } else if (!cfg.implemented) {
+        this.dom.btnLaunchSelected.textContent = `${cfg.code} (PHASE 3+)`;
+      } else {
+        this.dom.btnLaunchSelected.textContent = `ENTER LEVEL ${String(cfg.id).padStart(2, '0')}`;
+      }
     }
 
     loadChamber(levelConfig) {
@@ -1868,7 +2194,7 @@
 
     startChamber(levelId) {
       const cfg = LEVEL_CONFIGS.find((l) => l.id === levelId && l.implemented);
-      if (!cfg) return;
+      if (!cfg || !this.progression.isUnlocked(cfg.id)) return;
       this.loadChamber(cfg);
       this.setState(GAME_STATES.PLAYING);
     }
@@ -1878,7 +2204,9 @@
 
       this.dom.screenTitle.classList.toggle('hidden', newState !== GAME_STATES.TITLE);
       this.dom.screenLevels.classList.toggle('hidden', newState !== GAME_STATES.LEVEL_SELECT);
-      this.dom.screenControls.classList.toggle('hidden', newState !== GAME_STATES.CONTROLS);
+      this.dom.screenHowToPlay.classList.toggle('hidden', newState !== GAME_STATES.HOW_TO_PLAY);
+      this.dom.screenSettings.classList.toggle('hidden', newState !== GAME_STATES.SETTINGS);
+      this.dom.screenCredits.classList.toggle('hidden', newState !== GAME_STATES.CREDITS);
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
       this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
 
@@ -1888,6 +2216,10 @@
       if (newState !== GAME_STATES.PLAYING) {
         this.dom.promptBanner.classList.add('hidden');
         this.input.clearTouch();
+      }
+
+      if (newState === GAME_STATES.LEVEL_SELECT) {
+        this.buildLevelRegistry();
       }
 
       this.syncTouchVisibility();
@@ -2036,6 +2368,7 @@
     }
 
     completeChamber() {
+      this.progression.markCompleted(this.activeLevel.id);
       this.dom.completeTime.textContent = formatTime(this.elapsedTime);
       this.dom.completeCrystals.textContent = `${this.resonatedCount} / ${this.activeLevel.crystalTarget}`;
       this.dom.completeCode.textContent = this.activeLevel.code;
@@ -2043,7 +2376,7 @@
     }
 
     loop(now) {
-      const dt = Math.min((now - this.lastFrameTime) / 1000, CONFIG.MAX_DT);
+      const dt = Math.max(0, Math.min((now - this.lastFrameTime) / 1000, CONFIG.MAX_DT));
       this.lastFrameTime = now;
       this.globalTime += dt;
 
@@ -2053,6 +2386,15 @@
         this.updateGameplay(dt);
       } else if (this.state === GAME_STATES.PAUSED && this.input.justPressed.pause) {
         this.togglePause();
+      } else if (
+        this.input.justPressed.pause &&
+        (this.state === GAME_STATES.LEVEL_SELECT ||
+          this.state === GAME_STATES.HOW_TO_PLAY ||
+          this.state === GAME_STATES.SETTINGS ||
+          this.state === GAME_STATES.CREDITS)
+      ) {
+        this.sound.playClick();
+        this.setState(GAME_STATES.TITLE);
       }
 
       // Always animate ambient cavern environment (even behind title & menus)

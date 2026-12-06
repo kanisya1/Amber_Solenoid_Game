@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0d0907">
-  <meta name="description" content="G0708 - AMBER SOLENOID: A 2D puzzle adventure set inside an ancient amber cavern of glowing crystals, carved stone platforms, and brass solenoid machinery.">
-  <title>G0708 - AMBER SOLENOID</title>
+  <meta name="description" content="G0708: AMBER SOLENOID - A 2D puzzle adventure set inside an ancient amber cavern of glowing crystals, carved stone platforms, and brass solenoid machinery.">
+  <title>G0708: AMBER SOLENOID</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23120c08'/%3E%3Cpolygon points='32,6 48,22 44,54 20,54 16,22' fill='%23f59e0b' stroke='%23ffd166' stroke-width='2.5'/%3E%3Cpolygon points='32,12 41,24 38,48 26,48 23,24' fill='%23ffe29a' opacity='0.75'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="game-shell">
     <div id="canvas-stage">
-      <canvas id="game-canvas" aria-label="G0708 - Amber Solenoid Game Viewport"></canvas>
+      <canvas id="game-canvas" aria-label="G0708: Amber Solenoid Game Viewport"></canvas>
     </div>
 
-    <!-- In-Game HUD -->
+    <!-- In-Game HUD (Preserved from Phase 1) -->
     <header id="hud" class="hud hidden" aria-label="Game Heads-Up Display">
       <div class="hud-group hud-left">
         <div class="hud-pill chamber-badge">
@@ -34,9 +34,9 @@
       </div>
 
       <div class="hud-group hud-right">
-        <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound FX">
           <span id="sound-icon" aria-hidden="true">♪</span>
-          <span class="btn-text">AUDIO</span>
+          <span class="btn-text">SOUND</span>
         </button>
         <button id="btn-touch-toggle" class="icon-btn" type="button" aria-label="Toggle On-Screen Controls" title="Toggle Touch Controls">
           <span aria-hidden="true">⌖</span>
@@ -56,8 +56,8 @@
     <!-- Subtle Contextual Prompt Banner -->
     <div id="prompt-banner" class="prompt-banner hidden" role="status" aria-live="polite"></div>
 
-    <!-- Title Screen Overlay -->
-    <section id="screen-title" class="overlay-screen" aria-label="Title Screen">
+    <!-- Main Menu Screen -->
+    <section id="screen-title" class="overlay-screen menu-backdrop" aria-label="Main Menu">
       <div class="ornate-panel title-panel">
         <div class="panel-corner tl"></div>
         <div class="panel-corner tr"></div>
@@ -65,42 +65,60 @@
         <div class="panel-corner br"></div>
 
         <div class="eyebrow">SECTOR G0708 // SUBTERRANEAN RESONANCE FACILITY</div>
-        <h1 class="game-title">G0708 - AMBER SOLENOID</h1>
+        <h1 class="game-title">G0708: AMBER SOLENOID</h1>
         <p class="game-subtitle">
           Awaken the ancient amber caverns. Attune crystalline conduits, traverse carved basalt ledges, and energize the brass solenoid array.
         </p>
 
-        <div class="title-actions">
-          <button id="btn-play" class="btn btn-primary" type="button">
-            ENTER CHAMBER 01
+        <nav class="title-actions" aria-label="Main Menu Navigation">
+          <button id="btn-play" class="btn btn-primary menu-btn" type="button">
+            <span class="btn-ornament" aria-hidden="true">◆</span>
+            <span>PLAY GAME</span>
           </button>
-          <button id="btn-levels" class="btn btn-secondary" type="button">
-            CHAMBER REGISTRY (10)
+          <button id="btn-levels" class="btn btn-secondary menu-btn" type="button">
+            <span class="btn-ornament" aria-hidden="true">⬡</span>
+            <span>LEVEL SELECTION</span>
           </button>
-          <button id="btn-controls" class="btn btn-ghost" type="button">
-            CONTROLS &amp; BRIEFING
+          <button id="btn-how-to-play" class="btn btn-ghost menu-btn" type="button">
+            <span class="btn-ornament" aria-hidden="true">◈</span>
+            <span>HOW TO PLAY</span>
           </button>
-        </div>
+          <div class="title-actions-row">
+            <button id="btn-settings" class="btn btn-ghost menu-btn" type="button">
+              <span class="btn-ornament" aria-hidden="true">⚙</span>
+              <span>SETTINGS</span>
+            </button>
+            <button id="btn-credits" class="btn btn-ghost menu-btn" type="button">
+              <span class="btn-ornament" aria-hidden="true">★</span>
+              <span>CREDITS</span>
+            </button>
+          </div>
+        </nav>
 
         <div class="title-footer">
-          <span class="phase-tag">PHASE 1 FOUNDATION</span>
+          <span class="phase-tag">PHASE 2 // NAVIGATION &amp; MENU</span>
           <span class="divider-dot">•</span>
-          <span>DESKTOP &amp; MOBILE READY</span>
+          <span>10 CHAMBERS CONFIGURED</span>
           <span class="divider-dot">•</span>
-          <span id="engine-status-text">CANVAS ENGINE ONLINE</span>
+          <span id="engine-status-text">CAVERN ENGINE ONLINE</span>
         </div>
       </div>
     </section>
 
-    <!-- Level Registry / 10-Level Configuration Screen -->
-    <section id="screen-levels" class="overlay-screen hidden" aria-label="Chamber Registry">
+    <!-- Level Selection Screen (10 Chambers) -->
+    <section id="screen-levels" class="overlay-screen hidden" aria-label="Level Selection">
       <div class="ornate-panel levels-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
         <div class="panel-header">
           <div>
             <div class="eyebrow">CHAMBER CONFIGURATIONS // 01 – 10</div>
-            <h2 class="panel-title">SOLENOID REGISTRY</h2>
+            <h2 class="panel-title">LEVEL SELECTION</h2>
           </div>
-          <button id="btn-levels-back" class="btn btn-ghost btn-sm" type="button">BACK</button>
+          <button id="btn-levels-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
         </div>
 
         <div id="levels-grid" class="levels-grid" role="list"></div>
@@ -108,76 +126,188 @@
         <aside id="level-inspector" class="level-inspector" aria-live="polite">
           <div class="inspector-header">
             <span class="badge-code" id="insp-code">G0708-01</span>
-            <span class="inspector-status" id="insp-status">ACTIVE CHAMBER</span>
+            <span class="inspector-status" id="insp-status">UNLOCKED // READY</span>
           </div>
           <h3 id="insp-name">The Awakening Conduit</h3>
-          <p id="insp-desc">Select a chamber to inspect its mechanical parameters and resonance profile.</p>
+          <p id="insp-desc">Select a level card to inspect its chamber parameters and difficulty profile.</p>
           <div class="inspector-meta" id="insp-meta"></div>
           <div class="inspector-actions">
-            <button id="btn-launch-selected" class="btn btn-primary btn-sm" type="button">LAUNCH CHAMBER</button>
+            <button id="btn-launch-selected" class="btn btn-primary btn-sm" type="button">ENTER LEVEL 01</button>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- Controls & Briefing Screen -->
-    <section id="screen-controls" class="overlay-screen hidden" aria-label="Controls and Briefing">
+    <!-- How To Play Screen -->
+    <section id="screen-how-to-play" class="overlay-screen hidden" aria-label="How To Play">
       <div class="ornate-panel controls-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
         <div class="panel-header">
           <div>
             <div class="eyebrow">OPERATOR MANUAL</div>
-            <h2 class="panel-title">CONTROLS &amp; BRIEFING</h2>
+            <h2 class="panel-title">HOW TO PLAY</h2>
           </div>
-          <button id="btn-controls-back" class="btn btn-ghost btn-sm" type="button">BACK</button>
+          <button id="btn-how-to-play-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
         </div>
 
         <div class="controls-columns">
           <div class="control-card">
             <h3>DESKTOP KEYBOARD</h3>
             <ul class="key-list">
-              <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> <kbd>▶</kbd> <span>Traverse stone platforms</span></li>
-              <li><kbd>W</kbd> / <kbd>Space</kbd> / <kbd>▲</kbd> <span>Jump &amp; mantle ledges</span></li>
-              <li><kbd>E</kbd> <span>Attune crystal / activate solenoid gate</span></li>
+              <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> <kbd>▶</kbd> <span>Traverse carved stone ledges</span></li>
+              <li><kbd>W</kbd> / <kbd>Space</kbd> / <kbd>▲</kbd> <span>Jump &amp; climb cavern tiers</span></li>
+              <li><kbd>E</kbd> or <kbd>Enter</kbd> <span>Attune crystal / activate gate</span></li>
               <li><kbd>R</kbd> <span>Reset current chamber</span></li>
-              <li><kbd>P</kbd> or <kbd>Esc</kbd> <span>Pause / resume simulation</span></li>
+              <li><kbd>P</kbd> or <kbd>Esc</kbd> <span>Pause / resume game</span></li>
             </ul>
           </div>
 
           <div class="control-card">
             <h3>MOBILE &amp; TOUCH</h3>
             <ul class="key-list">
-              <li><span class="touch-chip">◀ ▶</span> <span>Left / right cavern movement</span></li>
+              <li><span class="touch-chip">◀ ▶</span> <span>Move automaton left or right</span></li>
               <li><span class="touch-chip">▲</span> <span>Jump with responsive buffering</span></li>
               <li><span class="touch-chip">⚡</span> <span>Resonate nearby crystals &amp; gate</span></li>
-              <li><span class="touch-chip">PAD</span> <span>Toggle touch overlay anytime in HUD</span></li>
+              <li><span class="touch-chip">PAD</span> <span>Toggle touch controls anytime in HUD</span></li>
             </ul>
           </div>
         </div>
 
         <div class="briefing-note">
-          <strong>MISSION DIRECTIVE:</strong> Resonate all glowing amber crystals in the cavern to charge the brass conduit network, then trigger the Solenoid Exit Gate to complete Chamber 01. Chambers 02–10 are pre-configured in the registry for upcoming expansion phases.
+          <strong>OBJECTIVE:</strong> Explore each subterranean chamber, jump across ancient basalt platforms, and press <kbd>E</kbd> (or <span class="touch-chip">⚡</span>) near every glowing amber crystal to charge the brass conduits. Once all crystals are attuned, enter the energized Solenoid Gate to complete the chamber.
         </div>
       </div>
     </section>
 
-    <!-- Pause Overlay -->
+    <!-- Settings Screen -->
+    <section id="screen-settings" class="overlay-screen hidden" aria-label="Settings">
+      <div class="ornate-panel settings-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">SYSTEM CONFIGURATION</div>
+            <h2 class="panel-title">SETTINGS</h2>
+          </div>
+          <button id="btn-settings-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>SOUND EFFECTS</h3>
+              <p>Crystal resonance chimes, footsteps, mechanical clicks, and solenoid gate audio.</p>
+            </div>
+            <button id="toggle-sound" class="toggle-switch active" type="button" role="switch" aria-checked="true" aria-label="Toggle Sound Effects">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">ON</span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>AMBIENT MUSIC</h3>
+              <p>Subterranean harmonic synth resonance score generated cleanly in-browser.</p>
+            </div>
+            <button id="toggle-music" class="toggle-switch active" type="button" role="switch" aria-checked="true" aria-label="Toggle Ambient Music">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">ON</span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>ON-SCREEN TOUCH PAD</h3>
+              <p>Force-display virtual movement, jump, and resonance controls on any screen.</p>
+            </div>
+            <button id="toggle-touch-setting" class="toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle On-Screen Touch Pad">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">OFF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Credits Screen -->
+    <section id="screen-credits" class="overlay-screen hidden" aria-label="Credits">
+      <div class="ornate-panel credits-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">ARCHIVE DOSSIER</div>
+            <h2 class="panel-title">CREDITS</h2>
+          </div>
+          <button id="btn-credits-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
+        </div>
+
+        <div class="credits-grid">
+          <div class="credit-block">
+            <span class="credit-role">PROJECT TITLE</span>
+            <strong class="credit-val">G0708: AMBER SOLENOID</strong>
+            <span class="credit-sub">2D Puzzle Adventure // Ancient Cavern &amp; Solenoid Architecture</span>
+          </div>
+
+          <div class="credit-block">
+            <span class="credit-role">DESIGN &amp; ENGINEERING</span>
+            <strong class="credit-val">Amber Solenoid Dev Team</strong>
+            <span class="credit-sub">Canvas Engine, Procedural Audio, Cavern Art &amp; UI Systems</span>
+          </div>
+
+          <div class="credit-block">
+            <span class="credit-role">TECHNOLOGY STACK</span>
+            <strong class="credit-val">HTML5 • CSS3 • Vanilla JS • Canvas 2D</strong>
+            <span class="credit-sub">Zero external dependencies • Desktop &amp; Mobile Responsive</span>
+          </div>
+
+          <div class="credit-block">
+            <span class="credit-role">BUILD STATUS</span>
+            <strong class="credit-val">Phase 2: Main Menu &amp; Navigation System</strong>
+            <span class="credit-sub">10-Level Progression Framework Ready for Phase 3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay (Preserved from Phase 1) -->
     <section id="screen-pause" class="overlay-screen hidden" aria-label="Pause Menu">
       <div class="ornate-panel modal-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
         <div class="eyebrow">SIMULATION SUSPENDED</div>
         <h2 class="panel-title">CHAMBER PAUSED</h2>
         <p class="modal-copy">Solenoid coils remain in standby resonance.</p>
         <div class="modal-actions">
           <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
           <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART CHAMBER</button>
-          <button id="btn-pause-levels" class="btn btn-ghost" type="button">CHAMBER REGISTRY</button>
-          <button id="btn-pause-title" class="btn btn-ghost" type="button">TITLE SCREEN</button>
+          <button id="btn-pause-levels" class="btn btn-ghost" type="button">LEVEL SELECTION</button>
+          <button id="btn-pause-title" class="btn btn-ghost" type="button">MAIN MENU</button>
         </div>
       </div>
     </section>
 
-    <!-- Chamber Complete Overlay -->
+    <!-- Chamber Complete Overlay (Preserved from Phase 1) -->
     <section id="screen-complete" class="overlay-screen hidden" aria-label="Chamber Complete">
       <div class="ornate-panel modal-panel">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
         <div class="eyebrow">CONDUIT ENERGIZED</div>
         <h2 class="panel-title">CHAMBER 01 COMPLETE</h2>
         <p class="modal-copy">All amber crystals resonated and the prime solenoid gate is online.</p>
@@ -199,8 +329,8 @@
 
         <div class="modal-actions">
           <button id="btn-replay" class="btn btn-primary" type="button">REPLAY CHAMBER</button>
-          <button id="btn-complete-levels" class="btn btn-secondary" type="button">VIEW 10-CHAMBER REGISTRY</button>
-          <button id="btn-complete-title" class="btn btn-ghost" type="button">TITLE SCREEN</button>
+          <button id="btn-complete-levels" class="btn btn-secondary" type="button">LEVEL SELECTION</button>
+          <button id="btn-complete-title" class="btn btn-ghost" type="button">MAIN MENU</button>
         </div>
       </div>
     </section>
