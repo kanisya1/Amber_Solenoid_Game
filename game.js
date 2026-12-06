@@ -660,8 +660,9 @@
 
   /* ------------------------------------------------------------------------
      6. ANCIENT AMBER CAVERN ENVIRONMENT & ASSET RENDERER
-     Pre-renders static cavern rock, strata, arches, conduits, and stone
-     platforms onto an offscreen canvas for smooth 60fps rendering.
+     Pre-renders the entire static cavern background (rock, arches, shafts,
+     gears, solenoids, pistons, lanterns, conduits, and stone platforms)
+     once onto an offscreen canvas—no continuous background animation loops.
      ------------------------------------------------------------------------ */
   class CavernRenderer {
     constructor(width, height) {
@@ -672,30 +673,11 @@
       this.staticCanvas.height = height;
       this.staticCtx = this.staticCanvas.getContext('2d');
 
-      this.motes = this.createMotes(92);
       this.lightShafts = [
-        { x: 190, w: 120, tilt: 140, alpha: 0.08, speed: 0.45 },
-        { x: 540, w: 165, tilt: 160, alpha: 0.095, speed: 0.35 },
-        { x: 950, w: 135, tilt: 130, alpha: 0.075, speed: 0.52 }
+        { x: 190, w: 120, tilt: 140, alpha: 0.08 },
+        { x: 540, w: 165, tilt: 160, alpha: 0.09 },
+        { x: 950, w: 135, tilt: 130, alpha: 0.075 }
       ];
-    }
-
-    createMotes(count) {
-      const rand = mulberry32(70801);
-      const motes = [];
-      for (let i = 0; i < count; i++) {
-        motes.push({
-          x: rand() * this.width,
-          y: rand() * this.height,
-          r: 1.0 + rand() * 2.4,
-          vy: -8 - rand() * 16,
-          vx: (rand() - 0.5) * 10,
-          phase: rand() * Math.PI * 2,
-          alpha: 0.25 + rand() * 0.55,
-          warm: rand() > 0.25
-        });
-      }
-      return motes;
     }
 
     bakeChamberStatic(level) {
@@ -718,27 +700,96 @@
       // 2. Distant Cavern Rock Silhouettes & Carved Arches
       this.drawDistantCavernLayers(ctx, W, H, rand);
 
-      // 3. Ceiling Stalactites & Cavern Rim Framing
+      // 3. Static Volumetric Amber Light Shafts
+      this.drawStaticLightShafts(ctx);
+
+      // 4. Ceiling Stalactites & Cavern Rim Framing
       this.drawCavernFraming(ctx, W, H, rand);
 
-      // 4. Static Brass Pipe Conduits Mounted to Cavern Walls
+      // 5. Static Brass Pipe Conduits Mounted to Cavern Walls
       if (level.conduits) {
         for (const path of level.conduits) {
           this.drawStaticConduit(ctx, path);
         }
       }
 
-      // 5. Supporting Stone Pillars & Corbels Behind Platforms
+      // 6. Static Mechanical Decorations (Gears, Solenoids, Pistons, Lanterns)
+      this.drawStaticMechanicalDecorations(ctx, level);
+
+      // 7. Supporting Stone Pillars & Corbels Behind Platforms
       for (const plat of level.platforms) {
         if (plat.pillar) {
           this.drawSupportPillar(ctx, plat, H);
         }
       }
 
-      // 6. Detailed Stone Platforms
+      // 8. Detailed Stone Platforms
       for (const plat of level.platforms) {
         this.drawStonePlatform(ctx, plat, rand);
       }
+
+      // 9. Static Amber Dust Specks in Cavern Air
+      this.drawStaticCavernSpecks(ctx, rand);
+    }
+
+    drawStaticLightShafts(ctx) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const shaft of this.lightShafts) {
+        const grad = ctx.createLinearGradient(shaft.x, 0, shaft.x + shaft.tilt, this.height * 0.9);
+        grad.addColorStop(0, `rgba(255, 198, 92, ${shaft.alpha})`);
+        grad.addColorStop(0.55, `rgba(245, 158, 11, ${shaft.alpha * 0.45})`);
+        grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(shaft.x, 0);
+        ctx.lineTo(shaft.x + shaft.w, 0);
+        ctx.lineTo(shaft.x + shaft.w + shaft.tilt * 1.35, this.height * 0.92);
+        ctx.lineTo(shaft.x + shaft.tilt * 0.75, this.height * 0.92);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    drawStaticMechanicalDecorations(ctx, level) {
+      if (level.gears) {
+        for (const g of level.gears) {
+          this.drawGear(ctx, g, 0.25);
+        }
+      }
+      if (level.solenoids) {
+        for (const s of level.solenoids) {
+          this.drawSolenoid(ctx, s);
+        }
+      }
+      if (level.pistons) {
+        for (const p of level.pistons) {
+          this.drawPiston(ctx, p);
+        }
+      }
+      if (level.lanterns) {
+        for (const l of level.lanterns) {
+          this.drawLantern(ctx, l);
+        }
+      }
+    }
+
+    drawStaticCavernSpecks(ctx, rand) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 42; i++) {
+        const sx = rand() * this.width;
+        const sy = rand() * this.height;
+        const sr = 1.0 + rand() * 1.8;
+        const alpha = 0.14 + rand() * 0.28;
+        ctx.fillStyle = `rgba(255, 206, 102, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     drawDistantCavernLayers(ctx, W, H, rand) {
@@ -994,46 +1045,11 @@
       ctx.restore();
     }
 
-    updateMotes(dt, time) {
-      for (const m of this.motes) {
-        m.y += m.vy * dt;
-        m.x += (m.vx + Math.sin(time * 0.9 + m.phase) * 9) * dt;
-        if (m.y < -10) {
-          m.y = this.height + 8;
-          m.x = (m.x + 173) % this.width;
-        }
-        if (m.x < 0) m.x += this.width;
-        if (m.x > this.width) m.x -= this.width;
-      }
-    }
-
     renderStatic(ctx) {
       ctx.drawImage(this.staticCanvas, 0, 0);
     }
 
-    renderLightShafts(ctx, time) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (const shaft of this.lightShafts) {
-        const shimmer = 0.78 + 0.22 * Math.sin(time * shaft.speed + shaft.x * 0.01);
-        const grad = ctx.createLinearGradient(shaft.x, 0, shaft.x + shaft.tilt, this.height * 0.9);
-        grad.addColorStop(0, `rgba(255, 198, 92, ${shaft.alpha * shimmer})`);
-        grad.addColorStop(0.55, `rgba(245, 158, 11, ${shaft.alpha * 0.45 * shimmer})`);
-        grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(shaft.x, 0);
-        ctx.lineTo(shaft.x + shaft.w, 0);
-        ctx.lineTo(shaft.x + shaft.w + shaft.tilt * 1.35, this.height * 0.92);
-        ctx.lineTo(shaft.x + shaft.tilt * 0.75, this.height * 0.92);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    renderConduitPulses(ctx, level, time, resonatedCount) {
+    renderConduitPulses(ctx, level, resonatedCount) {
       if (!level.conduits) return;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -1041,8 +1057,7 @@
         const active = idx < resonatedCount || (idx === 3 && resonatedCount >= level.crystalTarget);
         if (!active) return;
 
-        // Soft glowing line
-        ctx.strokeStyle = 'rgba(255, 183, 3, 0.48)';
+        ctx.strokeStyle = 'rgba(255, 183, 3, 0.52)';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(path[0][0], path[0][1]);
@@ -1050,71 +1065,20 @@
           ctx.lineTo(path[i][0], path[i][1]);
         }
         ctx.stroke();
-
-        // Traveling energy orb along segments
-        const segIdx = Math.floor((time * 1.4 + idx * 0.35) % (path.length - 1));
-        const segT = (time * 1.4 + idx * 0.35) % 1;
-        const p0 = path[segIdx];
-        const p1 = path[segIdx + 1];
-        const ox = lerp(p0[0], p1[0], segT);
-        const oy = lerp(p0[1], p1[1], segT);
-
-        const orbGrad = ctx.createRadialGradient(ox, oy, 0, ox, oy, 11);
-        orbGrad.addColorStop(0, 'rgba(255, 244, 194, 0.95)');
-        orbGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.55)');
-        orbGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-        ctx.fillStyle = orbGrad;
-        ctx.beginPath();
-        ctx.arc(ox, oy, 11, 0, Math.PI * 2);
-        ctx.fill();
       });
       ctx.restore();
     }
 
-    renderMechanicalDecorations(ctx, level, time, powerRatio) {
-      const speedBoost = 1 + powerRatio * 0.65;
-
-      // 1. Interlocking Brass & Copper Gears
-      if (level.gears) {
-        for (const g of level.gears) {
-          this.drawGear(ctx, g, time * speedBoost);
-        }
-      }
-
-      // 2. Oscillating Copper Solenoids
-      if (level.solenoids) {
-        for (const s of level.solenoids) {
-          this.drawSolenoid(ctx, s, time, powerRatio);
-        }
-      }
-
-      // 3. Reciprocating Brass Pistons
-      if (level.pistons) {
-        for (const p of level.pistons) {
-          this.drawPiston(ctx, p, time * speedBoost);
-        }
-      }
-
-      // 4. Hanging Swaying Amber Lanterns
-      if (level.lanterns) {
-        for (const l of level.lanterns) {
-          this.drawLantern(ctx, l, time);
-        }
-      }
-    }
-
-    drawGear(ctx, gear, time) {
-      const { x, y, radius, teeth, speed, hue } = gear;
-      const angle = time * speed;
+    drawGear(ctx, gear, fixedAngle) {
+      const { x, y, radius, teeth, hue } = gear;
       const outerR = radius;
       const innerR = radius * 0.82;
       const hubR = radius * 0.28;
 
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(angle);
+      ctx.rotate(fixedAngle);
 
-      // Metallic palette by gear alloy
       const colors =
         hue === 'copper'
           ? ['#a86438', '#6e3d1e', '#d6905e']
@@ -1126,7 +1090,6 @@
       ctx.strokeStyle = colors[0];
       ctx.lineWidth = 2;
 
-      // Gear tooth silhouette
       ctx.beginPath();
       const step = (Math.PI * 2) / teeth;
       for (let i = 0; i < teeth; i++) {
@@ -1146,7 +1109,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Cutout spokes
       ctx.fillStyle = '#130c08';
       const spokes = 5;
       for (let s = 0; s < spokes; s++) {
@@ -1162,7 +1124,6 @@
         ctx.fill();
       }
 
-      // Center brass hub & axle bolt
       ctx.fillStyle = colors[0];
       ctx.beginPath();
       ctx.arc(0, 0, hubR, 0, Math.PI * 2);
@@ -1176,7 +1137,7 @@
       ctx.restore();
     }
 
-    drawSolenoid(ctx, sol, time, powerRatio) {
+    drawSolenoid(ctx, sol) {
       ctx.save();
       ctx.translate(sol.x, sol.y);
       if (sol.orientation === 'vertical') {
@@ -1188,11 +1149,9 @@
       const halfW = w / 2;
       const halfH = h / 2;
 
-      // Iron core bar
       ctx.fillStyle = '#2b2420';
       ctx.fillRect(-halfW - 10, -halfH * 0.45, w + 20, h * 0.9);
 
-      // Brass end flanges
       ctx.fillStyle = '#9a6b36';
       ctx.strokeStyle = '#d49d56';
       ctx.lineWidth = 1.5;
@@ -1201,7 +1160,6 @@
       ctx.fillRect(halfW - 6, -halfH - 4, 12, h + 8);
       ctx.strokeRect(halfW - 6, -halfH - 4, 12, h + 8);
 
-      // Copper coil windings
       const coilSpan = w - 16;
       const coilW = coilSpan / sol.coils;
       for (let i = 0; i < sol.coils; i++) {
@@ -1217,46 +1175,40 @@
         ctx.fill();
       }
 
-      // Oscillating amber electromagnetic ring
-      const pulsePos = Math.sin(time * (2.2 + powerRatio * 2.0) + sol.phase) * (coilSpan * 0.44);
-      const glowAlpha = 0.45 + 0.35 * powerRatio;
+      // Static warm induction glow at coil center
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const ringGrad = ctx.createRadialGradient(pulsePos, 0, 2, pulsePos, 0, h * 0.85);
-      ringGrad.addColorStop(0, `rgba(255, 232, 163, ${glowAlpha})`);
-      ringGrad.addColorStop(0.45, `rgba(245, 158, 11, ${glowAlpha * 0.65})`);
+      const ringGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, h * 0.85);
+      ringGrad.addColorStop(0, 'rgba(255, 232, 163, 0.45)');
+      ringGrad.addColorStop(0.45, 'rgba(245, 158, 11, 0.25)');
       ringGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = ringGrad;
       ctx.beginPath();
-      ctx.arc(pulsePos, 0, h * 0.85, 0, Math.PI * 2);
+      ctx.arc(0, 0, h * 0.85, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       ctx.restore();
     }
 
-    drawPiston(ctx, piston, time) {
-      const lift = (Math.sin(time * 2.1 + piston.phase) * 0.5 + 0.5) * 18;
+    drawPiston(ctx, piston) {
+      const lift = 9;
       const baseX = piston.x;
       const baseY = piston.y;
 
       ctx.save();
-      // Cylinder housing
       ctx.fillStyle = '#38291d';
       ctx.strokeStyle = '#8b6236';
       ctx.lineWidth = 1.5;
       ctx.fillRect(baseX - 13, baseY - piston.height, 26, piston.height);
       ctx.strokeRect(baseX - 13, baseY - piston.height, 26, piston.height);
 
-      // Moving brass rod
       ctx.fillStyle = '#c5924f';
       ctx.fillRect(baseX - 5, baseY - piston.height - 14 - lift, 10, 20 + lift);
 
-      // Piston cap
       ctx.fillStyle = '#704d28';
       ctx.fillRect(baseX - 16, baseY - piston.height - 18 - lift, 32, 8);
 
-      // Pressure dial indicator
       const dialY = baseY - piston.height * 0.52;
       ctx.fillStyle = '#18110c';
       ctx.beginPath();
@@ -1265,7 +1217,7 @@
       ctx.strokeStyle = '#d49d56';
       ctx.stroke();
 
-      const needleA = -Math.PI * 0.75 + (lift / 18) * Math.PI * 1.1;
+      const needleA = -Math.PI * 0.25;
       ctx.strokeStyle = '#ffb703';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -1275,13 +1227,10 @@
       ctx.restore();
     }
 
-    drawLantern(ctx, lantern, time) {
-      const sway = Math.sin(time * 1.3 + lantern.phase) * 0.08;
+    drawLantern(ctx, lantern) {
       ctx.save();
       ctx.translate(lantern.x, lantern.y);
-      ctx.rotate(sway);
 
-      // Hanging chain
       ctx.strokeStyle = '#5c4532';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1289,13 +1238,11 @@
       ctx.lineTo(0, 0);
       ctx.stroke();
 
-      // Warm radial glow
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const flicker = 0.88 + 0.12 * Math.sin(time * 7 + lantern.phase);
       const glow = ctx.createRadialGradient(0, 12, 2, 0, 12, 68);
-      glow.addColorStop(0, `rgba(255, 224, 130, ${0.42 * flicker})`);
-      glow.addColorStop(0.5, `rgba(245, 158, 11, ${0.14 * flicker})`);
+      glow.addColorStop(0, 'rgba(255, 224, 130, 0.38)');
+      glow.addColorStop(0.5, 'rgba(245, 158, 11, 0.12)');
       glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
@@ -1303,7 +1250,6 @@
       ctx.fill();
       ctx.restore();
 
-      // Brass lantern cage
       ctx.fillStyle = '#8b5e34';
       ctx.fillRect(-8, 0, 16, 4);
       ctx.fillRect(-7, 20, 14, 4);
@@ -1316,15 +1262,14 @@
       ctx.restore();
     }
 
-    renderAmberCrystal(ctx, crystal, time, isNearby) {
-      const { x, y, scale, phase, resonated } = crystal;
-      const pulse = 0.86 + 0.14 * Math.sin(time * 3.0 + phase);
-      const glowRadius = (resonated ? 84 : 62) * scale * pulse;
+    renderAmberCrystal(ctx, crystal, isNearby) {
+      const { x, y, scale, resonated } = crystal;
+      const glowRadius = (resonated ? 84 : 62) * scale;
 
       ctx.save();
       ctx.translate(x, y);
 
-      // Additive ambient aura
+      // Static ambient crystal aura
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const aura = ctx.createRadialGradient(0, -24 * scale, 4, 0, -24 * scale, glowRadius);
@@ -1388,7 +1333,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Crisp crystal facet highlight
         ctx.strokeStyle = resonated ? 'rgba(255, 250, 220, 0.85)' : 'rgba(255, 214, 128, 0.45)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
@@ -1402,20 +1346,8 @@
         ctx.restore();
       }
 
-      // Orbiting resonance sparks when resonated
-      if (resonated) {
-        for (let k = 0; k < 3; k++) {
-          const a = time * 2.6 + k * ((Math.PI * 2) / 3) + phase;
-          const sx = Math.cos(a) * 24 * scale;
-          const sy = -24 * scale + Math.sin(a * 1.3) * 12 * scale;
-          ctx.fillStyle = '#fff3b0';
-          ctx.beginPath();
-          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (isNearby) {
-        // Subtle interaction ring indicator
-        const ringY = -62 * scale + Math.sin(time * 5) * 3;
+      if (!resonated && isNearby) {
+        const ringY = -62 * scale;
         ctx.fillStyle = 'rgba(18, 12, 8, 0.88)';
         ctx.strokeStyle = '#ffd166';
         ctx.lineWidth = 1.5;
@@ -1433,16 +1365,14 @@
       ctx.restore();
     }
 
-    renderSolenoidGate(ctx, gate, time, energized, isNearby) {
+    renderSolenoidGate(ctx, gate, energized, isNearby) {
       const { x, y } = gate;
       ctx.save();
       ctx.translate(x, y);
 
-      // Stone plinth
       ctx.fillStyle = '#2d231b';
       ctx.fillRect(-46, -12, 92, 12);
 
-      // Outer brass solenoid arch
       ctx.strokeStyle = energized ? '#e8b35e' : '#7b5831';
       ctx.lineWidth = 10;
       ctx.beginPath();
@@ -1452,7 +1382,6 @@
       ctx.lineTo(-38, -12);
       ctx.stroke();
 
-      // Inner portal core
       if (energized) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -1465,14 +1394,13 @@
         ctx.arc(0, -48, 46, 0, Math.PI * 2);
         ctx.fill();
 
-        // Spinning solenoid rings inside portal
         ctx.strokeStyle = 'rgba(255, 226, 138, 0.85)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(0, -48, 24, 10, time * 1.8, 0, Math.PI * 2);
+        ctx.ellipse(0, -48, 24, 10, 0.4, 0, Math.PI * 2);
         ctx.stroke();
         ctx.beginPath();
-        ctx.ellipse(0, -48, 24, 10, -time * 1.4, 0, Math.PI * 2);
+        ctx.ellipse(0, -48, 24, 10, -0.4, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       } else {
@@ -1485,14 +1413,13 @@
         ctx.fill();
       }
 
-      // Status indicator crown at top of arch
       ctx.fillStyle = energized ? '#52d18a' : '#a14820';
       ctx.beginPath();
       ctx.arc(0, -96, 6, 0, Math.PI * 2);
       ctx.fill();
 
       if (energized && isNearby) {
-        const badgeY = -118 + Math.sin(time * 5) * 3;
+        const badgeY = -118;
         ctx.fillStyle = 'rgba(18, 12, 8, 0.9)';
         ctx.strokeStyle = '#ffd166';
         ctx.lineWidth = 1.5;
@@ -1510,22 +1437,7 @@
       ctx.restore();
     }
 
-    renderMotesAndVignette(ctx, time) {
-      // Floating amber motes
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (const m of this.motes) {
-        const twinkle = 0.65 + 0.35 * Math.sin(time * 2.2 + m.phase);
-        ctx.fillStyle = m.warm
-          ? `rgba(255, 196, 78, ${m.alpha * twinkle})`
-          : `rgba(255, 236, 179, ${m.alpha * 0.7 * twinkle})`;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // Atmospheric cavern edge vignette
+    renderVignette(ctx) {
       const vig = ctx.createRadialGradient(
         this.width * 0.5,
         this.height * 0.48,
@@ -1542,11 +1454,13 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. PLAYER AUTOMATON & PARTICLE SYSTEM
+     7. SMALL CAVERN EXPLORER CHARACTER
+     Playable 2D explorer with smooth movement, gravity, platform/ground
+     collision, boundary clamping, and walking animation only while moving.
      ------------------------------------------------------------------------ */
   class PlayerAutomaton {
     constructor(spawn) {
-      this.w = 28;
+      this.w = 26;
       this.h = 44;
       this.reset(spawn);
     }
@@ -1558,10 +1472,10 @@
       this.vy = 0;
       this.facing = 1;
       this.onGround = false;
+      this.isWalking = false;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       this.walkCycle = 0;
-      this.pulseTimer = 0;
     }
 
     get centerX() {
@@ -1576,7 +1490,7 @@
       return this.y + this.h;
     }
 
-    update(dt, input, platforms, particles, sound) {
+    update(dt, input, platforms, sound) {
       const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       if (moveDir !== 0) this.facing = moveDir;
 
@@ -1614,7 +1528,6 @@
         this.coyoteTimer = 0;
         this.jumpBufferTimer = 0;
         sound.playJump();
-        this.spawnDust(particles, 6, -40);
       }
 
       // Variable jump height
@@ -1624,9 +1537,9 @@
 
       this.vy = Math.min(CONFIG.MAX_FALL_SPEED, this.vy + CONFIG.GRAVITY * dt);
 
-      // Horizontal movement + AABB resolution
+      // Horizontal movement + boundary clamping + AABB resolution
       this.x += this.vx * dt;
-      this.x = clamp(this.x, 18, CONFIG.LOGICAL_WIDTH - 18 - this.w);
+      this.x = clamp(this.x, 26, CONFIG.LOGICAL_WIDTH - 26 - this.w);
       for (const p of platforms) {
         if (this.overlaps(p)) {
           if (this.vx > 0) {
@@ -1638,7 +1551,7 @@
         }
       }
 
-      // Vertical movement + AABB resolution
+      // Vertical movement + gravity + ground/platform collision
       const wasOnGround = this.onGround;
       this.onGround = false;
       this.y += this.vy * dt;
@@ -1649,7 +1562,6 @@
             this.y = p.y - this.h;
             if (!wasOnGround && this.vy > 220) {
               sound.playLand();
-              this.spawnDust(particles, 7, -25);
             }
             this.vy = 0;
             this.onGround = true;
@@ -1660,19 +1572,22 @@
         }
       }
 
+      // Vertical screen boundary clamping
       if (this.y < 24) {
         this.y = 24;
         if (this.vy < 0) this.vy = 0;
+      } else if (this.y > CONFIG.LOGICAL_HEIGHT - this.h) {
+        this.y = CONFIG.LOGICAL_HEIGHT - this.h;
+        this.vy = 0;
+        this.onGround = true;
       }
 
-      if (this.onGround && Math.abs(this.vx) > 25) {
-        this.walkCycle += dt * (Math.abs(this.vx) / 36);
+      // Walking animation runs ONLY while the explorer is actively moving on ground
+      this.isWalking = this.onGround && Math.abs(this.vx) > 12;
+      if (this.isWalking) {
+        this.walkCycle += dt * (Math.abs(this.vx) / 34);
       } else {
         this.walkCycle = 0;
-      }
-
-      if (this.pulseTimer > 0) {
-        this.pulseTimer = Math.max(0, this.pulseTimer - dt);
       }
     }
 
@@ -1685,108 +1600,141 @@
       );
     }
 
-    spawnDust(particles, count, upwardBias) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: this.centerX + (Math.random() - 0.5) * 18,
-          y: this.feetY - 2,
-          vx: (Math.random() - 0.5) * 90,
-          vy: upwardBias - Math.random() * 45,
-          life: 0.35 + Math.random() * 0.25,
-          maxLife: 0.5,
-          size: 2 + Math.random() * 2.5,
-          color: '#d4b48c'
-        });
-      }
-    }
-
-    triggerResonancePulse() {
-      this.pulseTimer = 0.45;
-    }
-
-    render(ctx, time) {
+    render(ctx) {
       const cx = this.centerX;
       const cy = this.centerY;
-      const bob = this.onGround ? Math.abs(Math.sin(this.walkCycle)) * 2.5 : 0;
+      const walkStep = this.isWalking ? Math.abs(Math.sin(this.walkCycle)) * 2 : 0;
+      const legStride = this.isWalking ? Math.sin(this.walkCycle) * 6.5 : 0;
+      const armSwing = this.isWalking ? -Math.sin(this.walkCycle) * 4.5 : 0;
 
       ctx.save();
 
-      // Player lantern aura
+      // Static subtle explorer lantern light around character
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const aura = ctx.createRadialGradient(cx, cy - 4, 2, cx, cy - 4, 72);
-      aura.addColorStop(0, 'rgba(255, 214, 102, 0.26)');
+      const aura = ctx.createRadialGradient(cx, cy - 4, 2, cx, cy - 4, 68);
+      aura.addColorStop(0, 'rgba(255, 214, 102, 0.22)');
       aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(cx, cy - 4, 72, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 4, 68, 0, Math.PI * 2);
       ctx.fill();
-
-      // Expanding resonance shockwave ring when pressing interact
-      if (this.pulseTimer > 0) {
-        const progress = 1 - this.pulseTimer / 0.45;
-        const r = 16 + progress * 68;
-        ctx.strokeStyle = `rgba(255, 209, 102, ${(1 - progress) * 0.85})`;
-        ctx.lineWidth = 3 * (1 - progress) + 1;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
       ctx.restore();
 
       // Ground contact shadow
       if (this.onGround) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.44)';
         ctx.beginPath();
         ctx.ellipse(cx, this.feetY + 1, 13, 3.5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.translate(cx, this.feetY - bob);
+      ctx.translate(cx, this.feetY - walkStep);
       ctx.scale(this.facing, 1);
 
-      // Articulated brass legs
-      const stride = this.onGround ? Math.sin(this.walkCycle) * 6 : 4;
-      ctx.strokeStyle = '#7b552d';
-      ctx.lineWidth = 5;
+      // Explorer leather satchel / backpack
+      ctx.fillStyle = '#5c3b20';
+      ctx.strokeStyle = '#211309';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-13, -30, 7, 15, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Brass clasp & amber flask on pack
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-11, -26, 3, 4);
+
+      // Articulated explorer legs & boots (standing vs walking vs airborne)
+      const backLegX = this.onGround ? -3.5 - legStride : -4.5;
+      const frontLegX = this.onGround ? 3.5 + legStride : 4.5;
+      const backFootY = this.onGround ? -2 : -5;
+      const frontFootY = this.onGround ? -2 : -4;
+
+      ctx.strokeStyle = '#47362b';
+      ctx.lineWidth = 4.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-4, -14);
-      ctx.lineTo(-4 - stride, -2);
-      ctx.moveTo(4, -14);
-      ctx.lineTo(4 + stride, -2);
+      ctx.moveTo(-3.5, -14);
+      ctx.lineTo(backLegX, backFootY);
+      ctx.moveTo(3.5, -14);
+      ctx.lineTo(frontLegX, frontFootY);
       ctx.stroke();
 
-      // Brass chassis torso
-      const bodyGrad = ctx.createLinearGradient(-11, -32, 11, -12);
-      bodyGrad.addColorStop(0, '#c8924b');
-      bodyGrad.addColorStop(1, '#6f4922');
-      ctx.fillStyle = bodyGrad;
-      ctx.strokeStyle = '#24160b';
-      ctx.lineWidth = 1.6;
+      // Explorer boots
+      ctx.fillStyle = '#2b1d14';
+      ctx.fillRect(backLegX - 3, backFootY - 2, 6.5, 4);
+      ctx.fillRect(frontLegX - 2.5, frontFootY - 2, 6.5, 4);
+
+      // Back arm
+      ctx.strokeStyle = '#735032';
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.roundRect(-10, -31, 20, 19, 5);
+      ctx.moveTo(-2, -26);
+      ctx.lineTo(-2 - armSwing, -16);
+      ctx.stroke();
+
+      // Explorer tunic / coat torso
+      const coatGrad = ctx.createLinearGradient(-8, -31, 9, -12);
+      coatGrad.addColorStop(0, '#a6743f');
+      coatGrad.addColorStop(1, '#5d3b1c');
+      ctx.fillStyle = coatGrad;
+      ctx.strokeStyle = '#211309';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-8, -31, 16, 18, 4);
       ctx.fill();
       ctx.stroke();
 
-      // Glowing amber core chest window
-      const corePulse = 0.85 + 0.15 * Math.sin(time * 5);
-      ctx.fillStyle = `rgba(255, 196, 61, ${corePulse})`;
+      // Brass belt & buckle
+      ctx.fillStyle = '#332215';
+      ctx.fillRect(-8, -18, 16, 3.5);
+      ctx.fillStyle = '#e5b35d';
+      ctx.fillRect(1, -18.5, 4, 4.5);
+
+      // Small amber lantern badge on chest
+      ctx.fillStyle = '#ffcf5c';
       ctx.beginPath();
-      ctx.arc(2, -21, 4, 0, Math.PI * 2);
+      ctx.arc(3, -24, 2.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Explorer hood / helmet
-      ctx.fillStyle = '#4e3726';
+      // Front arm (swings only while walking)
+      ctx.strokeStyle = '#9c6c3c';
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.roundRect(-10, -44, 20, 15, [8, 8, 4, 4]);
+      ctx.moveTo(1, -26);
+      ctx.lineTo(2 + armSwing, -16);
+      ctx.stroke();
+
+      // Explorer face / chin beneath hood
+      ctx.fillStyle = '#d9b28c';
+      ctx.beginPath();
+      ctx.roundRect(-5, -39, 12, 9, 3);
+      ctx.fill();
+
+      // Explorer hooded cap with forward brim
+      ctx.fillStyle = '#4a3222';
+      ctx.strokeStyle = '#211309';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-9, -44, 18, 11, [7, 7, 2, 2]);
       ctx.fill();
       ctx.stroke();
 
-      // Glowing visor eye
+      // Cap brim
+      ctx.fillStyle = '#6b472d';
+      ctx.beginPath();
+      ctx.roundRect(4, -37, 8, 3.5, 2);
+      ctx.fill();
+
+      // Brass-rimmed glowing amber explorer goggles
+      ctx.fillStyle = '#8b5e34';
+      ctx.beginPath();
+      ctx.roundRect(0, -40, 8, 5, 2);
+      ctx.fill();
       ctx.fillStyle = '#ffe599';
       ctx.beginPath();
-      ctx.roundRect(1, -39, 7, 4.5, 2);
+      ctx.roundRect(1.5, -39, 5.5, 3, 1.2);
       ctx.fill();
 
       ctx.restore();
@@ -1819,10 +1767,9 @@
       this.selectedLevelId = 1;
 
       this.crystals = [];
-      this.particles = [];
       this.elapsedTime = 0;
-      this.globalTime = 0;
       this.lastFrameTime = performance.now();
+      this.rafId = null;
       this.touchForced = false;
       this.isTouchDevice =
         'ontouchstart' in window ||
@@ -1831,14 +1778,33 @@
 
       this.cacheDOM();
       this.bindUIEvents();
+      this.bindGlobalShortcuts();
       this.syncSettingsUI();
       this.buildLevelRegistry();
       this.loadChamber(LEVEL_CONFIGS[0]);
       this.handleResize();
       this.observeResize();
       this.setState(GAME_STATES.TITLE);
+    }
 
-      requestAnimationFrame((ts) => this.loop(ts));
+    bindGlobalShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+          if (this.state === GAME_STATES.PAUSED) {
+            this.sound.playClick();
+            this.togglePause();
+          } else if (
+            this.state === GAME_STATES.LEVEL_SELECT ||
+            this.state === GAME_STATES.HOW_TO_PLAY ||
+            this.state === GAME_STATES.SETTINGS ||
+            this.state === GAME_STATES.CREDITS
+          ) {
+            this.sound.playClick();
+            this.setState(GAME_STATES.TITLE);
+          }
+        }
+      });
     }
 
     cacheDOM() {
@@ -2094,6 +2060,7 @@
       if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
         this.canvas.width = targetW;
         this.canvas.height = targetH;
+        this.render();
       }
     }
 
@@ -2187,9 +2154,9 @@
         resonated: false
       }));
       this.player.reset(levelConfig.spawn);
-      this.particles = [];
       this.elapsedTime = 0;
       this.updateHUD();
+      this.render();
     }
 
     startChamber(levelId) {
@@ -2197,6 +2164,31 @@
       if (!cfg || !this.progression.isUnlocked(cfg.id)) return;
       this.loadChamber(cfg);
       this.setState(GAME_STATES.PLAYING);
+    }
+
+    startLoop() {
+      if (this.rafId !== null) return;
+      this.lastFrameTime = performance.now();
+      const tick = (ts) => {
+        if (this.state !== GAME_STATES.PLAYING) {
+          this.rafId = null;
+          return;
+        }
+        this.loop(ts);
+        if (this.state === GAME_STATES.PLAYING) {
+          this.rafId = requestAnimationFrame(tick);
+        } else {
+          this.rafId = null;
+        }
+      };
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    stopLoop() {
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
     }
 
     setState(newState) {
@@ -2216,6 +2208,7 @@
       if (newState !== GAME_STATES.PLAYING) {
         this.dom.promptBanner.classList.add('hidden');
         this.input.clearTouch();
+        this.stopLoop();
       }
 
       if (newState === GAME_STATES.LEVEL_SELECT) {
@@ -2223,6 +2216,11 @@
       }
 
       this.syncTouchVisibility();
+      this.render();
+
+      if (newState === GAME_STATES.PLAYING) {
+        this.startLoop();
+      }
     }
 
     syncTouchVisibility() {
@@ -2255,50 +2253,6 @@
       this.dom.hudTimer.textContent = formatTime(this.elapsedTime);
     }
 
-    spawnBurstParticles(x, y, color, count = 18) {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const speed = 45 + Math.random() * 140;
-        this.particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 35,
-          life: 0.45 + Math.random() * 0.35,
-          maxLife: 0.8,
-          size: 2.2 + Math.random() * 2.8,
-          color
-        });
-      }
-    }
-
-    updateParticles(dt) {
-      for (let i = this.particles.length - 1; i >= 0; i--) {
-        const pt = this.particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vy += 180 * dt;
-        pt.life -= dt;
-        if (pt.life <= 0) {
-          this.particles.splice(i, 1);
-        }
-      }
-    }
-
-    renderParticles(ctx) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (const pt of this.particles) {
-        const alpha = clamp(pt.life / pt.maxLife, 0, 1);
-        ctx.fillStyle = pt.color;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
     updateGameplay(dt) {
       if (this.input.justPressed.pause) {
         this.togglePause();
@@ -2311,7 +2265,7 @@
       }
 
       this.elapsedTime += dt;
-      this.player.update(dt, this.input, this.activeLevel.platforms, this.particles, this.sound);
+      this.player.update(dt, this.input, this.activeLevel.platforms, this.sound);
 
       // Find nearest un-resonated crystal & check gate proximity
       let nearCrystal = null;
@@ -2333,11 +2287,9 @@
         CONFIG.GATE_INTERACT_RADIUS;
 
       if (this.input.justPressed.interact) {
-        this.player.triggerResonancePulse();
         if (nearCrystal) {
           nearCrystal.resonated = true;
           this.sound.playCrystalResonate(this.resonatedCount - 1);
-          this.spawnBurstParticles(nearCrystal.x, nearCrystal.y - 24, '#ffd166', 24);
           if (this.gateEnergized) {
             this.sound.playGateActivate();
           }
@@ -2378,31 +2330,14 @@
     loop(now) {
       const dt = Math.max(0, Math.min((now - this.lastFrameTime) / 1000, CONFIG.MAX_DT));
       this.lastFrameTime = now;
-      this.globalTime += dt;
 
       this.input.update();
 
       if (this.state === GAME_STATES.PLAYING) {
         this.updateGameplay(dt);
-      } else if (this.state === GAME_STATES.PAUSED && this.input.justPressed.pause) {
-        this.togglePause();
-      } else if (
-        this.input.justPressed.pause &&
-        (this.state === GAME_STATES.LEVEL_SELECT ||
-          this.state === GAME_STATES.HOW_TO_PLAY ||
-          this.state === GAME_STATES.SETTINGS ||
-          this.state === GAME_STATES.CREDITS)
-      ) {
-        this.sound.playClick();
-        this.setState(GAME_STATES.TITLE);
       }
 
-      // Always animate ambient cavern environment (even behind title & menus)
-      this.cavern.updateMotes(dt, this.globalTime);
-      this.updateParticles(dt);
-
       this.render();
-      requestAnimationFrame((ts) => this.loop(ts));
     }
 
     render() {
@@ -2411,49 +2346,41 @@
       const scaleY = this.canvas.height / CONFIG.LOGICAL_HEIGHT;
       ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
 
-      // 1. Pre-rendered ancient cavern rock, arches, and stone platforms
+      // 1. Pre-rendered static ancient cavern rock, arches, gears, solenoids, and stone platforms
       this.cavern.renderStatic(ctx);
 
-      // 2. Volumetric cavern light beams
-      this.cavern.renderLightShafts(ctx, this.globalTime);
+      // 2. Static conduit illumination for resonated crystals
+      this.cavern.renderConduitPulses(ctx, this.activeLevel, this.resonatedCount);
 
-      // 3. Conduit energy pulses
-      this.cavern.renderConduitPulses(ctx, this.activeLevel, this.globalTime, this.resonatedCount);
-
-      // 4. Mechanical brass gears, solenoids, pistons, lanterns
-      const powerRatio = this.resonatedCount / Math.max(1, this.activeLevel.crystalTarget);
-      this.cavern.renderMechanicalDecorations(ctx, this.activeLevel, this.globalTime, powerRatio);
-
-      // 5. Solenoid exit gate
+      // 3. Solenoid exit gate
       const gate = this.activeLevel.gate;
       const nearGate =
         this.state === GAME_STATES.PLAYING &&
         Math.hypot(this.player.centerX - gate.x, this.player.centerY - (gate.y - 45)) <=
           CONFIG.GATE_INTERACT_RADIUS;
-      this.cavern.renderSolenoidGate(ctx, gate, this.globalTime, this.gateEnergized, nearGate);
+      this.cavern.renderSolenoidGate(ctx, gate, this.gateEnergized, nearGate);
 
-      // 6. Glowing amber crystals
+      // 4. Glowing amber crystals
       for (const crystal of this.crystals) {
         const near =
           this.state === GAME_STATES.PLAYING &&
           !crystal.resonated &&
           Math.hypot(this.player.centerX - crystal.x, this.player.centerY - (crystal.y - 22)) <=
             CONFIG.CRYSTAL_INTERACT_RADIUS;
-        this.cavern.renderAmberCrystal(ctx, crystal, this.globalTime, near);
+        this.cavern.renderAmberCrystal(ctx, crystal, near);
       }
 
-      // 7. Player automaton (active during gameplay, pause, or completion)
+      // 5. Small explorer character (active during gameplay, pause, or completion)
       if (
         this.state === GAME_STATES.PLAYING ||
         this.state === GAME_STATES.PAUSED ||
         this.state === GAME_STATES.CHAMBER_COMPLETE
       ) {
-        this.player.render(ctx, this.globalTime);
+        this.player.render(ctx);
       }
 
-      // 8. Foreground particles, floating amber motes, and atmospheric vignette
-      this.renderParticles(ctx);
-      this.cavern.renderMotesAndVignette(ctx, this.globalTime);
+      // 6. Static atmospheric vignette
+      this.cavern.renderVignette(ctx);
     }
   }
 
