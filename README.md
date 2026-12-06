@@ -1,6 +1,6 @@
 # G0708: AMBER SOLENOID
 
-**Phase 1 – Phase 7: 10 Unique Chambers — Cavern Engine, Main Menu, Explorer Movement, Magnetic Solenoid Power, Laser Avoidance, Multi-Mirror Relays, Moving Lifts, Memory Runes, Maze Navigation, Gravity Flip & Ancient Castle Citadel**
+**Phase 1 – Phase 8: Complete Game Interface, Progression, Audio Controls & 10 Unique Chambers**
 
 A 2D puzzle adventure built with **HTML5**, **CSS3**, **Vanilla JavaScript**, and **HTML5 Canvas**, set deep within an ancient subterranean resonance facility of glowing amber crystals, carved stone platforms, magnetic blocks, electromagnetic solenoids, reflective optical mirrors, and brass machinery.
 
@@ -40,6 +40,12 @@ A 2D puzzle adventure built with **HTML5**, **CSS3**, **Vanilla JavaScript**, an
 - **Level 1 Crystal Energy Collection**: Pressure switches are completely replaced by 5 collectible amber crystals touched to collect (`Crystals: 0/5` -> `5/5`). Displays `"Crystal Collected!"` on each pickup and `"All Crystals Collected! Energy Door Unlocked!"` when all 5 are gathered to open the door.
 - **Level 2 Laser & Mirror Challenge**: Left-wall laser emitter, 3 horizontally pushable & rotatable mirrors (`|` / `/` / `\`, rotated via `E` or **INTERACT (E)**), optical crystal bridges allowing vertical laser transmission, and target receiver (`"Laser Puzzle Solved!"`) opening the amber door.
 - **1-Second Gameplay Timer & Best Times**: `setInterval`-driven `MM:SS` timer that pauses cleanly on Pause/Exit modals, stops on completion or exit, resets on restart, and saves faster completion times per level in `localStorage`.
+
+### Phase 8: Complete Interface, Progression & Player Experience
+- **Main Menu & Level Selection Previews**: Main Menu displays cleared-chamber progression (`0 / 10 CLEARED`), Level Selection distinguishes **Cleared**, **Unlocked**, and **Locked** cards visually, and renders a live schematic miniature preview (`#insp-preview`) for every chamber alongside replay support.
+- **Clean Gameplay HUD**: Displays level code/name, live chamber objective (`#hud-objective`), challenge progress, 1-second timer, Best Time, and compact **INTERACT (E)**, **SOUND**, **PAD**, **RESET**, **PAUSE**, and **HOME** buttons without obscuring gameplay.
+- **Audio, Volume & Fullscreen Settings**: Persistent `soundEnabled`, `musicEnabled`, **Sound Volume (`0%–100%`)**, **Music Volume (`0%–100%`)**, **Fullscreen Mode** toggle (`document.fullscreenEnabled` aware), **On-Screen Touch Pad**, and two-step **Reset Progress** confirmation.
+- **Responsive Desktop & Mobile Layout**: Verified clean non-overlapping layouts across both desktop (`1280×800`) and mobile (`375×667`) viewports.
 
 ### Phase 7: 10 Unique Playable Chamber Challenges
 - **Levels 1 & 2 Preserved**: Level 1 (Crystal Energy + Solenoid Power Switch) and Level 2 (Laser & 3-Mirror Reflection) remain completely intact.

@@ -22,7 +22,11 @@
           <span class="badge-code" id="hud-chamber-code">G0708-01</span>
           <span class="badge-title" id="hud-chamber-name">The Awakening Conduit</span>
         </div>
-        <div class="hud-pill stat-pill" title="Collected Amber Crystals">
+        <div class="hud-pill objective-pill" id="hud-objective-pill" title="Current Level Objective">
+          <span class="stat-label">GOAL</span>
+          <span class="objective-text" id="hud-objective">Collect 5 Crystals</span>
+        </div>
+        <div class="hud-pill stat-pill" title="Chamber Progress">
           <span class="crystal-icon" aria-hidden="true"></span>
           <span class="stat-value" id="hud-crystals">Crystals: 0/5</span>
         </div>
@@ -57,9 +61,9 @@
           <span aria-hidden="true">❚❚</span>
           <span class="btn-text">PAUSE</span>
         </button>
-        <button id="btn-exit" class="icon-btn exit-hud-btn" type="button" aria-label="Exit to Main Menu" title="Return to Main Menu">
-          <span aria-hidden="true">↩</span>
-          <span class="btn-text">EXIT</span>
+        <button id="btn-exit" class="icon-btn exit-hud-btn" type="button" aria-label="Home (Return to Main Menu)" title="Home — Return to Main Menu">
+          <span aria-hidden="true">⌂</span>
+          <span class="btn-text">HOME</span>
         </button>
       </div>
     </header>
@@ -117,9 +121,9 @@
         </nav>
 
         <div class="title-footer">
-          <span class="phase-tag">PHASE 7 // 10 UNIQUE CHALLENGES</span>
+          <span class="phase-tag">PHASE 8 // COMPLETE EDITION</span>
           <span class="divider-dot">•</span>
-          <span>10 PLAYABLE CHAMBERS</span>
+          <span id="title-progress-badge">0 / 10 CLEARED</span>
           <span class="divider-dot">•</span>
           <span id="engine-status-text">CAVERN ENGINE ONLINE</span>
         </div>
@@ -145,15 +149,22 @@
         <div id="levels-grid" class="levels-grid" role="list"></div>
 
         <aside id="level-inspector" class="level-inspector" aria-live="polite">
-          <div class="inspector-header">
-            <span class="badge-code" id="insp-code">G0708-01</span>
-            <span class="inspector-status" id="insp-status">UNLOCKED // READY</span>
-          </div>
-          <h3 id="insp-name">The Awakening Conduit</h3>
-          <p id="insp-desc">Select a level card to inspect its chamber parameters and difficulty profile.</p>
-          <div class="inspector-meta" id="insp-meta"></div>
-          <div class="inspector-actions">
-            <button id="btn-launch-selected" class="btn btn-primary btn-sm" type="button">ENTER LEVEL 01</button>
+          <div class="inspector-layout">
+            <div class="inspector-preview-wrap">
+              <canvas id="insp-preview" width="192" height="108" aria-label="Chamber layout preview"></canvas>
+            </div>
+            <div class="inspector-details">
+              <div class="inspector-header">
+                <span class="badge-code" id="insp-code">G0708-01</span>
+                <span class="inspector-status" id="insp-status">UNLOCKED // READY</span>
+              </div>
+              <h3 id="insp-name">The Awakening Conduit</h3>
+              <p id="insp-desc">Select a level card to inspect its chamber parameters and difficulty profile.</p>
+              <div class="inspector-meta" id="insp-meta"></div>
+              <div class="inspector-actions">
+                <button id="btn-launch-selected" class="btn btn-primary btn-sm" type="button">ENTER LEVEL 01</button>
+              </div>
+            </div>
           </div>
         </aside>
       </div>
@@ -234,12 +245,45 @@
 
           <div class="setting-row">
             <div class="setting-info">
+              <h3>SOUND VOLUME</h3>
+              <p>Adjust master gain for sound effects and chamber feedback.</p>
+            </div>
+            <div class="volume-control">
+              <input id="slider-sound-volume" class="volume-slider" type="range" min="0" max="100" step="5" value="80" aria-label="Sound Volume" />
+              <span id="sound-volume-value" class="volume-readout mono">80%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
               <h3>AMBIENT MUSIC</h3>
               <p>Subterranean harmonic synth resonance score generated cleanly in-browser.</p>
             </div>
             <button id="toggle-music" class="toggle-switch active" type="button" role="switch" aria-checked="true" aria-label="Toggle Ambient Music">
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
               <span class="toggle-label">ON</span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>MUSIC VOLUME</h3>
+              <p>Adjust ambient cavern drone and chime volume level.</p>
+            </div>
+            <div class="volume-control">
+              <input id="slider-music-volume" class="volume-slider" type="range" min="0" max="100" step="5" value="65" aria-label="Music Volume" />
+              <span id="music-volume-value" class="volume-readout mono">65%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>FULLSCREEN MODE</h3>
+              <p id="fullscreen-status-copy">Expand viewport cleanly when supported by your browser.</p>
+            </div>
+            <button id="toggle-fullscreen" class="toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle Fullscreen Mode">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">OFF</span>
             </button>
           </div>
 
@@ -315,8 +359,8 @@
 
           <div class="credit-block">
             <span class="credit-role">BUILD STATUS</span>
-            <strong class="credit-val">Phase 7: 10 Unique Chamber Challenges</strong>
-            <span class="credit-sub">10 Distinct Mechanics • Persistent Progress &amp; Timers</span>
+            <strong class="credit-val">Phase 8: Complete UI, Audio &amp; Progression</strong>
+            <span class="credit-sub">10 Unique Chambers • Saved Settings &amp; Best Times</span>
           </div>
         </div>
       </div>
@@ -330,7 +374,7 @@
         <div class="panel-corner bl"></div>
         <div class="panel-corner br"></div>
 
-        <div class="eyebrow">SIMULATION SUSPENDED</div>
+        <div class="eyebrow" id="pause-chamber-label">SIMULATION SUSPENDED</div>
         <h2 class="panel-title">CHAMBER PAUSED</h2>
         <p class="modal-copy">Solenoid coils remain in standby resonance.</p>
         <div class="modal-actions">

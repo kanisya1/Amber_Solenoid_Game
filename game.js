@@ -683,6 +683,8 @@
       this.ctx = null;
       this.soundEnabled = true;
       this.musicEnabled = true;
+      this.soundVolume = 0.8;
+      this.musicVolume = 0.65;
       this.musicNodes = null;
       this.musicTimer = null;
       this.loadPreferences();
@@ -695,6 +697,12 @@
           const parsed = JSON.parse(raw);
           if (typeof parsed.soundEnabled === 'boolean') this.soundEnabled = parsed.soundEnabled;
           if (typeof parsed.musicEnabled === 'boolean') this.musicEnabled = parsed.musicEnabled;
+          if (typeof parsed.soundVolume === 'number' && Number.isFinite(parsed.soundVolume)) {
+            this.soundVolume = clamp(parsed.soundVolume, 0, 1);
+          }
+          if (typeof parsed.musicVolume === 'number' && Number.isFinite(parsed.musicVolume)) {
+            this.musicVolume = clamp(parsed.musicVolume, 0, 1);
+          }
         }
       } catch (_) {
         // Ignore storage errors in restricted environments
@@ -707,7 +715,9 @@
           CONFIG.STORAGE_SETTINGS_KEY,
           JSON.stringify({
             soundEnabled: this.soundEnabled,
-            musicEnabled: this.musicEnabled
+            musicEnabled: this.musicEnabled,
+            soundVolume: this.soundVolume,
+            musicVolume: this.musicVolume
           })
         );
       } catch (_) {
@@ -751,6 +761,25 @@
       return this.musicEnabled;
     }
 
+    setSoundVolume(val) {
+      this.soundVolume = clamp(val, 0, 1);
+      this.savePreferences();
+      return this.soundVolume;
+    }
+
+    setMusicVolume(val) {
+      this.musicVolume = clamp(val, 0, 1);
+      this.savePreferences();
+      if (this.musicNodes && this.ctx) {
+        try {
+          const now = this.ctx.currentTime;
+          const targetGain = Math.max(0.0001, 0.048 * this.musicVolume);
+          this.musicNodes.master.gain.setTargetAtTime(targetGain, now, 0.06);
+        } catch (_) {}
+      }
+      return this.musicVolume;
+    }
+
     syncMusic() {
       if (!this.ctx) return;
       if (this.musicEnabled && this.ctx.state === 'running') {
@@ -766,7 +795,7 @@
         const now = this.ctx.currentTime;
         const master = this.ctx.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.exponentialRampToValueAtTime(0.032, now + 1.4);
+        master.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.048 * this.musicVolume), now + 1.4);
 
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'lowpass';
@@ -798,10 +827,10 @@
         const chimeScale = [220, 277.18, 329.63, 440, 329.63, 277.18];
         let step = 0;
         this.musicTimer = setInterval(() => {
-          if (!this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          if (!this.musicEnabled || this.musicVolume <= 0.005 || !this.ctx || this.ctx.state !== 'running') return;
           const freq = chimeScale[step % chimeScale.length];
           step++;
-          this.playToneRaw(freq, 0.9, 'sine', 0.018, null);
+          this.playToneRaw(freq, 0.9, 'sine', 0.025 * this.musicVolume, null);
         }, 2600);
       } catch (_) {
         // Safe audio fallback
@@ -857,8 +886,8 @@
     }
 
     playTone(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
-      if (!this.soundEnabled) return;
-      this.playToneRaw(freq, duration, type, gainVal, slideTo);
+      if (!this.soundEnabled || this.soundVolume <= 0.005) return;
+      this.playToneRaw(freq, duration, type, gainVal * this.soundVolume, slideTo);
     }
 
     playClick() {
@@ -3292,6 +3321,7 @@
       this.cacheDOM();
       this.bindUIEvents();
       this.bindGlobalShortcuts();
+      window.addEventListener('beforeunload', () => this.progression.save());
       this.syncSettingsUI();
       this.buildLevelRegistry();
       this.loadChamber(LEVEL_CONFIGS[0]);
@@ -3328,9 +3358,12 @@
         hud: document.getElementById('hud'),
         hudCode: document.getElementById('hud-chamber-code'),
         hudName: document.getElementById('hud-chamber-name'),
+        hudObjective: document.getElementById('hud-objective'),
         hudCrystals: document.getElementById('hud-crystals'),
         hudTimer: document.getElementById('hud-timer'),
         hudBestTime: document.getElementById('hud-best-time'),
+        titleProgressBadge: document.getElementById('title-progress-badge'),
+        pauseChamberLabel: document.getElementById('pause-chamber-label'),
         solenoidInstruction: document.getElementById('solenoid-instruction'),
         puzzleBanner: document.getElementById('puzzle-banner'),
         promptBanner: document.getElementById('prompt-banner'),
@@ -3352,7 +3385,13 @@
         btnExitCancel: document.getElementById('btn-exit-cancel'),
         screenComplete: document.getElementById('screen-complete'),
         toggleSound: document.getElementById('toggle-sound'),
+        sliderSoundVolume: document.getElementById('slider-sound-volume'),
+        soundVolumeValue: document.getElementById('sound-volume-value'),
         toggleMusic: document.getElementById('toggle-music'),
+        sliderMusicVolume: document.getElementById('slider-music-volume'),
+        musicVolumeValue: document.getElementById('music-volume-value'),
+        toggleFullscreen: document.getElementById('toggle-fullscreen'),
+        fullscreenStatusCopy: document.getElementById('fullscreen-status-copy'),
         toggleTouchSetting: document.getElementById('toggle-touch-setting'),
         btnResetProgress: document.getElementById('btn-reset-progress'),
         resetConfirmBox: document.getElementById('reset-confirm-box'),
@@ -3360,6 +3399,7 @@
         btnCancelReset: document.getElementById('btn-cancel-reset'),
         resetProgressStatus: document.getElementById('reset-progress-status'),
         levelsGrid: document.getElementById('levels-grid'),
+        inspPreview: document.getElementById('insp-preview'),
         inspCode: document.getElementById('insp-code'),
         inspStatus: document.getElementById('insp-status'),
         inspName: document.getElementById('insp-name'),
@@ -3460,10 +3500,32 @@
         this.triggerButtonFeedback(this.dom.toggleSound);
       });
 
+      this.dom.sliderSoundVolume.addEventListener('input', () => {
+        const val = Number(this.dom.sliderSoundVolume.value) / 100;
+        this.sound.setSoundVolume(val);
+        this.syncSettingsUI();
+      });
+
       this.dom.toggleMusic.addEventListener('click', () => {
         this.sound.toggleMusic();
         this.syncSettingsUI();
         this.triggerButtonFeedback(this.dom.toggleMusic);
+      });
+
+      this.dom.sliderMusicVolume.addEventListener('input', () => {
+        const val = Number(this.dom.sliderMusicVolume.value) / 100;
+        this.sound.setMusicVolume(val);
+        this.syncSettingsUI();
+      });
+
+      this.dom.toggleFullscreen.addEventListener('click', () => {
+        this.triggerButtonFeedback(this.dom.toggleFullscreen);
+        this.toggleFullscreenMode();
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        this.syncSettingsUI();
+        this.handleResize();
       });
 
       this.dom.toggleTouchSetting.addEventListener('click', () => {
@@ -3619,15 +3681,38 @@
       });
     }
 
+    toggleFullscreenMode() {
+      if (!document.fullscreenEnabled) {
+        this.syncSettingsUI();
+        return;
+      }
+      try {
+        if (!document.fullscreenElement) {
+          const target = this.canvasStage || document.documentElement;
+          const p = target.requestFullscreen();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else {
+          const p = document.exitFullscreen();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (_) {
+        // Ignore fullscreen API failures in restricted contexts
+      }
+    }
+
     syncSettingsUI() {
       const soundOn = this.sound.soundEnabled;
       const musicOn = this.sound.musicEnabled;
+      const soundPct = Math.round(this.sound.soundVolume * 100);
+      const musicPct = Math.round(this.sound.musicVolume * 100);
+      const fsSupported = Boolean(document.fullscreenEnabled);
+      const fsActive = Boolean(document.fullscreenElement);
 
       // Sync HUD sound button
       this.dom.soundIcon.textContent = soundOn ? '♪' : '✕';
       this.dom.btnSound.classList.toggle('active', soundOn);
 
-      // Sync Settings switches
+      // Sync Settings switches & sliders
       const updateSwitch = (el, active) => {
         el.classList.toggle('active', active);
         el.setAttribute('aria-checked', String(active));
@@ -3638,6 +3723,22 @@
       updateSwitch(this.dom.toggleSound, soundOn);
       updateSwitch(this.dom.toggleMusic, musicOn);
       updateSwitch(this.dom.toggleTouchSetting, this.touchForced);
+
+      if (this.dom.sliderSoundVolume) {
+        this.dom.sliderSoundVolume.value = String(soundPct);
+        this.dom.soundVolumeValue.textContent = `${soundPct}%`;
+      }
+      if (this.dom.sliderMusicVolume) {
+        this.dom.sliderMusicVolume.value = String(musicPct);
+        this.dom.musicVolumeValue.textContent = `${musicPct}%`;
+      }
+      if (this.dom.toggleFullscreen) {
+        this.dom.toggleFullscreen.disabled = !fsSupported;
+        updateSwitch(this.dom.toggleFullscreen, fsActive);
+        if (!fsSupported && this.dom.fullscreenStatusCopy) {
+          this.dom.fullscreenStatusCopy.textContent = 'Fullscreen is unavailable in this browser window.';
+        }
+      }
     }
 
     observeResize() {
@@ -3663,6 +3764,9 @@
 
     buildLevelRegistry() {
       this.dom.levelsGrid.innerHTML = '';
+      if (this.dom.titleProgressBadge) {
+        this.dom.titleProgressBadge.textContent = `${this.progression.completedLevels.size} / ${LEVEL_CONFIGS.length} CLEARED`;
+      }
       for (const lvl of LEVEL_CONFIGS) {
         const unlocked = this.progression.isUnlocked(lvl.id);
         const completed = this.progression.isCompleted(lvl.id);
@@ -3670,7 +3774,7 @@
 
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `level-card${unlocked ? '' : ' locked'}${lvl.id === this.selectedLevelId ? ' selected' : ''}`;
+        card.className = `level-card${unlocked ? '' : ' locked'}${completed ? ' completed' : ''}${lvl.id === this.selectedLevelId ? ' selected' : ''}`;
         card.dataset.levelId = String(lvl.id);
         card.setAttribute('role', 'listitem');
         card.setAttribute('aria-label', `${lvl.code}: ${lvl.name}, ${lvl.difficulty}, ${unlocked ? 'Unlocked' : 'Locked'}`);
@@ -3750,8 +3854,119 @@
         this.dom.btnLaunchSelected.textContent = `LOCKED (${cfg.code})`;
       } else if (!cfg.implemented) {
         this.dom.btnLaunchSelected.textContent = `${cfg.code} (PHASE 3+)`;
+      } else if (completed) {
+        this.dom.btnLaunchSelected.textContent = `REPLAY LEVEL ${String(cfg.id).padStart(2, '0')}`;
       } else {
         this.dom.btnLaunchSelected.textContent = `ENTER LEVEL ${String(cfg.id).padStart(2, '0')}`;
+      }
+
+      this.renderLevelPreview(cfg, unlocked);
+    }
+
+    renderLevelPreview(cfg, unlocked) {
+      const canvas = this.dom.inspPreview;
+      if (!canvas) return;
+      const pctx = canvas.getContext('2d');
+      const pw = canvas.width;
+      const ph = canvas.height;
+      const sx = pw / CONFIG.LOGICAL_WIDTH;
+      const sy = ph / CONFIG.LOGICAL_HEIGHT;
+
+      pctx.clearRect(0, 0, pw, ph);
+      const bg = pctx.createLinearGradient(0, 0, 0, ph);
+      if (cfg.theme === 'castle') {
+        bg.addColorStop(0, '#2a1d24');
+        bg.addColorStop(1, '#090609');
+      } else if (cfg.theme === 'gravity') {
+        bg.addColorStop(0, '#14232e');
+        bg.addColorStop(1, '#060a0e');
+      } else {
+        bg.addColorStop(0, '#24150a');
+        bg.addColorStop(1, '#080503');
+      }
+      pctx.fillStyle = bg;
+      pctx.fillRect(0, 0, pw, ph);
+
+      // Platforms
+      for (const plat of cfg.platforms) {
+        pctx.fillStyle = plat.optical ? '#926d27' : '#4a3829';
+        pctx.fillRect(plat.x * sx, plat.y * sy, Math.max(2, plat.w * sx), Math.max(2, plat.h * sy));
+      }
+
+      // Moving lifts
+      if (cfg.movingPlatforms) {
+        pctx.fillStyle = '#d97706';
+        for (const mp of cfg.movingPlatforms) {
+          pctx.fillRect(mp.x * sx, mp.y * sy, Math.max(4, mp.w * sx), Math.max(2, mp.h * sy));
+        }
+      }
+
+      // Hazards
+      if (cfg.hazards) {
+        pctx.fillStyle = 'rgba(239, 68, 68, 0.75)';
+        for (const hz of cfg.hazards) {
+          pctx.fillRect(hz.x * sx, hz.y * sy, Math.max(3, hz.w * sx), Math.max(2, hz.h * sy));
+        }
+      }
+      if (cfg.hazardLasers) {
+        pctx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
+        pctx.lineWidth = 1.5;
+        for (const bl of cfg.hazardLasers) {
+          pctx.beginPath();
+          pctx.moveTo(bl.x1 * sx, bl.y1 * sy);
+          pctx.lineTo(bl.x2 * sx, bl.y2 * sy);
+          pctx.stroke();
+        }
+      }
+
+      // Crystals / Maze keys / Memory pillars / Mirrors
+      pctx.fillStyle = '#ffd166';
+      for (const c of cfg.crystals) {
+        pctx.beginPath();
+        pctx.arc(c.x * sx, (c.inverted ? c.y + 18 : c.y - 18) * sy, 3, 0, Math.PI * 2);
+        pctx.fill();
+      }
+      if (cfg.mazeKeys) {
+        pctx.fillStyle = '#f59e0b';
+        for (const k of cfg.mazeKeys) {
+          pctx.fillRect(k.x * sx - 2, (k.y - 20) * sy, 5, 5);
+        }
+      }
+      if (cfg.memoryPuzzle) {
+        for (const pil of cfg.memoryPuzzle.pillars) {
+          pctx.fillStyle = pil.color;
+          pctx.fillRect(pil.x * sx, (pil.y - pil.h) * sy, Math.max(4, pil.w * sx), pil.h * sy);
+        }
+      }
+      if (cfg.laserPuzzle) {
+        pctx.fillStyle = '#93c5fd';
+        for (const m of cfg.laserPuzzle.mirrors) {
+          pctx.fillRect(m.x * sx, (m.y - m.h) * sy, Math.max(3, m.w * sx), m.h * sy);
+        }
+      }
+      if (cfg.sentinels) {
+        pctx.fillStyle = '#ef4444';
+        for (const s of cfg.sentinels) {
+          pctx.fillRect(s.x * sx, (s.y - s.h) * sy, 5, 7);
+        }
+      }
+
+      // Door & Exit Gate
+      if (cfg.door) {
+        pctx.fillStyle = '#c96408';
+        pctx.fillRect(cfg.door.x * sx, (cfg.door.y - cfg.door.h) * sy, 4, cfg.door.h * sy);
+      }
+      pctx.fillStyle = '#52d18a';
+      pctx.fillRect(cfg.gate.x * sx - 3, (cfg.gate.y - 48) * sy, 6, 48 * sy);
+
+      if (!unlocked) {
+        pctx.fillStyle = 'rgba(8, 6, 5, 0.56)';
+        pctx.fillRect(0, 0, pw, ph);
+        pctx.fillStyle = '#c2ae94';
+        pctx.font = 'bold 10px "Cascadia Mono", Consolas, monospace';
+        pctx.textAlign = 'center';
+        pctx.textBaseline = 'middle';
+        pctx.fillText('LOCKED', pw / 2, ph / 2);
       }
     }
 
@@ -4060,6 +4275,10 @@
         }
       }
 
+      if (newState === GAME_STATES.PAUSED && this.dom.pauseChamberLabel) {
+        this.dom.pauseChamberLabel.textContent = `PAUSED // ${this.activeLevel.code}: ${this.activeLevel.name}`;
+      }
+
       if (newState === GAME_STATES.SETTINGS) {
         this.dom.resetConfirmBox.classList.add('hidden');
         this.dom.resetProgressStatus.textContent =
@@ -4124,6 +4343,25 @@
       this.dom.hudCode.textContent = this.activeLevel.code;
       this.dom.hudName.textContent = this.activeLevel.name;
       const pt = this.activeLevel.puzzleType;
+      const objectiveTextMap = {
+        crystals: `Collect ${this.activeLevel.crystalTarget} Crystals`,
+        laser: `Align ${this.mirrors.length} Mirrors`,
+        laser_avoid: 'Reach Override Terminal',
+        moving_platforms: 'Gather 3 Sky Crystals',
+        crystals_charge:
+          this.collectedCount >= this.activeLevel.crystalTarget
+            ? 'Charge Core Pedestal (E)'
+            : 'Collect 4 Crystals',
+        memory_sequence: 'Repeat 2 Rune Sequences',
+        maze: 'Claim 2 Brass Keys',
+        gravity: 'Flip Gravity: 3 Cores',
+        castle_finale: '3 Seals & Rampart Mirror'
+      };
+      if (this.dom.hudObjective) {
+        this.dom.hudObjective.textContent = this.puzzleSolved
+          ? 'Enter Exit Gate!'
+          : objectiveTextMap[pt] || 'Unlock Exit Door';
+      }
       if (pt === 'laser') {
         this.dom.hudCrystals.textContent = this.laserSolved ? 'Laser: Solved' : 'Laser: 0 / 1';
       } else if (pt === 'laser_avoid') {
