@@ -18,6 +18,7 @@
     GRAVITY: 1500,
     MAX_FALL_SPEED: 860,
     MOVE_SPEED: 315,
+    PUSH_SPEED: 165,
     GROUND_ACCEL: 2400,
     GROUND_FRICTION: 2100,
     AIR_ACCEL: 1700,
@@ -45,8 +46,8 @@
 
   /* ------------------------------------------------------------------------
      2. 10-LEVEL CONFIGURATION REGISTRY
-     Chamber 01 is fully playable in Phase 1; Chambers 02-10 are prepared
-     configurations ready for upcoming expansion phases.
+     All 10 chambers are playable with distinct layouts, magnetic blocks,
+     pressure switches, locked amber doors, and glowing crystals.
      ------------------------------------------------------------------------ */
   const LEVEL_CONFIGS = [
     {
@@ -60,12 +61,14 @@
       solenoidCount: 1,
       parTimeSeconds: 45,
       accentColor: '#f59e0b',
-      mechanics: ['Stone Ledge Traversal', 'Crystal Attunement', 'Solenoid Gate Activation'],
       description:
-        'Re-establish power along the entry cavern. Attune three dormant amber crystals to energize the primary brass solenoid gate.',
+        'Push the magnetic block onto the ground pressure switch to unseal the locked amber door and enter the exit gate.',
       implemented: true,
       spawn: { x: 112, y: 620 },
-      gate: { x: 1155, y: 620 },
+      gate: { x: 1170, y: 620 },
+      door: { x: 1055, y: 620, w: 28, h: 112 },
+      blocks: [{ id: 'B1', x: 640, y: 620, w: 44, h: 44 }],
+      switches: [{ id: 'S1', x: 880, y: 620, w: 66 }],
       platforms: [
         { x: 0, y: 620, w: 460, h: 100, style: 'bedrock' },
         { x: 450, y: 648, w: 110, h: 72, style: 'trench' },
@@ -77,35 +80,35 @@
         { x: 965, y: 438, w: 205, h: 28, style: 'ledge', pillar: false }
       ],
       crystals: [
-        { id: 'C1', x: 132, y: 432, scale: 1.0, phase: 0.2 },
-        { id: 'C2', x: 578, y: 450, scale: 1.1, phase: 2.1 },
-        { id: 'C3', x: 1068, y: 438, scale: 1.05, phase: 4.0 }
+        { id: 'C1', x: 132, y: 432, scale: 1.0 },
+        { id: 'C2', x: 578, y: 450, scale: 1.1 },
+        { id: 'C3', x: 1068, y: 438, scale: 1.05 }
       ],
       gears: [
-        { x: 350, y: 240, radius: 58, teeth: 14, speed: 0.38, hue: 'brass' },
-        { x: 436, y: 274, radius: 34, teeth: 8, speed: -0.665, hue: 'copper' },
-        { x: 895, y: 215, radius: 70, teeth: 16, speed: -0.28, hue: 'brass' },
-        { x: 992, y: 256, radius: 36, teeth: 9, speed: 0.498, hue: 'bronze' },
-        { x: 1216, y: 392, radius: 32, teeth: 10, speed: 0.48, hue: 'copper' }
+        { x: 350, y: 240, radius: 58, teeth: 14, hue: 'brass' },
+        { x: 436, y: 274, radius: 34, teeth: 8, hue: 'copper' },
+        { x: 895, y: 215, radius: 70, teeth: 16, hue: 'brass' },
+        { x: 992, y: 256, radius: 36, teeth: 9, hue: 'bronze' },
+        { x: 1216, y: 392, radius: 32, teeth: 10, hue: 'copper' }
       ],
       solenoids: [
-        { x: 578, y: 315, width: 144, height: 42, orientation: 'horizontal', coils: 8, phase: 0 },
-        { x: 1155, y: 390, width: 40, height: 116, orientation: 'vertical', coils: 7, phase: 1.4 }
+        { x: 578, y: 315, width: 144, height: 42, orientation: 'horizontal', coils: 8 },
+        { x: 1170, y: 390, width: 40, height: 116, orientation: 'vertical', coils: 7 }
       ],
       pistons: [
-        { x: 265, y: 620, height: 54, phase: 0.4 },
-        { x: 790, y: 620, height: 58, phase: 2.3 }
+        { x: 265, y: 620, height: 54 },
+        { x: 790, y: 620, height: 58 }
       ],
       lanterns: [
-        { x: 195, y: 120, length: 95, phase: 0.5 },
-        { x: 710, y: 95, length: 115, phase: 2.0 },
-        { x: 1055, y: 115, length: 92, phase: 3.6 }
+        { x: 195, y: 120, length: 95 },
+        { x: 710, y: 95, length: 115 },
+        { x: 1055, y: 115, length: 92 }
       ],
       conduits: [
         [[132, 432], [132, 345], [350, 345], [350, 315], [505, 315]],
         [[578, 450], [578, 336]],
-        [[1068, 438], [1068, 345], [1155, 345], [1155, 530]],
-        [[650, 315], [1155, 315], [1155, 530]]
+        [[1068, 438], [1068, 345], [1170, 345], [1170, 530]],
+        [[650, 315], [1170, 315], [1170, 530]]
       ]
     },
     {
@@ -115,14 +118,52 @@
       sector: 'Upper Geode',
       difficulty: 'Apprentice',
       depthMeters: 185,
-      crystalTarget: 4,
+      crystalTarget: 3,
       solenoidCount: 2,
-      parTimeSeconds: 60,
+      parTimeSeconds: 55,
       accentColor: '#fbbf24',
-      mechanics: ['Coupled Stone Lifts', 'Dual Solenoid Relays', 'Phase Timing'],
-      description: 'Vertical basalt columns suspended by magnetic amber coils respond in alternating lift cycles.',
-      implemented: false,
-      blueprint: { layoutSeed: 204, verticality: 'medium', polarityRule: 'alternating' }
+      description:
+        'Climb the left stone steps, drop the elevated magnetic block onto the cavern floor, and guide it onto the pressure switch.',
+      implemented: true,
+      spawn: { x: 96, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [{ id: 'B1', x: 350, y: 525, w: 44, h: 44 }],
+      switches: [{ id: 'S1', x: 820, y: 620, w: 66 }],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 110, y: 560, w: 105, h: 24, style: 'ledge', pillar: false },
+        { x: 245, y: 525, w: 245, h: 28, style: 'bridge', pillar: true },
+        { x: 565, y: 460, w: 185, h: 28, style: 'ledge', pillar: true },
+        { x: 830, y: 420, w: 180, h: 28, style: 'ledge', pillar: false }
+      ],
+      crystals: [
+        { id: 'C1', x: 295, y: 525, scale: 1.0 },
+        { id: 'C2', x: 658, y: 460, scale: 1.05 },
+        { id: 'C3', x: 920, y: 420, scale: 1.05 }
+      ],
+      gears: [
+        { x: 260, y: 220, radius: 54, teeth: 13, hue: 'brass' },
+        { x: 342, y: 252, radius: 32, teeth: 8, hue: 'copper' },
+        { x: 960, y: 225, radius: 64, teeth: 15, hue: 'bronze' }
+      ],
+      solenoids: [
+        { x: 658, y: 310, width: 138, height: 40, orientation: 'horizontal', coils: 8 }
+      ],
+      pistons: [
+        { x: 510, y: 620, height: 52 },
+        { x: 950, y: 620, height: 56 }
+      ],
+      lanterns: [
+        { x: 220, y: 110, length: 92 },
+        { x: 660, y: 100, length: 105 },
+        { x: 1075, y: 115, length: 90 }
+      ],
+      conduits: [
+        [[295, 525], [295, 340], [585, 340]],
+        [[658, 460], [658, 330]],
+        [[920, 420], [920, 310], [1175, 310], [1175, 530]]
+      ]
     },
     {
       id: 3,
@@ -131,14 +172,58 @@
       sector: 'Induction Shaft',
       difficulty: 'Apprentice',
       depthMeters: 260,
-      crystalTarget: 4,
+      crystalTarget: 3,
       solenoidCount: 2,
-      parTimeSeconds: 70,
+      parTimeSeconds: 65,
       accentColor: '#f97316',
-      mechanics: ['Vertical Shaft Traversal', 'Inductive Bridges', 'Coil Overcharge'],
-      description: 'Descend a spiral shaft lined with heavy copper windings that temporarily materialize stone walkways.',
-      implemented: false,
-      blueprint: { layoutSeed: 318, verticality: 'high', polarityRule: 'timed-pulse' }
+      description:
+        'Coordinate two magnetic blocks across dual pressure switches to unseal the induction shaft amber door.',
+      implemented: true,
+      spawn: { x: 92, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 325, y: 450, w: 44, h: 44 },
+        { id: 'B2', x: 715, y: 620, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 550, y: 620, w: 66 },
+        { id: 'S2', x: 895, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 100, y: 535, w: 120, h: 26, style: 'ledge', pillar: false },
+        { x: 245, y: 450, w: 225, h: 28, style: 'bridge', pillar: true },
+        { x: 560, y: 470, w: 190, h: 28, style: 'ledge', pillar: true },
+        { x: 850, y: 435, w: 175, h: 28, style: 'ledge', pillar: false }
+      ],
+      crystals: [
+        { id: 'C1', x: 290, y: 450, scale: 1.0 },
+        { id: 'C2', x: 655, y: 470, scale: 1.05 },
+        { id: 'C3', x: 938, y: 435, scale: 1.05 }
+      ],
+      gears: [
+        { x: 470, y: 230, radius: 62, teeth: 14, hue: 'copper' },
+        { x: 558, y: 268, radius: 35, teeth: 9, hue: 'brass' },
+        { x: 1015, y: 230, radius: 52, teeth: 12, hue: 'bronze' }
+      ],
+      solenoids: [
+        { x: 760, y: 300, width: 144, height: 42, orientation: 'horizontal', coils: 8 }
+      ],
+      pistons: [
+        { x: 230, y: 620, height: 54 },
+        { x: 990, y: 620, height: 54 }
+      ],
+      lanterns: [
+        { x: 185, y: 110, length: 90 },
+        { x: 620, y: 95, length: 112 },
+        { x: 1085, y: 110, length: 95 }
+      ],
+      conduits: [
+        [[290, 450], [290, 300], [685, 300]],
+        [[655, 470], [655, 300]],
+        [[938, 435], [938, 300], [1175, 300], [1175, 530]]
+      ]
     },
     {
       id: 4,
@@ -147,14 +232,60 @@
       sector: 'Subterranean Reservoir',
       difficulty: 'Standard',
       depthMeters: 340,
-      crystalTarget: 5,
+      crystalTarget: 3,
       solenoidCount: 3,
-      parTimeSeconds: 85,
+      parTimeSeconds: 75,
       accentColor: '#f59e0b',
-      mechanics: ['Pressurized Valves', 'Floodgate Locks', 'Sequential Conduits'],
-      description: 'An ancient subterranean aqueduct where pressure gauges govern brass floodgates and crystal shrines.',
-      implemented: false,
-      blueprint: { layoutSeed: 412, verticality: 'medium', polarityRule: 'valve-sequence' }
+      description:
+        'Navigate the sunken aqueduct basin and align two magnetic blocks onto twin reservoir switches.',
+      implemented: true,
+      spawn: { x: 90, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 255, y: 528, w: 44, h: 44 },
+        { id: 'B2', x: 840, y: 528, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 420, y: 620, w: 66 },
+        { id: 'S2', x: 925, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 540, h: 100, style: 'bedrock' },
+        { x: 530, y: 644, w: 180, h: 76, style: 'trench' },
+        { x: 700, y: 620, w: 580, h: 100, style: 'bedrock' },
+        { x: 165, y: 528, w: 215, h: 28, style: 'ledge', pillar: true },
+        { x: 465, y: 445, w: 225, h: 28, style: 'bridge', pillar: true },
+        { x: 775, y: 528, w: 215, h: 28, style: 'ledge', pillar: true }
+      ],
+      crystals: [
+        { id: 'C1', x: 215, y: 528, scale: 1.0 },
+        { id: 'C2', x: 578, y: 445, scale: 1.1 },
+        { id: 'C3', x: 945, y: 528, scale: 1.0 }
+      ],
+      gears: [
+        { x: 315, y: 230, radius: 56, teeth: 14, hue: 'brass' },
+        { x: 880, y: 225, radius: 66, teeth: 15, hue: 'copper' },
+        { x: 974, y: 260, radius: 34, teeth: 8, hue: 'bronze' }
+      ],
+      solenoids: [
+        { x: 578, y: 310, width: 146, height: 42, orientation: 'horizontal', coils: 8 },
+        { x: 1175, y: 385, width: 40, height: 112, orientation: 'vertical', coils: 7 }
+      ],
+      pistons: [
+        { x: 350, y: 620, height: 50 },
+        { x: 765, y: 620, height: 54 }
+      ],
+      lanterns: [
+        { x: 190, y: 110, length: 90 },
+        { x: 640, y: 100, length: 110 },
+        { x: 1065, y: 110, length: 92 }
+      ],
+      conduits: [
+        [[215, 528], [215, 310], [505, 310]],
+        [[578, 445], [578, 330]],
+        [[655, 310], [1175, 310], [1175, 530]]
+      ]
     },
     {
       id: 5,
@@ -163,14 +294,58 @@
       sector: 'Clockwork Vault',
       difficulty: 'Standard',
       depthMeters: 425,
-      crystalTarget: 5,
+      crystalTarget: 3,
       solenoidCount: 3,
-      parTimeSeconds: 95,
+      parTimeSeconds: 80,
       accentColor: '#eab308',
-      mechanics: ['Swinging Counterweights', 'Gear-Driven Platforms', 'Harmonic Sync'],
-      description: 'Massive bronze pendulums regulate the rhythm of interlocking gear bridges across a hollow vault.',
-      implemented: false,
-      blueprint: { layoutSeed: 527, verticality: 'medium', polarityRule: 'harmonic-sync' }
+      description:
+        'Drop two suspended magnetic blocks inward from twin vault terraces onto the central pressure switches.',
+      implemented: true,
+      spawn: { x: 92, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 245, y: 525, w: 44, h: 44 },
+        { id: 'B2', x: 840, y: 525, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 470, y: 620, w: 66 },
+        { id: 'S2', x: 675, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 155, y: 525, w: 215, h: 28, style: 'ledge', pillar: true },
+        { x: 465, y: 445, w: 245, h: 30, style: 'bridge', pillar: true },
+        { x: 760, y: 525, w: 185, h: 28, style: 'ledge', pillar: true },
+        { x: 970, y: 445, w: 180, h: 28, style: 'ledge', pillar: false }
+      ],
+      crystals: [
+        { id: 'C1', x: 205, y: 525, scale: 1.0 },
+        { id: 'C2', x: 588, y: 445, scale: 1.1 },
+        { id: 'C3', x: 1060, y: 445, scale: 1.05 }
+      ],
+      gears: [
+        { x: 380, y: 220, radius: 66, teeth: 16, hue: 'brass' },
+        { x: 476, y: 256, radius: 36, teeth: 9, hue: 'copper' },
+        { x: 890, y: 225, radius: 60, teeth: 14, hue: 'bronze' }
+      ],
+      solenoids: [
+        { x: 640, y: 295, width: 150, height: 42, orientation: 'horizontal', coils: 9 }
+      ],
+      pistons: [
+        { x: 295, y: 620, height: 52 },
+        { x: 960, y: 620, height: 58 }
+      ],
+      lanterns: [
+        { x: 210, y: 115, length: 95 },
+        { x: 640, y: 95, length: 110 },
+        { x: 1065, y: 115, length: 95 }
+      ],
+      conduits: [
+        [[205, 525], [205, 295], [565, 295]],
+        [[588, 445], [588, 315]],
+        [[1060, 445], [1060, 295], [1175, 295], [1175, 530]]
+      ]
     },
     {
       id: 6,
@@ -179,14 +354,58 @@
       sector: 'Deep Basalt',
       difficulty: 'Challenging',
       depthMeters: 510,
-      crystalTarget: 6,
+      crystalTarget: 3,
       solenoidCount: 3,
-      parTimeSeconds: 105,
+      parTimeSeconds: 90,
       accentColor: '#ea580c',
-      mechanics: ['Thermal Vents', 'Insulated Slabs', 'Overload Routing'],
-      description: 'Geothermal fissures heat the lower basalt strata, demanding careful routing through insulated stone tiers.',
-      implemented: false,
-      blueprint: { layoutSeed: 639, verticality: 'high', polarityRule: 'thermal-cycle' }
+      description:
+        'Scale the basalt bridge to engage the upper switch while positioning the lower block across the crucible floor.',
+      implemented: true,
+      spawn: { x: 92, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 350, y: 460, w: 44, h: 44 },
+        { id: 'B2', x: 760, y: 620, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 645, y: 460, w: 66 },
+        { id: 'S2', x: 925, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 115, y: 535, w: 130, h: 26, style: 'ledge', pillar: false },
+        { x: 280, y: 460, w: 480, h: 28, style: 'bridge', pillar: true },
+        { x: 840, y: 525, w: 165, h: 28, style: 'ledge', pillar: false }
+      ],
+      crystals: [
+        { id: 'C1', x: 175, y: 535, scale: 1.0 },
+        { id: 'C2', x: 510, y: 460, scale: 1.05 },
+        { id: 'C3', x: 922, y: 525, scale: 1.05 }
+      ],
+      gears: [
+        { x: 290, y: 230, radius: 58, teeth: 14, hue: 'copper' },
+        { x: 950, y: 215, radius: 68, teeth: 16, hue: 'brass' },
+        { x: 1044, y: 255, radius: 34, teeth: 9, hue: 'bronze' }
+      ],
+      solenoids: [
+        { x: 540, y: 310, width: 144, height: 40, orientation: 'horizontal', coils: 8 },
+        { x: 1175, y: 385, width: 40, height: 112, orientation: 'vertical', coils: 7 }
+      ],
+      pistons: [
+        { x: 460, y: 620, height: 54 },
+        { x: 1005, y: 620, height: 54 }
+      ],
+      lanterns: [
+        { x: 185, y: 110, length: 92 },
+        { x: 640, y: 95, length: 108 },
+        { x: 1090, y: 110, length: 92 }
+      ],
+      conduits: [
+        [[175, 535], [175, 310], [468, 310]],
+        [[510, 460], [510, 330]],
+        [[612, 310], [1175, 310], [1175, 530]]
+      ]
     },
     {
       id: 7,
@@ -195,14 +414,57 @@
       sector: 'Crystal Sanctum',
       difficulty: 'Challenging',
       depthMeters: 615,
-      crystalTarget: 6,
+      crystalTarget: 3,
       solenoidCount: 4,
-      parTimeSeconds: 115,
+      parTimeSeconds: 95,
       accentColor: '#fcd34d',
-      mechanics: ['Refracting Amber Beams', 'Rotating Mirrors', 'Split Resonance'],
-      description: 'Enormous amber monoliths split coherent light beams onto distant optical solenoid receivers.',
-      implemented: false,
-      blueprint: { layoutSeed: 744, verticality: 'medium', polarityRule: 'beam-refraction' }
+      description:
+        'Align the prism bridge block on the high sanctum deck and drop the secondary counterweight onto the lower switch.',
+      implemented: true,
+      spawn: { x: 88, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 300, y: 455, w: 44, h: 44 },
+        { id: 'B2', x: 760, y: 530, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 555, y: 455, w: 66 },
+        { id: 'S2', x: 895, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 105, y: 535, w: 120, h: 26, style: 'ledge', pillar: false },
+        { x: 245, y: 455, w: 415, h: 28, style: 'bridge', pillar: true },
+        { x: 710, y: 530, w: 170, h: 28, style: 'ledge', pillar: true },
+        { x: 925, y: 440, w: 185, h: 28, style: 'ledge', pillar: false }
+      ],
+      crystals: [
+        { id: 'C1', x: 165, y: 535, scale: 1.0 },
+        { id: 'C2', x: 435, y: 455, scale: 1.1 },
+        { id: 'C3', x: 1018, y: 440, scale: 1.05 }
+      ],
+      gears: [
+        { x: 390, y: 225, radius: 62, teeth: 14, hue: 'brass' },
+        { x: 482, y: 260, radius: 32, teeth: 8, hue: 'copper' },
+        { x: 960, y: 225, radius: 58, teeth: 14, hue: 'bronze' }
+      ],
+      solenoids: [
+        { x: 700, y: 305, width: 150, height: 42, orientation: 'horizontal', coils: 9 }
+      ],
+      pistons: [
+        { x: 350, y: 620, height: 54 },
+        { x: 640, y: 620, height: 50 }
+      ],
+      lanterns: [
+        { x: 195, y: 110, length: 95 },
+        { x: 640, y: 95, length: 110 },
+        { x: 1070, y: 115, length: 95 }
+      ],
+      conduits: [
+        [[435, 455], [435, 305], [625, 305]],
+        [[775, 305], [1175, 305], [1175, 530]]
+      ]
     },
     {
       id: 8,
@@ -211,14 +473,59 @@
       sector: 'Core Substation',
       difficulty: 'Advanced',
       depthMeters: 730,
-      crystalTarget: 7,
+      crystalTarget: 3,
       solenoidCount: 4,
-      parTimeSeconds: 130,
+      parTimeSeconds: 105,
       accentColor: '#d97706',
-      mechanics: ['Coupled Polarity', 'Symmetric Chambers', 'Cross-Conduit Logic'],
-      description: 'Two mirrored induction cores linked in inverse polarity—energizing one drains its counterpart.',
-      implemented: false,
-      blueprint: { layoutSeed: 851, verticality: 'high', polarityRule: 'inverse-coupled' }
+      description:
+        'Start from the central substation and retrieve both elevated magnetic blocks to energize the twin floor switches.',
+      implemented: true,
+      spawn: { x: 605, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 205, y: 450, w: 44, h: 44 },
+        { id: 'B2', x: 960, y: 450, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 375, y: 620, w: 66 },
+        { id: 'S2', x: 815, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 370, y: 535, w: 120, h: 26, style: 'ledge', pillar: false },
+        { x: 115, y: 450, w: 230, h: 28, style: 'bridge', pillar: true },
+        { x: 745, y: 535, w: 120, h: 26, style: 'ledge', pillar: false },
+        { x: 890, y: 450, w: 215, h: 28, style: 'bridge', pillar: true },
+        { x: 525, y: 425, w: 185, h: 28, style: 'ledge', pillar: true }
+      ],
+      crystals: [
+        { id: 'C1', x: 155, y: 450, scale: 1.0 },
+        { id: 'C2', x: 618, y: 425, scale: 1.1 },
+        { id: 'C3', x: 1055, y: 450, scale: 1.0 }
+      ],
+      gears: [
+        { x: 330, y: 220, radius: 58, teeth: 14, hue: 'brass' },
+        { x: 910, y: 220, radius: 58, teeth: 14, hue: 'copper' }
+      ],
+      solenoids: [
+        { x: 618, y: 290, width: 152, height: 42, orientation: 'horizontal', coils: 9 },
+        { x: 1175, y: 385, width: 40, height: 112, orientation: 'vertical', coils: 7 }
+      ],
+      pistons: [
+        { x: 255, y: 620, height: 54 },
+        { x: 960, y: 620, height: 54 }
+      ],
+      lanterns: [
+        { x: 215, y: 110, length: 92 },
+        { x: 618, y: 95, length: 108 },
+        { x: 1030, y: 110, length: 92 }
+      ],
+      conduits: [
+        [[155, 450], [155, 290], [540, 290]],
+        [[618, 425], [618, 310]],
+        [[695, 290], [1175, 290], [1175, 530]]
+      ]
     },
     {
       id: 9,
@@ -227,14 +534,59 @@
       sector: 'Ancient Foundry',
       difficulty: 'Expert',
       depthMeters: 860,
-      crystalTarget: 8,
+      crystalTarget: 3,
       solenoidCount: 5,
-      parTimeSeconds: 150,
+      parTimeSeconds: 115,
       accentColor: '#fb923c',
-      mechanics: ['Giant Gear Climbing', 'Gear-Direction Inversion', 'Precision Timing'],
-      description: 'Ascend a monumental abyss of rotating brass cogs where reversing a master lever inverts the entire foundry.',
-      implemented: false,
-      blueprint: { layoutSeed: 963, verticality: 'extreme', polarityRule: 'reversible-drive' }
+      description:
+        'Ascend the multi-tier foundry scaffolding to trigger the high vault switch before completing the lower lock.',
+      implemented: true,
+      spawn: { x: 90, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 485, y: 365, w: 44, h: 44 },
+        { id: 'B2', x: 815, y: 525, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 705, y: 365, w: 66 },
+        { id: 'S2', x: 920, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 110, y: 535, w: 125, h: 26, style: 'ledge', pillar: false },
+        { x: 265, y: 450, w: 145, h: 26, style: 'ledge', pillar: true },
+        { x: 440, y: 365, w: 355, h: 28, style: 'bridge', pillar: true },
+        { x: 755, y: 525, w: 190, h: 28, style: 'ledge', pillar: true }
+      ],
+      crystals: [
+        { id: 'C1', x: 172, y: 535, scale: 1.0 },
+        { id: 'C2', x: 338, y: 450, scale: 1.05 },
+        { id: 'C3', x: 605, y: 365, scale: 1.1 }
+      ],
+      gears: [
+        { x: 295, y: 215, radius: 66, teeth: 16, hue: 'brass' },
+        { x: 392, y: 252, radius: 36, teeth: 9, hue: 'copper' },
+        { x: 960, y: 225, radius: 64, teeth: 15, hue: 'bronze' },
+        { x: 1054, y: 260, radius: 34, teeth: 8, hue: 'brass' }
+      ],
+      solenoids: [
+        { x: 630, y: 235, width: 150, height: 42, orientation: 'horizontal', coils: 9 },
+        { x: 1175, y: 385, width: 40, height: 116, orientation: 'vertical', coils: 7 }
+      ],
+      pistons: [
+        { x: 520, y: 620, height: 56 },
+        { x: 1005, y: 620, height: 52 }
+      ],
+      lanterns: [
+        { x: 195, y: 110, length: 92 },
+        { x: 630, y: 90, length: 98 },
+        { x: 1085, y: 110, length: 92 }
+      ],
+      conduits: [
+        [[605, 365], [605, 255]],
+        [[705, 235], [1175, 235], [1175, 530]]
+      ]
     },
     {
       id: 10,
@@ -243,14 +595,60 @@
       sector: 'Prime Solenoid Core',
       difficulty: 'Master',
       depthMeters: 1000,
-      crystalTarget: 9,
+      crystalTarget: 3,
       solenoidCount: 6,
-      parTimeSeconds: 180,
+      parTimeSeconds: 125,
       accentColor: '#ffe066',
-      mechanics: ['Multi-Stage Core', 'Full Harmonic Array', 'Prime Gate Convergence'],
-      description: 'The deepest sanctum of Sector G0708. Synchronize every crystal array to awaken the Prime Solenoid Core.',
-      implemented: false,
-      blueprint: { layoutSeed: 1078, verticality: 'extreme', polarityRule: 'prime-convergence' }
+      description:
+        'Master the Prime Solenoid Core by uniting the upper bridge block and eastern terrace counterweight.',
+      implemented: true,
+      spawn: { x: 86, y: 620 },
+      gate: { x: 1175, y: 620 },
+      door: { x: 1060, y: 620, w: 28, h: 112 },
+      blocks: [
+        { id: 'B1', x: 285, y: 450, w: 44, h: 44 },
+        { id: 'B2', x: 895, y: 445, w: 44, h: 44 }
+      ],
+      switches: [
+        { id: 'S1', x: 555, y: 450, w: 66 },
+        { id: 'S2', x: 775, y: 620, w: 66 }
+      ],
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 95, y: 535, w: 115, h: 26, style: 'ledge', pillar: false },
+        { x: 235, y: 450, w: 420, h: 28, style: 'bridge', pillar: true },
+        { x: 710, y: 530, w: 115, h: 26, style: 'ledge', pillar: false },
+        { x: 825, y: 445, w: 205, h: 28, style: 'bridge', pillar: true }
+      ],
+      crystals: [
+        { id: 'C1', x: 152, y: 535, scale: 1.0 },
+        { id: 'C2', x: 430, y: 450, scale: 1.15 },
+        { id: 'C3', x: 985, y: 445, scale: 1.1 }
+      ],
+      gears: [
+        { x: 350, y: 220, radius: 66, teeth: 16, hue: 'brass' },
+        { x: 448, y: 256, radius: 36, teeth: 9, hue: 'copper' },
+        { x: 890, y: 215, radius: 68, teeth: 16, hue: 'brass' },
+        { x: 988, y: 252, radius: 36, teeth: 9, hue: 'bronze' }
+      ],
+      solenoids: [
+        { x: 640, y: 285, width: 164, height: 44, orientation: 'horizontal', coils: 10 },
+        { x: 1175, y: 385, width: 42, height: 118, orientation: 'vertical', coils: 7 }
+      ],
+      pistons: [
+        { x: 325, y: 620, height: 56 },
+        { x: 940, y: 620, height: 58 }
+      ],
+      lanterns: [
+        { x: 185, y: 110, length: 92 },
+        { x: 640, y: 92, length: 105 },
+        { x: 1065, y: 110, length: 92 }
+      ],
+      conduits: [
+        [[152, 535], [152, 285], [558, 285]],
+        [[430, 450], [430, 285]],
+        [[985, 445], [985, 285], [1175, 285], [1175, 530]]
+      ]
     }
   ];
 
@@ -270,6 +668,10 @@
 
   function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
 
   function lerp(a, b, t) {
@@ -492,6 +894,14 @@
       setTimeout(() => this.playTone(base * 1.5, 0.42, 'triangle', 0.05), 55);
     }
 
+    playSwitchActivate() {
+      this.playTone(293.66, 0.14, 'triangle', 0.07, 440);
+    }
+
+    playDoorOpen() {
+      this.playTone(196, 0.28, 'triangle', 0.07, 392);
+    }
+
     playGateActivate() {
       [220, 329.63, 440, 659.25].forEach((freq, idx) => {
         setTimeout(() => this.playTone(freq, 0.45, 'triangle', 0.07), idx * 75);
@@ -500,9 +910,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     4B. PROGRESSION & FUTURE LEVEL UNLOCK MANAGER
-     Level 1 is unlocked initially; Levels 2-10 start locked and can be
-     unlocked sequentially in Phase 3+.
+     4B. PROGRESSION & SAVE MANAGER
+     Initially only Level 1 is unlocked. Completing Level N unlocks Level N+1.
+     Persists unlocked and completed levels in localStorage.
      ------------------------------------------------------------------------ */
   class ProgressionManager {
     constructor() {
@@ -512,15 +922,27 @@
     }
 
     load() {
+      this.unlockedLevels = new Set([1]);
+      this.completedLevels = new Set();
       try {
         const raw = localStorage.getItem(CONFIG.STORAGE_PROGRESS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.unlocked) && parsed.unlocked.length > 0) {
-            this.unlockedLevels = new Set(parsed.unlocked.map(Number));
+          if (Array.isArray(parsed.unlocked)) {
+            for (const id of parsed.unlocked) {
+              const num = Number(id);
+              if (num >= 1 && num <= LEVEL_CONFIGS.length) {
+                this.unlockedLevels.add(num);
+              }
+            }
           }
           if (Array.isArray(parsed.completed)) {
-            this.completedLevels = new Set(parsed.completed.map(Number));
+            for (const id of parsed.completed) {
+              const num = Number(id);
+              if (num >= 1 && num <= LEVEL_CONFIGS.length) {
+                this.completedLevels.add(num);
+              }
+            }
           }
         }
       } catch (_) {
@@ -549,20 +971,18 @@
       return this.completedLevels.has(levelId);
     }
 
-    unlockLevel(levelId) {
-      if (levelId >= 1 && levelId <= LEVEL_CONFIGS.length) {
-        this.unlockedLevels.add(levelId);
-        this.save();
-      }
-    }
-
     markCompleted(levelId) {
       this.completedLevels.add(levelId);
-      // Future Phase 3+: unlock next chamber when implemented
       const next = LEVEL_CONFIGS.find((l) => l.id === levelId + 1);
       if (next && next.implemented) {
         this.unlockedLevels.add(next.id);
       }
+      this.save();
+    }
+
+    resetProgress() {
+      this.unlockedLevels = new Set([1]);
+      this.completedLevels = new Set();
       this.save();
     }
   }
@@ -1451,6 +1871,173 @@
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, this.width, this.height);
     }
+
+    renderPressureSwitch(ctx, sw, door) {
+      const x = sw.x;
+      const y = sw.y;
+      const w = sw.w;
+      const plateDrop = sw.pressAnim * 5;
+
+      ctx.save();
+
+      // Ground wire trace from switch toward door
+      if (door) {
+        ctx.strokeStyle = sw.active ? 'rgba(82, 209, 138, 0.75)' : 'rgba(140, 92, 46, 0.35)';
+        ctx.lineWidth = sw.active ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, y - 3);
+        ctx.lineTo(door.x, y - 3);
+        ctx.stroke();
+      }
+
+      // Active radial indicator glow
+      if (sw.active) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const glow = ctx.createRadialGradient(x + w / 2, y - 8, 4, x + w / 2, y - 8, 52);
+        glow.addColorStop(0, 'rgba(82, 209, 138, 0.55)');
+        glow.addColorStop(1, 'rgba(82, 209, 138, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y - 8, 52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Movable brass pressure plate
+      const plateY = y - 11 + plateDrop;
+      ctx.fillStyle = sw.active ? '#52d18a' : '#d97706';
+      ctx.strokeStyle = '#24160b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x + 6, plateY, w - 12, 7, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Switch housing base
+      ctx.fillStyle = '#382a20';
+      ctx.strokeStyle = '#8b6236';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y - 6, w, 6, [3, 3, 0, 0]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Status LED dot
+      ctx.fillStyle = sw.active ? '#bbf7d0' : '#9a3412';
+      ctx.beginPath();
+      ctx.arc(x + w / 2, y - 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    renderMagneticBlock(ctx, block, onSwitch) {
+      const { x, y, w, h } = block;
+      ctx.save();
+
+      // Subtle glow when seated on switch
+      if (onSwitch) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const glow = ctx.createRadialGradient(x + w / 2, y + h / 2, 4, x + w / 2, y + h / 2, 44);
+        glow.addColorStop(0, 'rgba(134, 239, 172, 0.35)');
+        glow.addColorStop(1, 'rgba(134, 239, 172, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y + h / 2, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Outer bronze frame
+      const frameGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      frameGrad.addColorStop(0, '#a3713b');
+      frameGrad.addColorStop(1, '#58391a');
+      ctx.fillStyle = frameGrad;
+      ctx.strokeStyle = '#1f1309';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner recessed magnetic core panel
+      ctx.fillStyle = '#291c12';
+      ctx.beginPath();
+      ctx.roundRect(x + 6, y + 6, w - 12, h - 12, 3);
+      ctx.fill();
+
+      // Glowing amber solenoid emblem inside block
+      ctx.fillStyle = onSwitch ? '#52d18a' : '#f59e0b';
+      ctx.beginPath();
+      ctx.roundRect(x + 13, y + 13, w - 26, h - 26, 3);
+      ctx.fill();
+
+      // Corner brass rivets
+      ctx.fillStyle = '#e5bd77';
+      const rivets = [
+        [x + 4, y + 4],
+        [x + w - 4, y + 4],
+        [x + 4, y + h - 4],
+        [x + w - 4, y + h - 4]
+      ];
+      for (const [rx, ry] of rivets) {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    renderAmberDoor(ctx, door) {
+      const { x, y, w, h, openProgress } = door;
+      const topY = y - h;
+      const slideOffset = openProgress * (h - 14);
+      const visibleH = Math.max(12, h - slideOffset);
+
+      ctx.save();
+
+      // Overhead stone/brass door housing lintel
+      ctx.fillStyle = '#33251b';
+      ctx.strokeStyle = '#8b6236';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(x - 6, topY - 14, w + 12, 16);
+      ctx.strokeRect(x - 6, topY - 14, w + 12, 16);
+
+      // Door panel sliding upward when unlocked
+      const doorGrad = ctx.createLinearGradient(x, topY, x + w, topY);
+      if (door.isOpen) {
+        doorGrad.addColorStop(0, '#5c4327');
+        doorGrad.addColorStop(0.5, '#b88642');
+        doorGrad.addColorStop(1, '#4a341d');
+      } else {
+        doorGrad.addColorStop(0, '#783f0e');
+        doorGrad.addColorStop(0.5, '#d97706');
+        doorGrad.addColorStop(1, '#613009');
+      }
+
+      ctx.fillStyle = doorGrad;
+      ctx.strokeStyle = '#1f1309';
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, topY, w, visibleH);
+      ctx.strokeRect(x, topY, w, visibleH);
+
+      // Vertical amber energy bars on locked door
+      if (visibleH > 28) {
+        ctx.fillStyle = door.isOpen ? '#52d18a' : '#ffd166';
+        ctx.fillRect(x + w / 2 - 2.5, topY + 10, 5, visibleH - 20);
+      }
+
+      // Lock indicator jewel on lintel
+      ctx.fillStyle = door.isOpen ? '#52d18a' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(x + w / 2, topY - 6, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1490,7 +2077,7 @@
       return this.y + this.h;
     }
 
-    update(dt, input, platforms, sound) {
+    update(dt, input, platforms, blocks, door, sound) {
       const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       if (moveDir !== 0) this.facing = moveDir;
 
@@ -1537,9 +2124,15 @@
 
       this.vy = Math.min(CONFIG.MAX_FALL_SPEED, this.vy + CONFIG.GRAVITY * dt);
 
-      // Horizontal movement + boundary clamping + AABB resolution
+      const closedDoorRect =
+        door && !door.isPassable
+          ? { x: door.x, y: door.y - door.h, w: door.w, h: door.h }
+          : null;
+
+      // Horizontal movement + boundary clamping + pushing magnetic blocks
       this.x += this.vx * dt;
       this.x = clamp(this.x, 26, CONFIG.LOGICAL_WIDTH - 26 - this.w);
+
       for (const p of platforms) {
         if (this.overlaps(p)) {
           if (this.vx > 0) {
@@ -1551,22 +2144,70 @@
         }
       }
 
-      // Vertical movement + gravity + ground/platform collision
+      if (closedDoorRect && this.overlaps(closedDoorRect)) {
+        if (this.vx > 0) {
+          this.x = closedDoorRect.x - this.w;
+        } else if (this.vx < 0) {
+          this.x = closedDoorRect.x + closedDoorRect.w;
+        }
+        this.vx = 0;
+      }
+
+      // Push magnetic blocks horizontally when player collides with their side
+      for (const b of blocks) {
+        if (this.overlaps(b) && this.feetY > b.y + 6 && this.y < b.y + b.h - 4) {
+          const pushDir = this.vx > 0 ? 1 : this.vx < 0 ? -1 : 0;
+          if (pushDir !== 0) {
+            const deltaX = pushDir * CONFIG.PUSH_SPEED * dt;
+            b.x += deltaX;
+            b.x = clamp(b.x, 26, CONFIG.LOGICAL_WIDTH - 26 - b.w);
+
+            // Prevent pushed block from entering platforms, other blocks, or closed door
+            for (const p of platforms) {
+              if (rectsOverlap(b, p)) {
+                b.x = pushDir > 0 ? p.x - b.w : p.x + p.w;
+              }
+            }
+            for (const other of blocks) {
+              if (other === b) continue;
+              if (rectsOverlap(b, other)) {
+                b.x = pushDir > 0 ? other.x - b.w : other.x + other.w;
+              }
+            }
+            if (closedDoorRect && rectsOverlap(b, closedDoorRect)) {
+              b.x = pushDir > 0 ? closedDoorRect.x - b.w : closedDoorRect.x + closedDoorRect.w;
+            }
+
+            // Keep player flush against the block's side
+            if (pushDir > 0) {
+              this.x = b.x - this.w;
+            } else {
+              this.x = b.x + b.w;
+            }
+            this.vx = clamp(this.vx, -CONFIG.PUSH_SPEED, CONFIG.PUSH_SPEED);
+          }
+        }
+      }
+
+      // Vertical movement + gravity + ground/platform/block collision
       const wasOnGround = this.onGround;
       this.onGround = false;
       this.y += this.vy * dt;
 
-      for (const p of platforms) {
-        if (this.overlaps(p)) {
+      const verticalSolids = [...platforms, ...blocks];
+      if (closedDoorRect) verticalSolids.push(closedDoorRect);
+
+      for (const s of verticalSolids) {
+        if (this.overlaps(s)) {
           if (this.vy > 0) {
-            this.y = p.y - this.h;
+            this.y = s.y - this.h;
             if (!wasOnGround && this.vy > 220) {
               sound.playLand();
             }
             this.vy = 0;
             this.onGround = true;
           } else if (this.vy < 0) {
-            this.y = p.y + p.h;
+            this.y = s.y + s.h;
             this.vy = 0;
           }
         }
@@ -1767,6 +2408,10 @@
       this.selectedLevelId = 1;
 
       this.crystals = [];
+      this.blocks = [];
+      this.switches = [];
+      this.door = null;
+      this.puzzleSolved = false;
       this.elapsedTime = 0;
       this.lastFrameTime = performance.now();
       this.rafId = null;
@@ -1812,8 +2457,11 @@
         hud: document.getElementById('hud'),
         hudCode: document.getElementById('hud-chamber-code'),
         hudName: document.getElementById('hud-chamber-name'),
+        hudSwitches: document.getElementById('hud-switches'),
+        hudSwitchDot: document.getElementById('hud-switch-dot'),
         hudCrystals: document.getElementById('hud-crystals'),
         hudTimer: document.getElementById('hud-timer'),
+        puzzleBanner: document.getElementById('puzzle-banner'),
         promptBanner: document.getElementById('prompt-banner'),
         btnSound: document.getElementById('btn-sound'),
         soundIcon: document.getElementById('sound-icon'),
@@ -1830,6 +2478,11 @@
         toggleSound: document.getElementById('toggle-sound'),
         toggleMusic: document.getElementById('toggle-music'),
         toggleTouchSetting: document.getElementById('toggle-touch-setting'),
+        btnResetProgress: document.getElementById('btn-reset-progress'),
+        resetConfirmBox: document.getElementById('reset-confirm-box'),
+        btnConfirmReset: document.getElementById('btn-confirm-reset'),
+        btnCancelReset: document.getElementById('btn-cancel-reset'),
+        resetProgressStatus: document.getElementById('reset-progress-status'),
         levelsGrid: document.getElementById('levels-grid'),
         inspCode: document.getElementById('insp-code'),
         inspStatus: document.getElementById('insp-status'),
@@ -1837,9 +2490,14 @@
         inspDesc: document.getElementById('insp-desc'),
         inspMeta: document.getElementById('insp-meta'),
         btnLaunchSelected: document.getElementById('btn-launch-selected'),
+        completeEyebrow: document.getElementById('complete-eyebrow'),
+        completeTitle: document.getElementById('complete-title'),
+        completeCopy: document.getElementById('complete-copy'),
         completeTime: document.getElementById('complete-time'),
         completeCrystals: document.getElementById('complete-crystals'),
         completeCode: document.getElementById('complete-code'),
+        btnNextLevel: document.getElementById('btn-next-level'),
+        btnPlayAgain: document.getElementById('btn-play-again'),
         touchControls: document.getElementById('touch-controls')
       };
     }
@@ -1938,6 +2596,26 @@
         this.triggerButtonFeedback(this.dom.toggleTouchSetting);
       });
 
+      // Reset Progress with in-UI confirmation
+      this.dom.btnResetProgress.addEventListener('click', () => {
+        this.triggerButtonFeedback(this.dom.btnResetProgress);
+        this.dom.resetConfirmBox.classList.remove('hidden');
+      });
+
+      this.dom.btnCancelReset.addEventListener('click', () => {
+        this.triggerButtonFeedback(this.dom.btnCancelReset);
+        this.dom.resetConfirmBox.classList.add('hidden');
+      });
+
+      this.dom.btnConfirmReset.addEventListener('click', () => {
+        this.progression.resetProgress();
+        this.selectedLevelId = 1;
+        this.buildLevelRegistry();
+        this.dom.resetConfirmBox.classList.add('hidden');
+        this.dom.resetProgressStatus.textContent = 'Progress reset! Only Level 1 is now unlocked.';
+        this.triggerButtonFeedback(this.dom.btnConfirmReset);
+      });
+
       // HUD Buttons
       this.dom.btnSound.addEventListener('click', () => {
         this.sound.toggleSound();
@@ -1991,6 +2669,19 @@
       btnReplay.addEventListener('click', () => {
         this.triggerButtonFeedback(btnReplay);
         this.startChamber(this.activeLevel.id);
+      });
+
+      this.dom.btnNextLevel.addEventListener('click', () => {
+        const nextId = this.activeLevel.id + 1;
+        if (nextId <= LEVEL_CONFIGS.length && this.progression.isUnlocked(nextId)) {
+          this.triggerButtonFeedback(this.dom.btnNextLevel);
+          this.startChamber(nextId);
+        }
+      });
+
+      this.dom.btnPlayAgain.addEventListener('click', () => {
+        this.triggerButtonFeedback(this.dom.btnPlayAgain);
+        this.startChamber(1);
       });
 
       const btnCompleteLevels = document.getElementById('btn-complete-levels');
@@ -2153,8 +2844,37 @@
         ...c,
         resonated: false
       }));
+      this.blocks = (levelConfig.blocks || []).map((b) => ({
+        id: b.id,
+        x: b.x,
+        y: b.y - b.h,
+        w: b.w,
+        h: b.h,
+        vy: 0
+      }));
+      this.switches = (levelConfig.switches || []).map((s) => ({
+        id: s.id,
+        x: s.x,
+        y: s.y,
+        w: s.w,
+        active: false,
+        pressAnim: 0
+      }));
+      this.door = levelConfig.door
+        ? {
+            x: levelConfig.door.x,
+            y: levelConfig.door.y,
+            w: levelConfig.door.w,
+            h: levelConfig.door.h,
+            isOpen: false,
+            isPassable: false,
+            openProgress: 0
+          }
+        : null;
+      this.puzzleSolved = false;
       this.player.reset(levelConfig.spawn);
       this.elapsedTime = 0;
+      this.dom.puzzleBanner.classList.add('hidden');
       this.updateHUD();
       this.render();
     }
@@ -2207,8 +2927,15 @@
 
       if (newState !== GAME_STATES.PLAYING) {
         this.dom.promptBanner.classList.add('hidden');
+        this.dom.puzzleBanner.classList.add('hidden');
         this.input.clearTouch();
         this.stopLoop();
+      }
+
+      if (newState === GAME_STATES.SETTINGS) {
+        this.dom.resetConfirmBox.classList.add('hidden');
+        this.dom.resetProgressStatus.textContent =
+          'Saved level unlocks persist automatically in browser storage.';
       }
 
       if (newState === GAME_STATES.LEVEL_SELECT) {
@@ -2242,15 +2969,94 @@
       return this.crystals.filter((c) => c.resonated).length;
     }
 
+    get activeSwitchCount() {
+      return this.switches.filter((s) => s.active).length;
+    }
+
     get gateEnergized() {
-      return this.resonatedCount >= this.activeLevel.crystalTarget;
+      return this.door ? this.door.isPassable : this.resonatedCount >= this.activeLevel.crystalTarget;
     }
 
     updateHUD() {
       this.dom.hudCode.textContent = this.activeLevel.code;
       this.dom.hudName.textContent = this.activeLevel.name;
+      const totalSw = Math.max(1, this.switches.length);
+      this.dom.hudSwitches.textContent = `${this.activeSwitchCount} / ${totalSw}`;
+      this.dom.hudSwitchDot.classList.toggle('active', this.activeSwitchCount >= totalSw);
       this.dom.hudCrystals.textContent = `${this.resonatedCount} / ${this.activeLevel.crystalTarget}`;
       this.dom.hudTimer.textContent = formatTime(this.elapsedTime);
+    }
+
+    updateBlocksAndPuzzles(dt) {
+      const platforms = this.activeLevel.platforms;
+
+      // 1. Gravity & ground/platform/stack collision for magnetic blocks
+      for (const b of this.blocks) {
+        b.vy = Math.min(CONFIG.MAX_FALL_SPEED, b.vy + CONFIG.GRAVITY * dt);
+        b.y += b.vy * dt;
+
+        for (const p of platforms) {
+          if (rectsOverlap(b, p)) {
+            if (b.vy > 0) {
+              b.y = p.y - b.h;
+              b.vy = 0;
+            }
+          }
+        }
+
+        for (const other of this.blocks) {
+          if (other === b) continue;
+          if (rectsOverlap(b, other) && b.vy > 0 && b.y + b.h - b.vy * dt <= other.y + 8) {
+            b.y = other.y - b.h;
+            b.vy = 0;
+          }
+        }
+
+        if (b.y > CONFIG.LOGICAL_HEIGHT - b.h) {
+          b.y = CONFIG.LOGICAL_HEIGHT - b.h;
+          b.vy = 0;
+        }
+      }
+
+      // 2. Pressure switches check (activated when a magnetic block sits on the switch)
+      for (const sw of this.switches) {
+        const wasActive = sw.active;
+        sw.active = this.blocks.some((b) => {
+          const horizOverlap = Math.min(b.x + b.w, sw.x + sw.w) - Math.max(b.x, sw.x);
+          const restingOnTop = Math.abs(b.y + b.h - sw.y) <= 8;
+          return horizOverlap >= 16 && restingOnTop;
+        });
+
+        if (sw.active && !wasActive) {
+          this.sound.playSwitchActivate();
+        }
+
+        // Animate switch plate only while transitioning toward target state
+        const targetPress = sw.active ? 1 : 0;
+        if (sw.pressAnim !== targetPress) {
+          const dir = targetPress > sw.pressAnim ? 1 : -1;
+          sw.pressAnim = clamp(sw.pressAnim + dir * dt * 6, 0, 1);
+        }
+      }
+
+      // 3. Locked Amber Door unlocks only when all pressure switches are activated
+      if (this.door) {
+        const allSwitchesActive =
+          this.switches.length > 0 && this.switches.every((s) => s.active);
+
+        if (allSwitchesActive && !this.door.isOpen) {
+          this.door.isOpen = true;
+          this.puzzleSolved = true;
+          this.sound.playDoorOpen();
+          this.dom.puzzleBanner.textContent = 'Puzzle Solved!';
+          this.dom.puzzleBanner.classList.remove('hidden');
+        }
+
+        if (this.door.isOpen && this.door.openProgress < 1) {
+          this.door.openProgress = Math.min(1, this.door.openProgress + dt * 2.4);
+        }
+        this.door.isPassable = this.door.openProgress >= 0.85;
+      }
     }
 
     updateGameplay(dt) {
@@ -2265,7 +3071,15 @@
       }
 
       this.elapsedTime += dt;
-      this.player.update(dt, this.input, this.activeLevel.platforms, this.sound);
+      this.player.update(
+        dt,
+        this.input,
+        this.activeLevel.platforms,
+        this.blocks,
+        this.door,
+        this.sound
+      );
+      this.updateBlocksAndPuzzles(dt);
 
       // Find nearest un-resonated crystal & check gate proximity
       let nearCrystal = null;
@@ -2282,18 +3096,22 @@
       }
 
       const gate = this.activeLevel.gate;
-      const nearGate =
-        Math.hypot(this.player.centerX - gate.x, this.player.centerY - (gate.y - 45)) <=
-        CONFIG.GATE_INTERACT_RADIUS;
+      const distToGate = Math.hypot(this.player.centerX - gate.x, this.player.centerY - (gate.y - 45));
+      const nearGate = distToGate <= CONFIG.GATE_INTERACT_RADIUS;
+
+      // Stepping into the energized exit gate or pressing E completes the level
+      if (this.gateEnergized && Math.abs(this.player.centerX - gate.x) <= 24 && Math.abs(this.player.feetY - gate.y) <= 28) {
+        this.sound.playGateActivate();
+        this.completeChamber();
+        return;
+      }
 
       if (this.input.justPressed.interact) {
         if (nearCrystal) {
           nearCrystal.resonated = true;
           this.sound.playCrystalResonate(this.resonatedCount - 1);
-          if (this.gateEnergized) {
-            this.sound.playGateActivate();
-          }
         } else if (nearGate && this.gateEnergized) {
+          this.sound.playGateActivate();
           this.completeChamber();
           return;
         }
@@ -2303,10 +3121,9 @@
       if (nearCrystal) {
         this.showPrompt('PRESS [E] OR ⚡ TO ATTUNE AMBER CRYSTAL');
       } else if (nearGate && this.gateEnergized) {
-        this.showPrompt('SOLENOID GATE ENERGIZED — PRESS [E] OR ⚡ TO ENTER');
-      } else if (nearGate && !this.gateEnergized) {
-        const rem = this.activeLevel.crystalTarget - this.resonatedCount;
-        this.showPrompt(`GATE DORMANT — ATTUNE ${rem} MORE CRYSTAL${rem > 1 ? 'S' : ''}`);
+        this.showPrompt('EXIT GATE OPEN — WALK IN OR PRESS [E] TO COMPLETE LEVEL');
+      } else if (this.door && !this.door.isOpen && Math.abs(this.player.centerX - this.door.x) <= 70) {
+        this.showPrompt('AMBER DOOR LOCKED — PLACE BLOCK ON PRESSURE SWITCH');
       } else {
         this.dom.promptBanner.classList.add('hidden');
       }
@@ -2320,10 +3137,31 @@
     }
 
     completeChamber() {
-      this.progression.markCompleted(this.activeLevel.id);
+      const levelId = this.activeLevel.id;
+      const isFinalLevel = levelId >= LEVEL_CONFIGS.length;
+
+      this.progression.markCompleted(levelId);
+      this.buildLevelRegistry();
+
       this.dom.completeTime.textContent = formatTime(this.elapsedTime);
       this.dom.completeCrystals.textContent = `${this.resonatedCount} / ${this.activeLevel.crystalTarget}`;
       this.dom.completeCode.textContent = this.activeLevel.code;
+
+      if (isFinalLevel) {
+        this.dom.completeEyebrow.textContent = 'ALL 10 CHAMBERS MASTERED';
+        this.dom.completeTitle.textContent = 'Congratulations! Game Completed!';
+        this.dom.completeCopy.textContent =
+          'Every solenoid chamber in Sector G0708 is online. Play again or replay any unlocked chamber.';
+        this.dom.btnNextLevel.classList.add('hidden');
+        this.dom.btnPlayAgain.classList.remove('hidden');
+      } else {
+        this.dom.completeEyebrow.textContent = 'CONDUIT ENERGIZED';
+        this.dom.completeTitle.textContent = 'Level Completed!';
+        this.dom.completeCopy.textContent = `Chamber ${this.activeLevel.code} cleared. Level ${levelId + 1} is now unlocked!`;
+        this.dom.btnNextLevel.classList.remove('hidden');
+        this.dom.btnPlayAgain.classList.add('hidden');
+      }
+
       this.setState(GAME_STATES.CHAMBER_COMPLETE);
     }
 
@@ -2352,7 +3190,15 @@
       // 2. Static conduit illumination for resonated crystals
       this.cavern.renderConduitPulses(ctx, this.activeLevel, this.resonatedCount);
 
-      // 3. Solenoid exit gate
+      // 3. Pressure switches & locked amber door
+      for (const sw of this.switches) {
+        this.cavern.renderPressureSwitch(ctx, sw, this.door);
+      }
+      if (this.door) {
+        this.cavern.renderAmberDoor(ctx, this.door);
+      }
+
+      // 4. Solenoid exit gate
       const gate = this.activeLevel.gate;
       const nearGate =
         this.state === GAME_STATES.PLAYING &&
@@ -2360,7 +3206,7 @@
           CONFIG.GATE_INTERACT_RADIUS;
       this.cavern.renderSolenoidGate(ctx, gate, this.gateEnergized, nearGate);
 
-      // 4. Glowing amber crystals
+      // 5. Glowing amber crystals
       for (const crystal of this.crystals) {
         const near =
           this.state === GAME_STATES.PLAYING &&
@@ -2370,7 +3216,16 @@
         this.cavern.renderAmberCrystal(ctx, crystal, near);
       }
 
-      // 5. Small explorer character (active during gameplay, pause, or completion)
+      // 6. Pushable magnetic blocks
+      for (const block of this.blocks) {
+        const onSwitch = this.switches.some((sw) => {
+          const horizOverlap = Math.min(block.x + block.w, sw.x + sw.w) - Math.max(block.x, sw.x);
+          return horizOverlap >= 16 && Math.abs(block.y + block.h - sw.y) <= 8;
+        });
+        this.cavern.renderMagneticBlock(ctx, block, onSwitch);
+      }
+
+      // 7. Small explorer character (active during gameplay, pause, or completion)
       if (
         this.state === GAME_STATES.PLAYING ||
         this.state === GAME_STATES.PAUSED ||
@@ -2379,7 +3234,7 @@
         this.player.render(ctx);
       }
 
-      // 6. Static atmospheric vignette
+      // 8. Static atmospheric vignette
       this.cavern.renderVignette(ctx);
     }
   }
