@@ -211,6 +211,48 @@ body {
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
 }
 
+.interact-hud-btn {
+  border-color: rgba(255, 209, 102, 0.45);
+  color: var(--amber-bright);
+}
+
+.interact-hud-btn.ready {
+  background: rgba(88, 52, 16, 0.94);
+  border-color: #ffd166;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.48);
+}
+
+.exit-hud-btn {
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+.exit-hud-btn:hover {
+  border-color: #fca5a5;
+  background: rgba(90, 26, 22, 0.9);
+}
+
+/* Short Solenoid Instruction Banner */
+.solenoid-instruction {
+  position: absolute;
+  left: 50%;
+  bottom: 58px;
+  transform: translateX(-50%);
+  z-index: 19;
+  max-width: calc(100vw - 24px);
+  padding: 7px 16px;
+  border-radius: 8px;
+  background: rgba(14, 18, 24, 0.9);
+  border: 1px solid rgba(103, 232, 249, 0.55);
+  color: #a5f3fc;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 16px rgba(56, 189, 248, 0.18);
+  pointer-events: none;
+}
+
 /* Puzzle Solved Banner */
 .puzzle-banner {
   position: absolute;
@@ -1043,6 +1085,20 @@ kbd,
   gap: 9px;
 }
 
+.modal-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.confirm-modal {
+  max-width: 400px;
+}
+
+.confirm-overlay {
+  z-index: 45;
+}
+
 .complete-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1169,6 +1225,12 @@ kbd,
 
   .prompt-banner {
     bottom: 96px;
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+
+  .solenoid-instruction {
+    bottom: 132px;
     font-size: 11px;
     padding: 6px 12px;
   }

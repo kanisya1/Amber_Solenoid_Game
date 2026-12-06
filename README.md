@@ -1,16 +1,16 @@
 # G0708: AMBER SOLENOID
 
-**Phase 1 – Phase 4: Cavern Engine, Main Menu, Explorer Movement, Puzzle Mechanics & 10-Level Progression**
+**Phase 1 – Phase 5: Cavern Engine, Main Menu, Explorer Movement, Puzzle Progression & Magnetic Solenoid Power**
 
-A 2D puzzle adventure built with **HTML5**, **CSS3**, **Vanilla JavaScript**, and **HTML5 Canvas**, set deep within an ancient subterranean resonance facility of glowing amber crystals, carved basalt platforms, magnetic blocks, pressure switches, and brass solenoid machinery.
+A 2D puzzle adventure built with **HTML5**, **CSS3**, **Vanilla JavaScript**, and **HTML5 Canvas**, set deep within an ancient subterranean resonance facility of glowing amber crystals, carved stone platforms, magnetic blocks, electromagnetic solenoids, and brass machinery.
 
 ---
 
 ## Project Structure
 
-- `index.html` — Semantic HTML5 shell, Main Menu (`PLAY GAME`, `LEVEL SELECTION`, `HOW TO PLAY`, `SETTINGS`, `CREDITS`), 10-level registry, HUD, Settings Reset Confirmation, Level Complete / Game Completed modals, and responsive mobile touch controls.
-- `style.css` — Responsive 16:9 stage scaling (`100dvh`), ornate brass/amber styling, hover shimmer & click pulse animations, puzzle status banners, Settings switches, and desktop/mobile breakpoints.
-- `game.js` — Responsive DPR-aware Canvas engine, static offscreen cavern rendering, `SoundEngine`, `ProgressionManager` (`localStorage` save/load/reset), `PlayerAutomaton` explorer & block-pushing physics, puzzle switches/doors, and all 10 playable level configurations (`LEVEL_CONFIGS`).
+- `index.html` — Semantic HTML5 shell, Main Menu, 10-level registry, HUD (with **INTERACT (E)** and **EXIT** buttons), Solenoid instruction banner, Exit confirmation dialog (`Return to Main Menu?`), Settings Reset Confirmation, Level Complete / Game Completed modals, and responsive mobile touch controls.
+- `style.css` — Responsive 16:9 stage scaling (`100dvh`), ornate brass/amber styling, hover shimmer & click pulse animations, solenoid instruction styling, confirmation modals, and desktop/mobile breakpoints.
+- `game.js` — Responsive DPR-aware Canvas engine, static offscreen cavern rendering, `SoundEngine`, `ProgressionManager` (`localStorage` save/load/reset), `PlayerAutomaton` explorer & block-pushing physics, `solenoidDevice` + `powerSwitch` magnetic field attraction, pressure switches, amber doors, and all 10 playable level configurations (`LEVEL_CONFIGS`).
 - `README.md` — Architecture, implemented phases, controls, and progression documentation.
 
 ---
@@ -30,10 +30,12 @@ A 2D puzzle adventure built with **HTML5**, **CSS3**, **Vanilla JavaScript**, an
 - Small 2D cavern explorer character with smooth keyboard movement (`ArrowLeft`/`ArrowRight` or `A`/`D`), `Space` jump, gravity, platform collision, boundary clamping, and movement-only walking animation.
 
 ### Phase 4: Puzzle Objects, Interaction & Level Progression
-- **Puzzle Objects**: Pushable magnetic blocks, ground pressure switches with active visual indicators, and locked amber doors that open only when all required pressure switches are activated (displaying `"Puzzle Solved!"`).
-- **10-Level Progression System**: Level 1 starts unlocked while Levels 2–10 start locked; completing Level $N$ unlocks Level $N+1$ and displays `"Level Completed!"` with a `"Next Level"` button.
-- **Persistent Progress & Reset**: Progress saves automatically in `localStorage`, survives browser refresh, and includes a **Reset Progress** option with confirmation in Settings.
-- **Final Victory (Level 10)**: Completing Level 10 displays `"Congratulations! Game Completed!"` with `"Play Again"` and full replay access to unlocked levels.
+- Pushable magnetic blocks, ground pressure switches with active indicators, and locked amber doors (`Puzzle Solved!`).
+- Sequential 10-level unlock progression (`Level Completed!`, `NEXT LEVEL`, final Level 10 `Congratulations! Game Completed!`, and `PLAY AGAIN`), persisted in `localStorage` with Settings Reset Progress confirmation.
+
+### Phase 5: Magnetic Solenoid Power System & Safe Exit
+- **Solenoid Power Mechanic**: Level 1 includes a mounted Solenoid Power Device and nearby interactive Power Switch (`"Press E to activate the Solenoid."`). Pressing `E` or clicking the on-screen **INTERACT (E)** button toggles the solenoid ON/OFF, generating a visible magnetic field that smoothly attracts nearby magnetic blocks onto the pressure switch and stops immediately when powered OFF.
+- **Safe Exit to Main Menu**: The **EXIT** button works cleanly from every level without attempting to close the browser tab/window. Clicking **EXIT** opens the `"Return to Main Menu?"` confirmation dialog (`Yes, Return` / `Cancel`); confirming saves progress, stops gameplay, clears temporary level state without deleting saved unlocks, and returns to the Main Menu.
 
 ---
 
@@ -42,12 +44,13 @@ A 2D puzzle adventure built with **HTML5**, **CSS3**, **Vanilla JavaScript**, an
 ### Desktop Keyboard
 - **`A` / `D`** or **`←` / `→`** — Walk left / right & push magnetic blocks
 - **`Space`** (or **`W` / `↑`**) — Jump
-- **`E`** or **`Enter`** — Attune nearby amber crystal / enter open exit gate
+- **`E`** or **`Enter`** — Toggle Solenoid Power Switch / attune crystal / enter open exit gate
 - **`R`** — Reset current chamber
-- **`P`** or **`Esc`** — Pause / resume (or return to Main Menu from menu screens)
+- **`P`** or **`Esc`** — Pause / resume (or close confirmation / return to Main Menu)
 
-### Mobile & Touch
-- On-screen directional pads (`◀` `▶`), Jump (`▲`), and Resonance (`⚡`) controls automatically appear on touch devices and can also be toggled via Settings or the HUD **`PAD`** button.
+### On-Screen & Touch
+- HUD **`INTERACT (E)`** button triggers solenoid switches, crystals, and open gates directly on desktop or mobile.
+- HUD **`EXIT`** button safely opens the `"Return to Main Menu?"` confirmation modal from any level.
 
 ---
 

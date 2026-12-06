@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0d0907">
-  <meta name="description" content="G0708: AMBER SOLENOID - A 2D puzzle adventure set inside an ancient amber cavern of glowing crystals, carved stone platforms, magnetic blocks, and brass solenoid machinery.">
+  <meta name="description" content="G0708: AMBER SOLENOID - A 2D puzzle adventure set inside an ancient amber cavern of glowing crystals, carved stone platforms, magnetic blocks, and solenoid power machinery.">
   <title>G0708: AMBER SOLENOID</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23120c08'/%3E%3Cpolygon points='32,6 48,22 44,54 20,54 16,22' fill='%23f59e0b' stroke='%23ffd166' stroke-width='2.5'/%3E%3Cpolygon points='32,12 41,24 38,48 26,48 23,24' fill='%23ffe29a' opacity='0.75'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
@@ -39,6 +39,10 @@
       </div>
 
       <div class="hud-group hud-right">
+        <button id="btn-interact" class="icon-btn interact-hud-btn" type="button" aria-label="Interact or Activate Solenoid (E)" title="Interact / Toggle Solenoid (E)">
+          <span aria-hidden="true">⚡</span>
+          <span class="btn-text">INTERACT (E)</span>
+        </button>
         <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound FX">
           <span id="sound-icon" aria-hidden="true">♪</span>
           <span class="btn-text">SOUND</span>
@@ -55,8 +59,17 @@
           <span aria-hidden="true">❚❚</span>
           <span class="btn-text">PAUSE</span>
         </button>
+        <button id="btn-exit" class="icon-btn exit-hud-btn" type="button" aria-label="Exit to Main Menu" title="Return to Main Menu">
+          <span aria-hidden="true">↩</span>
+          <span class="btn-text">EXIT</span>
+        </button>
       </div>
     </header>
+
+    <!-- Short Solenoid Instruction Banner -->
+    <div id="solenoid-instruction" class="solenoid-instruction hidden" role="status" aria-live="polite">
+      Press E to activate the Solenoid.
+    </div>
 
     <!-- Puzzle Solved Toast / Banner -->
     <div id="puzzle-banner" class="puzzle-banner hidden" role="status" aria-live="polite">
@@ -77,7 +90,7 @@
         <div class="eyebrow">SECTOR G0708 // SUBTERRANEAN RESONANCE FACILITY</div>
         <h1 class="game-title">G0708: AMBER SOLENOID</h1>
         <p class="game-subtitle">
-          Awaken the ancient amber caverns. Push magnetic blocks onto pressure switches, unseal locked amber doors, and conquer all 10 chambers.
+          Awaken the ancient amber caverns. Activate magnetic solenoids, guide blocks onto pressure switches, unseal amber doors, and conquer all 10 chambers.
         </p>
 
         <nav class="title-actions" aria-label="Main Menu Navigation">
@@ -106,7 +119,7 @@
         </nav>
 
         <div class="title-footer">
-          <span class="phase-tag">PHASE 4 // PUZZLES &amp; PROGRESSION</span>
+          <span class="phase-tag">PHASE 5 // SOLENOID POWER &amp; EXIT</span>
           <span class="divider-dot">•</span>
           <span>10 PLAYABLE CHAMBERS</span>
           <span class="divider-dot">•</span>
@@ -170,25 +183,25 @@
             <ul class="key-list">
               <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> <kbd>▶</kbd> <span>Walk &amp; push magnetic blocks</span></li>
               <li><kbd>Space</kbd> (or <kbd>W</kbd> / <kbd>▲</kbd>) <span>Jump across ledges &amp; blocks</span></li>
-              <li><kbd>E</kbd> or <kbd>Enter</kbd> <span>Attune crystals / enter exit gate</span></li>
+              <li><kbd>E</kbd> or <kbd>Enter</kbd> <span>Toggle solenoid switch / attune crystal / enter gate</span></li>
               <li><kbd>R</kbd> <span>Reset current chamber</span></li>
               <li><kbd>P</kbd> or <kbd>Esc</kbd> <span>Pause / resume game</span></li>
             </ul>
           </div>
 
           <div class="control-card">
-            <h3>MOBILE &amp; TOUCH</h3>
+            <h3>MOBILE &amp; ON-SCREEN</h3>
             <ul class="key-list">
               <li><span class="touch-chip">◀ ▶</span> <span>Walk &amp; push magnetic blocks</span></li>
               <li><span class="touch-chip">▲</span> <span>Jump with responsive buffering</span></li>
-              <li><span class="touch-chip">⚡</span> <span>Attune crystals &amp; enter gate</span></li>
-              <li><span class="touch-chip">PAD</span> <span>Toggle touch controls anytime in HUD</span></li>
+              <li><span class="touch-chip">⚡</span> <span>Activate solenoid switch, crystal, or gate</span></li>
+              <li><span class="touch-chip">EXIT</span> <span>Safely save progress &amp; return to Main Menu</span></li>
             </ul>
           </div>
         </div>
 
         <div class="briefing-note">
-          <strong>OBJECTIVE:</strong> Push magnetic blocks onto every ground pressure switch to unseal the locked amber door (<strong>Puzzle Solved!</strong>), then step through into the Solenoid Exit Gate to complete the chamber and unlock the next level!
+          <strong>OBJECTIVE:</strong> Activate the Solenoid power switch (press <kbd>E</kbd> or click <strong>INTERACT</strong>) to pull magnetic blocks with the magnetic field—or push blocks manually—onto every pressure switch. When all switches activate, the amber door opens (<strong>Puzzle Solved!</strong>) so you can enter the Exit Gate.
         </div>
       </div>
     </section>
@@ -213,7 +226,7 @@
           <div class="setting-row">
             <div class="setting-info">
               <h3>SOUND EFFECTS</h3>
-              <p>Crystal resonance chimes, switch clicks, door unsealing, footsteps, and UI audio.</p>
+              <p>Solenoid hum, crystal chimes, switch clicks, door unsealing, footsteps, and UI audio.</p>
             </div>
             <button id="toggle-sound" class="toggle-switch active" type="button" role="switch" aria-checked="true" aria-label="Toggle Sound Effects">
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
@@ -293,7 +306,7 @@
           <div class="credit-block">
             <span class="credit-role">DESIGN &amp; ENGINEERING</span>
             <strong class="credit-val">Amber Solenoid Dev Team</strong>
-            <span class="credit-sub">Canvas Engine, Puzzle Mechanics, Procedural Audio &amp; Progression</span>
+            <span class="credit-sub">Canvas Engine, Magnetic Solenoid Mechanics &amp; Progression</span>
           </div>
 
           <div class="credit-block">
@@ -304,7 +317,7 @@
 
           <div class="credit-block">
             <span class="credit-role">BUILD STATUS</span>
-            <strong class="credit-val">Phase 4: Puzzles &amp; Level Progression</strong>
+            <strong class="credit-val">Phase 5: Solenoid Power &amp; Exit System</strong>
             <span class="credit-sub">10 Playable Chambers • Persistent Save System</span>
           </div>
         </div>
@@ -326,7 +339,25 @@
           <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
           <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART CHAMBER</button>
           <button id="btn-pause-levels" class="btn btn-ghost" type="button">LEVEL SELECTION</button>
-          <button id="btn-pause-title" class="btn btn-ghost" type="button">MAIN MENU</button>
+          <button id="btn-pause-title" class="btn btn-ghost" type="button">EXIT TO MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exit Confirmation Dialog -->
+    <section id="screen-exit-confirm" class="overlay-screen confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exit-confirm-title">
+      <div class="ornate-panel modal-panel confirm-modal">
+        <div class="panel-corner tl"></div>
+        <div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div>
+        <div class="panel-corner br"></div>
+
+        <div class="eyebrow">EXIT CHAMBER</div>
+        <h2 class="panel-title" id="exit-confirm-title">Return to Main Menu?</h2>
+        <p class="modal-copy">Your unlocked level progress is saved automatically.</p>
+        <div class="modal-actions-row">
+          <button id="btn-exit-cancel" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="btn-exit-confirm" class="btn btn-primary" type="button">Yes, Return</button>
         </div>
       </div>
     </section>

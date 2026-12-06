@@ -19,6 +19,7 @@
     MAX_FALL_SPEED: 860,
     MOVE_SPEED: 315,
     PUSH_SPEED: 165,
+    SOLENOID_ATTRACT_SPEED: 190,
     GROUND_ACCEL: 2400,
     GROUND_FRICTION: 2100,
     AIR_ACCEL: 1700,
@@ -28,6 +29,7 @@
     COYOTE_TIME: 0.11,
     JUMP_BUFFER: 0.12,
     CRYSTAL_INTERACT_RADIUS: 68,
+    POWER_SWITCH_RADIUS: 66,
     GATE_INTERACT_RADIUS: 64,
     STORAGE_SETTINGS_KEY: 'g0708_amber_solenoid_settings_v1',
     STORAGE_PROGRESS_KEY: 'g0708_amber_solenoid_progress_v1'
@@ -41,6 +43,7 @@
     CREDITS: 'CREDITS',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
+    EXIT_CONFIRM: 'EXIT_CONFIRM',
     CHAMBER_COMPLETE: 'CHAMBER_COMPLETE'
   });
 
@@ -67,6 +70,8 @@
       spawn: { x: 112, y: 620 },
       gate: { x: 1170, y: 620 },
       door: { x: 1055, y: 620, w: 28, h: 112 },
+      solenoidDevice: { x: 913, y: 525, w: 84, h: 38, range: 360 },
+      powerSwitch: { x: 978, y: 620, w: 30, h: 42 },
       blocks: [{ id: 'B1', x: 640, y: 620, w: 44, h: 44 }],
       switches: [{ id: 'S1', x: 880, y: 620, w: 66 }],
       platforms: [
@@ -76,7 +81,7 @@
         { x: 230, y: 525, w: 175, h: 28, style: 'ledge', pillar: true },
         { x: 55, y: 432, w: 155, h: 28, style: 'ledge', pillar: false },
         { x: 455, y: 450, w: 245, h: 30, style: 'bridge', pillar: true },
-        { x: 755, y: 530, w: 170, h: 28, style: 'ledge', pillar: true },
+        { x: 705, y: 525, w: 155, h: 28, style: 'ledge', pillar: true },
         { x: 965, y: 438, w: 205, h: 28, style: 'ledge', pillar: false }
       ],
       crystals: [
@@ -900,6 +905,14 @@
 
     playDoorOpen() {
       this.playTone(196, 0.28, 'triangle', 0.07, 392);
+    }
+
+    playSolenoidToggle(active) {
+      if (active) {
+        this.playTone(185, 0.24, 'sine', 0.08, 370);
+      } else {
+        this.playTone(310, 0.18, 'sine', 0.06, 155);
+      }
     }
 
     playGateActivate() {
@@ -2038,6 +2051,164 @@
 
       ctx.restore();
     }
+
+    renderPowerSwitch(ctx, sw, solenoid, isNearby) {
+      const { x, y, w, h, active } = sw;
+      ctx.save();
+
+      // Power conduit cable linking switch to solenoid device
+      if (solenoid) {
+        ctx.strokeStyle = active ? 'rgba(103, 232, 249, 0.85)' : 'rgba(139, 98, 54, 0.45)';
+        ctx.lineWidth = active ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, y - 14);
+        ctx.lineTo(x + w / 2, solenoid.y + 12);
+        ctx.lineTo(solenoid.x + solenoid.w / 2, solenoid.y + 12);
+        ctx.stroke();
+      }
+
+      // Pedestal base
+      ctx.fillStyle = '#36271c';
+      ctx.strokeStyle = '#8b6236';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(x, y - h * 0.62, w, h * 0.62, [4, 4, 0, 0]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lever arm (tilts right when ON, left when OFF)
+      const pivotX = x + w / 2;
+      const pivotY = y - h * 0.62;
+      const angle = active ? 0.48 : -0.48;
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(angle);
+      ctx.strokeStyle = '#d49d56';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -18);
+      ctx.stroke();
+
+      ctx.fillStyle = active ? '#67e8f9' : '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(0, -19, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Status indicator light on pedestal face
+      ctx.fillStyle = active ? '#67e8f9' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(pivotX, y - h * 0.32, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isNearby) {
+        const badgeY = y - h - 18;
+        ctx.fillStyle = 'rgba(14, 18, 24, 0.92)';
+        ctx.strokeStyle = '#67e8f9';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(pivotX - 14, badgeY - 11, 28, 22, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a5f3fc';
+        ctx.font = 'bold 12px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('E', pivotX, badgeY + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    renderSolenoidDevice(ctx, solenoid) {
+      const { x, y, w, h, active, fieldAnim } = solenoid;
+      const halfW = w / 2;
+      const halfH = h / 2;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Rear mounting bracket
+      ctx.fillStyle = '#281d15';
+      ctx.strokeStyle = '#6b4d2e';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-halfW - 8, -halfH - 8, w + 16, h + 16);
+      ctx.strokeRect(-halfW - 8, -halfH - 8, w + 16, h + 16);
+
+      // Visual Magnetic Field indicator when activated (animated via fieldAnim 0..1)
+      if (fieldAnim > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        const maxRadius = 115 * fieldAnim;
+        const fieldGrad = ctx.createRadialGradient(0, 35, 8, 0, 35, maxRadius);
+        fieldGrad.addColorStop(0, `rgba(103, 232, 249, ${0.34 * fieldAnim})`);
+        fieldGrad.addColorStop(0.55, `rgba(56, 189, 248, ${0.18 * fieldAnim})`);
+        fieldGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = fieldGrad;
+        ctx.beginPath();
+        ctx.arc(0, 35, maxRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric magnetic field arcs below & left of solenoid showing attraction zone
+        ctx.strokeStyle = `rgba(103, 232, 249, ${0.58 * fieldAnim})`;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([7, 6]);
+        for (const r of [56, 94, 134]) {
+          ctx.beginPath();
+          ctx.arc(0, 20, r * fieldAnim, 0.15 * Math.PI, 0.92 * Math.PI);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Attraction arrow indicator pointing right toward the solenoid core
+        ctx.strokeStyle = `rgba(165, 243, 252, ${0.72 * fieldAnim})`;
+        ctx.lineWidth = 2;
+        for (const ax of [-135, -85]) {
+          ctx.beginPath();
+          ctx.moveTo(ax - 7, 56);
+          ctx.lineTo(ax, 62);
+          ctx.lineTo(ax - 7, 68);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // Brass end caps
+      ctx.fillStyle = '#9a6b36';
+      ctx.strokeStyle = '#d49d56';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-halfW - 4, -halfH - 2, 10, h + 4);
+      ctx.strokeRect(-halfW - 4, -halfH - 2, 10, h + 4);
+      ctx.fillRect(halfW - 6, -halfH - 2, 10, h + 4);
+      ctx.strokeRect(halfW - 6, -halfH - 2, 10, h + 4);
+
+      // Copper coil windings
+      const coils = 7;
+      const span = w - 12;
+      const cw = span / coils;
+      for (let i = 0; i < coils; i++) {
+        const cx = -span / 2 + i * cw;
+        ctx.fillStyle = active ? '#0891b2' : '#994b1d';
+        ctx.strokeStyle = active ? '#67e8f9' : '#d97b38';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cx + 1, -halfH, cw - 2, h, 3);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Power status LED on top housing
+      ctx.fillStyle = active ? '#67e8f9' : '#9a3412';
+      ctx.beginPath();
+      ctx.arc(0, -halfH - 4, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -2411,6 +2582,9 @@
       this.blocks = [];
       this.switches = [];
       this.door = null;
+      this.solenoidDevice = null;
+      this.powerSwitch = null;
+      this.stateBeforeExitConfirm = GAME_STATES.PLAYING;
       this.puzzleSolved = false;
       this.elapsedTime = 0;
       this.lastFrameTime = performance.now();
@@ -2436,7 +2610,10 @@
       window.addEventListener('keydown', (e) => {
         if (e.repeat) return;
         if (e.code === 'Escape' || e.code === 'KeyP') {
-          if (this.state === GAME_STATES.PAUSED) {
+          if (this.state === GAME_STATES.EXIT_CONFIRM) {
+            this.sound.playClick();
+            this.cancelExitConfirm();
+          } else if (this.state === GAME_STATES.PAUSED) {
             this.sound.playClick();
             this.togglePause();
           } else if (
@@ -2461,19 +2638,25 @@
         hudSwitchDot: document.getElementById('hud-switch-dot'),
         hudCrystals: document.getElementById('hud-crystals'),
         hudTimer: document.getElementById('hud-timer'),
+        solenoidInstruction: document.getElementById('solenoid-instruction'),
         puzzleBanner: document.getElementById('puzzle-banner'),
         promptBanner: document.getElementById('prompt-banner'),
+        btnInteract: document.getElementById('btn-interact'),
         btnSound: document.getElementById('btn-sound'),
         soundIcon: document.getElementById('sound-icon'),
         btnTouchToggle: document.getElementById('btn-touch-toggle'),
         btnRestart: document.getElementById('btn-restart'),
         btnPause: document.getElementById('btn-pause'),
+        btnExit: document.getElementById('btn-exit'),
         screenTitle: document.getElementById('screen-title'),
         screenLevels: document.getElementById('screen-levels'),
         screenHowToPlay: document.getElementById('screen-how-to-play'),
         screenSettings: document.getElementById('screen-settings'),
         screenCredits: document.getElementById('screen-credits'),
         screenPause: document.getElementById('screen-pause'),
+        screenExitConfirm: document.getElementById('screen-exit-confirm'),
+        btnExitConfirm: document.getElementById('btn-exit-confirm'),
+        btnExitCancel: document.getElementById('btn-exit-cancel'),
         screenComplete: document.getElementById('screen-complete'),
         toggleSound: document.getElementById('toggle-sound'),
         toggleMusic: document.getElementById('toggle-music'),
@@ -2617,6 +2800,15 @@
       });
 
       // HUD Buttons
+      this.dom.btnInteract.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.sound.unlock();
+        if (this.state === GAME_STATES.PLAYING) {
+          this.triggerButtonFeedback(this.dom.btnInteract);
+          this.handleInteractAction();
+        }
+      });
+
       this.dom.btnSound.addEventListener('click', () => {
         this.sound.toggleSound();
         this.syncSettingsUI();
@@ -2640,6 +2832,25 @@
         this.togglePause();
       });
 
+      this.dom.btnExit.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.triggerButtonFeedback(this.dom.btnExit);
+        this.openExitConfirm();
+      });
+
+      // Exit Confirmation Modal
+      this.dom.btnExitCancel.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.triggerButtonFeedback(this.dom.btnExitCancel);
+        this.cancelExitConfirm();
+      });
+
+      this.dom.btnExitConfirm.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.triggerButtonFeedback(this.dom.btnExitConfirm);
+        this.confirmExitToMainMenu();
+      });
+
       // Pause & Complete Modals
       const btnResume = document.getElementById('btn-resume');
       btnResume.addEventListener('click', () => {
@@ -2660,9 +2871,10 @@
       });
 
       const btnPauseTitle = document.getElementById('btn-pause-title');
-      btnPauseTitle.addEventListener('click', () => {
+      btnPauseTitle.addEventListener('click', (e) => {
+        e.stopPropagation();
         this.triggerButtonFeedback(btnPauseTitle);
-        this.setState(GAME_STATES.TITLE);
+        this.openExitConfirm();
       });
 
       const btnReplay = document.getElementById('btn-replay');
@@ -2871,12 +3083,73 @@
             openProgress: 0
           }
         : null;
+      this.solenoidDevice = levelConfig.solenoidDevice
+        ? {
+            x: levelConfig.solenoidDevice.x,
+            y: levelConfig.solenoidDevice.y,
+            w: levelConfig.solenoidDevice.w,
+            h: levelConfig.solenoidDevice.h,
+            range: levelConfig.solenoidDevice.range,
+            active: false,
+            fieldAnim: 0
+          }
+        : null;
+      this.powerSwitch = levelConfig.powerSwitch
+        ? {
+            x: levelConfig.powerSwitch.x,
+            y: levelConfig.powerSwitch.y,
+            w: levelConfig.powerSwitch.w,
+            h: levelConfig.powerSwitch.h,
+            active: false
+          }
+        : null;
       this.puzzleSolved = false;
       this.player.reset(levelConfig.spawn);
       this.elapsedTime = 0;
       this.dom.puzzleBanner.classList.add('hidden');
+      this.dom.solenoidInstruction.classList.add('hidden');
       this.updateHUD();
       this.render();
+    }
+
+    clearTemporaryGameplayState() {
+      this.crystals = [];
+      this.blocks = [];
+      this.switches = [];
+      this.door = null;
+      this.solenoidDevice = null;
+      this.powerSwitch = null;
+      this.puzzleSolved = false;
+      this.elapsedTime = 0;
+      this.dom.puzzleBanner.classList.add('hidden');
+      this.dom.promptBanner.classList.add('hidden');
+      this.dom.solenoidInstruction.classList.add('hidden');
+      this.input.clearTouch();
+    }
+
+    openExitConfirm() {
+      if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED) {
+        this.stateBeforeExitConfirm = this.state;
+        this.setState(GAME_STATES.EXIT_CONFIRM);
+      }
+    }
+
+    cancelExitConfirm() {
+      if (this.state === GAME_STATES.EXIT_CONFIRM) {
+        const resumeTo =
+          this.stateBeforeExitConfirm === GAME_STATES.PAUSED
+            ? GAME_STATES.PAUSED
+            : GAME_STATES.PLAYING;
+        this.setState(resumeTo);
+      }
+    }
+
+    confirmExitToMainMenu() {
+      this.progression.save();
+      this.stopLoop();
+      this.clearTemporaryGameplayState();
+      this.buildLevelRegistry();
+      this.setState(GAME_STATES.TITLE);
     }
 
     startChamber(levelId) {
@@ -2920,16 +3193,23 @@
       this.dom.screenSettings.classList.toggle('hidden', newState !== GAME_STATES.SETTINGS);
       this.dom.screenCredits.classList.toggle('hidden', newState !== GAME_STATES.CREDITS);
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
+      this.dom.screenExitConfirm.classList.toggle('hidden', newState !== GAME_STATES.EXIT_CONFIRM);
       this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
 
-      const inGameplay = newState === GAME_STATES.PLAYING || newState === GAME_STATES.PAUSED;
+      const inGameplay =
+        newState === GAME_STATES.PLAYING ||
+        newState === GAME_STATES.PAUSED ||
+        newState === GAME_STATES.EXIT_CONFIRM;
       this.dom.hud.classList.toggle('hidden', !inGameplay);
 
       if (newState !== GAME_STATES.PLAYING) {
         this.dom.promptBanner.classList.add('hidden');
         this.dom.puzzleBanner.classList.add('hidden');
+        this.dom.solenoidInstruction.classList.add('hidden');
         this.input.clearTouch();
         this.stopLoop();
+      } else if (this.puzzleSolved) {
+        this.dom.puzzleBanner.classList.remove('hidden');
       }
 
       if (newState === GAME_STATES.SETTINGS) {
@@ -2989,6 +3269,67 @@
 
     updateBlocksAndPuzzles(dt) {
       const platforms = this.activeLevel.platforms;
+      const closedDoorRect =
+        this.door && !this.door.isPassable
+          ? { x: this.door.x, y: this.door.y - this.door.h, w: this.door.w, h: this.door.h }
+          : null;
+
+      // 0. Solenoid power magnetic field animation & horizontal block attraction
+      if (this.solenoidDevice) {
+        const targetAnim = this.solenoidDevice.active ? 1 : 0;
+        if (this.solenoidDevice.fieldAnim !== targetAnim) {
+          const dir = targetAnim > this.solenoidDevice.fieldAnim ? 1 : -1;
+          this.solenoidDevice.fieldAnim = clamp(
+            this.solenoidDevice.fieldAnim + dir * dt * 4.5,
+            0,
+            1
+          );
+        }
+
+        if (this.solenoidDevice.active) {
+          const sol = this.solenoidDevice;
+          for (const b of this.blocks) {
+            const blockCenterX = b.x + b.w / 2;
+            const blockCenterY = b.y + b.h / 2;
+            const dx = sol.x - blockCenterX;
+            const dist = Math.hypot(dx, (sol.y + 40) - blockCenterY);
+
+            if (dist <= sol.range && Math.abs(dx) > 1.5) {
+              const stepMag = Math.min(Math.abs(dx), CONFIG.SOLENOID_ATTRACT_SPEED * dt);
+              const moveDir = Math.sign(dx);
+              b.x += moveDir * stepMag;
+              b.x = clamp(b.x, 26, CONFIG.LOGICAL_WIDTH - 26 - b.w);
+
+              for (const p of platforms) {
+                if (rectsOverlap(b, p)) {
+                  b.x = moveDir > 0 ? p.x - b.w : p.x + p.w;
+                }
+              }
+              for (const other of this.blocks) {
+                if (other === b) continue;
+                if (rectsOverlap(b, other)) {
+                  b.x = moveDir > 0 ? other.x - b.w : other.x + other.w;
+                }
+              }
+              if (closedDoorRect && rectsOverlap(b, closedDoorRect)) {
+                b.x = moveDir > 0 ? closedDoorRect.x - b.w : closedDoorRect.x + closedDoorRect.w;
+              }
+              // Keep player from getting trapped inside an attracted block
+              if (rectsOverlap(b, this.player)) {
+                if (this.player.feetY <= b.y + 12) {
+                  this.player.y = b.y - this.player.h;
+                } else {
+                  this.player.x = moveDir > 0 ? b.x + b.w : b.x - this.player.w;
+                  this.player.x = clamp(this.player.x, 26, CONFIG.LOGICAL_WIDTH - 26 - this.player.w);
+                  if (rectsOverlap(b, this.player)) {
+                    b.x = moveDir > 0 ? this.player.x - b.w : this.player.x + this.player.w;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
 
       // 1. Gravity & ground/platform/stack collision for magnetic blocks
       for (const b of this.blocks) {
@@ -3059,6 +3400,59 @@
       }
     }
 
+    isNearPowerSwitch() {
+      if (!this.powerSwitch) return false;
+      const sx = this.powerSwitch.x + this.powerSwitch.w / 2;
+      const sy = this.powerSwitch.y - this.powerSwitch.h / 2;
+      return Math.hypot(this.player.centerX - sx, this.player.centerY - sy) <= CONFIG.POWER_SWITCH_RADIUS;
+    }
+
+    findNearbyCrystal() {
+      let nearCrystal = null;
+      let minCrystalDist = Infinity;
+      for (const c of this.crystals) {
+        if (c.resonated) continue;
+        const dx = this.player.centerX - c.x;
+        const dy = this.player.centerY - (c.y - 22);
+        const dist = Math.hypot(dx, dy);
+        if (dist <= CONFIG.CRYSTAL_INTERACT_RADIUS && dist < minCrystalDist) {
+          minCrystalDist = dist;
+          nearCrystal = c;
+        }
+      }
+      return nearCrystal;
+    }
+
+    handleInteractAction() {
+      if (this.state !== GAME_STATES.PLAYING) return;
+
+      // 1. Toggle Solenoid Power Switch if near it
+      if (this.isNearPowerSwitch() && this.solenoidDevice) {
+        this.powerSwitch.active = !this.powerSwitch.active;
+        this.solenoidDevice.active = this.powerSwitch.active;
+        this.sound.playSolenoidToggle(this.solenoidDevice.active);
+        return;
+      }
+
+      // 2. Attune nearby crystal
+      const nearCrystal = this.findNearbyCrystal();
+      if (nearCrystal) {
+        nearCrystal.resonated = true;
+        this.sound.playCrystalResonate(this.resonatedCount - 1);
+        return;
+      }
+
+      // 3. Enter open exit gate
+      const gate = this.activeLevel.gate;
+      const nearGate =
+        Math.hypot(this.player.centerX - gate.x, this.player.centerY - (gate.y - 45)) <=
+        CONFIG.GATE_INTERACT_RADIUS;
+      if (nearGate && this.gateEnergized) {
+        this.sound.playGateActivate();
+        this.completeChamber();
+      }
+    }
+
     updateGameplay(dt) {
       if (this.input.justPressed.pause) {
         this.togglePause();
@@ -3081,45 +3475,51 @@
       );
       this.updateBlocksAndPuzzles(dt);
 
-      // Find nearest un-resonated crystal & check gate proximity
-      let nearCrystal = null;
-      let minCrystalDist = Infinity;
-      for (const c of this.crystals) {
-        if (c.resonated) continue;
-        const dx = this.player.centerX - c.x;
-        const dy = this.player.centerY - (c.y - 22);
-        const dist = Math.hypot(dx, dy);
-        if (dist <= CONFIG.CRYSTAL_INTERACT_RADIUS && dist < minCrystalDist) {
-          minCrystalDist = dist;
-          nearCrystal = c;
-        }
-      }
-
+      const nearPowerSwitch = this.isNearPowerSwitch();
+      const nearCrystal = this.findNearbyCrystal();
       const gate = this.activeLevel.gate;
       const distToGate = Math.hypot(this.player.centerX - gate.x, this.player.centerY - (gate.y - 45));
       const nearGate = distToGate <= CONFIG.GATE_INTERACT_RADIUS;
 
       // Stepping into the energized exit gate or pressing E completes the level
-      if (this.gateEnergized && Math.abs(this.player.centerX - gate.x) <= 24 && Math.abs(this.player.feetY - gate.y) <= 28) {
+      if (
+        this.gateEnergized &&
+        Math.abs(this.player.centerX - gate.x) <= 24 &&
+        Math.abs(this.player.feetY - gate.y) <= 28
+      ) {
         this.sound.playGateActivate();
         this.completeChamber();
         return;
       }
 
       if (this.input.justPressed.interact) {
-        if (nearCrystal) {
-          nearCrystal.resonated = true;
-          this.sound.playCrystalResonate(this.resonatedCount - 1);
-        } else if (nearGate && this.gateEnergized) {
-          this.sound.playGateActivate();
-          this.completeChamber();
-          return;
-        }
+        this.handleInteractAction();
+        if (this.state !== GAME_STATES.PLAYING) return;
+      }
+
+      // Highlight on-screen interaction button when any interactable is in range
+      this.dom.btnInteract.classList.toggle(
+        'ready',
+        nearPowerSwitch || Boolean(nearCrystal) || (nearGate && this.gateEnergized)
+      );
+
+      // Short Solenoid instruction banner for Level 1 / Solenoid chambers
+      if (this.solenoidDevice && !this.solenoidDevice.active && !this.puzzleSolved) {
+        this.dom.solenoidInstruction.textContent = 'Press E to activate the Solenoid.';
+        this.dom.solenoidInstruction.classList.remove('hidden');
+      } else {
+        this.dom.solenoidInstruction.classList.add('hidden');
       }
 
       // Contextual guidance banner
-      if (nearCrystal) {
-        this.showPrompt('PRESS [E] OR ⚡ TO ATTUNE AMBER CRYSTAL');
+      if (nearPowerSwitch && this.solenoidDevice) {
+        this.showPrompt(
+          this.solenoidDevice.active
+            ? 'SOLENOID ON — PRESS [E] OR INTERACT TO POWER OFF'
+            : 'POWER SWITCH — PRESS [E] OR INTERACT TO ACTIVATE SOLENOID'
+        );
+      } else if (nearCrystal) {
+        this.showPrompt('PRESS [E] OR INTERACT TO ATTUNE AMBER CRYSTAL');
       } else if (nearGate && this.gateEnergized) {
         this.showPrompt('EXIT GATE OPEN — WALK IN OR PRESS [E] TO COMPLETE LEVEL');
       } else if (this.door && !this.door.isOpen && Math.abs(this.player.centerX - this.door.x) <= 70) {
@@ -3190,9 +3590,20 @@
       // 2. Static conduit illumination for resonated crystals
       this.cavern.renderConduitPulses(ctx, this.activeLevel, this.resonatedCount);
 
-      // 3. Pressure switches & locked amber door
+      // 3. Pressure switches, Solenoid Power Device, Power Switch & locked amber door
       for (const sw of this.switches) {
         this.cavern.renderPressureSwitch(ctx, sw, this.door);
+      }
+      if (this.powerSwitch) {
+        this.cavern.renderPowerSwitch(
+          ctx,
+          this.powerSwitch,
+          this.solenoidDevice,
+          this.state === GAME_STATES.PLAYING && this.isNearPowerSwitch()
+        );
+      }
+      if (this.solenoidDevice) {
+        this.cavern.renderSolenoidDevice(ctx, this.solenoidDevice);
       }
       if (this.door) {
         this.cavern.renderAmberDoor(ctx, this.door);
@@ -3225,10 +3636,11 @@
         this.cavern.renderMagneticBlock(ctx, block, onSwitch);
       }
 
-      // 7. Small explorer character (active during gameplay, pause, or completion)
+      // 7. Small explorer character (active during gameplay, pause, exit confirm, or completion)
       if (
         this.state === GAME_STATES.PLAYING ||
         this.state === GAME_STATES.PAUSED ||
+        this.state === GAME_STATES.EXIT_CONFIRM ||
         this.state === GAME_STATES.CHAMBER_COMPLETE
       ) {
         this.player.render(ctx);
