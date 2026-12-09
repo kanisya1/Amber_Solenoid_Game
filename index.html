@@ -41,6 +41,10 @@
       </div>
 
       <div class="hud-group hud-right">
+        <button id="btn-ability" class="icon-btn ability-hud-btn hidden" type="button" aria-label="Special Ability (F or Shift)" title="Activate Chamber Ability (F / Shift)">
+          <span aria-hidden="true">✦</span>
+          <span class="btn-text" id="btn-ability-text">ABILITY (F)</span>
+        </button>
         <button id="btn-interact" class="icon-btn interact-hud-btn" type="button" aria-label="Interact or Activate Solenoid (E)" title="Interact / Toggle Solenoid (E)">
           <span aria-hidden="true">⚡</span>
           <span class="btn-text">INTERACT (E)</span>
@@ -454,6 +458,7 @@
         <button id="touch-right" class="touch-btn" type="button" data-action="right" aria-label="Move Right">▶</button>
       </div>
       <div class="touch-cluster touch-right">
+        <button id="touch-ability" class="touch-btn touch-ability hidden" type="button" data-action="ability" aria-label="Chamber Special Ability">✦</button>
         <button id="touch-interact" class="touch-btn touch-action" type="button" data-action="interact" aria-label="Resonate and Interact">⚡</button>
         <button id="touch-jump" class="touch-btn touch-jump" type="button" data-action="jump" aria-label="Jump">▲</button>
       </div>

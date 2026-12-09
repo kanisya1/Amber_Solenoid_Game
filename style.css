@@ -220,6 +220,22 @@ body {
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.48);
 }
 
+.ability-hud-btn {
+  border-color: rgba(103, 232, 249, 0.48);
+  color: #a5f3fc;
+}
+
+.ability-hud-btn.ready {
+  background: rgba(16, 56, 70, 0.92);
+  border-color: #67e8f9;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
+}
+
+.ability-hud-btn.cooldown {
+  opacity: 0.58;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
 .exit-hud-btn {
   border-color: rgba(248, 113, 113, 0.38);
 }
@@ -1224,6 +1240,15 @@ kbd,
   width: 66px;
   height: 66px;
   font-size: 22px;
+}
+
+.touch-ability {
+  border-color: rgba(103, 232, 249, 0.65);
+  color: #a5f3fc;
+}
+
+.touch-ability.cooldown {
+  opacity: 0.48;
 }
 
 /* ==========================================================================
