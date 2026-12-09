@@ -74,6 +74,9 @@
       door: { x: 1055, y: 620, w: 28, h: 112 },
       solenoidDevice: { x: 913, y: 525, w: 84, h: 38, range: 360 },
       powerSwitch: { x: 978, y: 620, w: 30, h: 42 },
+      sentinels: [
+        { id: 'E1', type: 'patrol', label: 'Patrol', x: 250, y: 620, w: 32, h: 42, minX: 195, maxX: 430, speed: 80, dir: 1 }
+      ],
       blocks: [{ id: 'B1', x: 640, y: 620, w: 44, h: 44 }],
       platforms: [
         { x: 0, y: 620, w: 460, h: 100, style: 'bedrock' },
@@ -137,6 +140,9 @@
       spawn: { x: 115, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1060, y: 620, w: 28, h: 112 },
+      sentinels: [
+        { id: 'G2', type: 'guard', label: 'Guard', x: 640, homeX: 640, y: 620, w: 34, h: 44, minX: 480, maxX: 810, speed: 65, chaseSpeed: 105, detectRange: 175, dir: -1 }
+      ],
       laserPuzzle: {
         emitter: { x: 46, y: 582, dirX: 1, dirY: 0 },
         receiver: { x: 888, y: 602, r: 22 },
@@ -203,13 +209,18 @@
         { id: 'L3', x1: 520, y1: 335, x2: 520, y2: 455, cycle: 2.4, onTime: 1.15, phase: 1.0 },
         { id: 'L4', x1: 860, y1: 325, x2: 860, y2: 445, cycle: 2.5, onTime: 1.2, phase: 0.4 }
       ],
+      sentinels: [
+        { id: 'E3', type: 'patrol', label: 'Patrol', x: 880, y: 620, w: 32, h: 42, minX: 825, maxX: 1015, speed: 90, dir: 1 }
+      ],
       blocks: [],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 205, y: 530, w: 130, h: 26, style: 'ledge', pillar: false },
         { x: 385, y: 455, w: 210, h: 28, style: 'bridge', pillar: true },
         { x: 645, y: 525, w: 130, h: 26, style: 'ledge', pillar: true },
-        { x: 825, y: 445, w: 190, h: 28, style: 'bridge', pillar: true }
+        { x: 825, y: 445, w: 190, h: 28, style: 'bridge', pillar: true },
+        { x: 608, y: 572, w: 32, h: 48, style: 'ledge', pillar: false },
+        { x: 785, y: 568, w: 34, h: 52, style: 'ledge', pillar: false }
       ],
       crystals: [],
       gears: [
@@ -252,6 +263,10 @@
       spawn: { x: 95, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1060, y: 620, w: 28, h: 112 },
+      timedGates: [
+        { id: 'TG1', x: 618, y: 620, w: 24, h: 170, cycle: 4.0, openTime: 2.4, phase: 0 },
+        { id: 'TG2', x: 1035, y: 620, w: 22, h: 100, cycle: 3.8, openTime: 2.3, phase: 1.0 }
+      ],
       laserPuzzle: {
         emitter: { x: 46, y: 277, dirX: 1, dirY: 0 },
         receiver: { x: 1120, y: 277, r: 22 },
@@ -313,6 +328,10 @@
       spawn: { x: 75, y: 560 },
       gate: { x: 1185, y: 560 },
       door: { x: 1095, y: 560, w: 28, h: 112 },
+      energyBarriers: [
+        { id: 'EB1', x: 130, y: 560, w: 18, h: 220 },
+        { id: 'EB2', x: 1128, y: 560, w: 18, h: 220 }
+      ],
       movingPlatforms: [
         { id: 'MP1', x: 215, y: 535, w: 120, h: 22, axis: 'x', min: 205, max: 350, speed: 95, dir: 1 },
         { id: 'MP2', x: 470, y: 470, w: 110, h: 22, axis: 'y', min: 365, max: 540, speed: 85, dir: -1 },
@@ -375,6 +394,9 @@
         { id: 'N1', label: 'NODE A', x: 162, y: 528, w: 32, h: 42 },
         { id: 'N2', label: 'NODE B', x: 882, y: 530, w: 32, h: 42 }
       ],
+      sentinels: [
+        { id: 'CG6', type: 'guardian', label: 'Guardian', x: 485, y: 510, w: 40, h: 50, minX: 435, maxX: 565, speed: 68, dir: 1, maxHp: 2, hp: 2 }
+      ],
       blocks: [{ id: 'B1', x: 705, y: 620, w: 44, h: 44 }],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
@@ -433,6 +455,9 @@
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
+      sentinels: [
+        { id: 'G7', type: 'guard', label: 'Guard', x: 935, homeX: 935, y: 620, w: 34, h: 44, minX: 855, maxX: 1035, speed: 60, chaseSpeed: 95, detectRange: 145, dir: -1 }
+      ],
       memoryPuzzle: {
         replaySwitch: { x: 175, y: 620, w: 32, h: 42 },
         pillars: [
@@ -505,6 +530,10 @@
         { id: 'ML1', label: 'GATE', x: 640, y: 285, w: 32, h: 42 }
       ],
       mazeGate: { id: 'MG1', x: 805, y: 455, w: 24, h: 146 },
+      sentinels: [
+        { id: 'E8_top', type: 'patrol', label: 'Patrol', x: 490, y: 285, w: 30, h: 40, minX: 430, maxX: 605, speed: 85, dir: 1 },
+        { id: 'G8_low', type: 'guard', label: 'Guard', x: 495, homeX: 495, y: 620, w: 32, h: 42, minX: 435, maxX: 540, speed: 55, chaseSpeed: 90, detectRange: 120, dir: -1 }
+      ],
       blocks: [],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
@@ -516,7 +545,8 @@
         { x: 655, y: 538, w: 95, h: 24, style: 'ledge', pillar: false },
         { x: 350, y: 479, w: 28, h: 141, style: 'ledge', pillar: false },
         { x: 465, y: 309, w: 28, h: 146, style: 'ledge', pillar: false },
-        { x: 965, y: 479, w: 28, h: 141, style: 'ledge', pillar: false }
+        { x: 965, y: 479, w: 28, h: 141, style: 'ledge', pillar: false },
+        { x: 915, y: 422, w: 26, h: 33, style: 'ledge', pillar: false }
       ],
       crystals: [],
       gears: [
@@ -567,8 +597,12 @@
         { x: 820, y: 685, w: 150, h: 35, label: 'Polarity Abyss!' },
         { x: 670, y: 24, w: 90, h: 28, label: 'Ceiling Hazard!' }
       ],
+      movingPlatforms: [
+        { id: 'GMP9', x: 410, y: 340, w: 120, h: 22, axis: 'y', min: 230, max: 430, speed: 75, dir: 1, gravityResponsive: true }
+      ],
       blocks: [
-        { id: 'GB1', x: 765, y: 620, w: 42, h: 42, gravityLinked: true }
+        { id: 'GB1', x: 765, y: 620, w: 42, h: 42, gravityLinked: true },
+        { id: 'GB2', x: 185, y: 620, w: 40, h: 40, gravityLinked: true }
       ],
       platforms: [
         { x: 0, y: 620, w: 360, h: 100, style: 'bedrock' },
@@ -623,7 +657,8 @@
       solenoidDevice: { x: 820, y: 525, w: 84, h: 38, range: 320 },
       powerSwitch: { x: 850, y: 620, w: 30, h: 42 },
       sentinels: [
-        { id: 'S1', x: 255, y: 620, w: 34, h: 46, minX: 210, maxX: 465, speed: 105, dir: 1 }
+        { id: 'S1', type: 'patrol', label: 'Sentinel', x: 255, y: 620, w: 34, h: 46, minX: 210, maxX: 465, speed: 105, dir: 1 },
+        { id: 'G_FINAL', type: 'guardian', label: 'ARCHON', x: 910, y: 620, w: 42, h: 54, minX: 880, maxX: 990, speed: 75, dir: 1, maxHp: 3, hp: 3 }
       ],
       movingPlatforms: [
         { id: 'MP1', x: 350, y: 455, w: 135, h: 22, axis: 'x', min: 330, max: 500, speed: 95, dir: 1 }
@@ -2897,40 +2932,94 @@
     }
 
     renderSentinel(ctx, bot) {
+      if (bot.defeated) return;
       const cx = bot.x + bot.w / 2;
       const cy = bot.y;
+      const kind = bot.type || 'patrol';
+      const stunned = bot.stunTimer > 0;
+      const hitFlash = bot.hitTimer > 0;
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(bot.dir, 1);
 
-      // Clockwork Guard chassis (matching explorer's brass-amber goggle palette)
-      ctx.fillStyle = '#4a231b';
-      ctx.strokeStyle = '#d6a25e';
-      ctx.lineWidth = 2;
+      const scaleH = bot.h / 46;
+      const scaleW = bot.w / 34;
+      ctx.scale(scaleW, scaleH);
+
+      // Chassis color differentiated cleanly by enemy type
+      ctx.fillStyle = hitFlash
+        ? '#fef3c7'
+        : kind === 'guardian'
+          ? '#3b1c5a'
+          : kind === 'guard'
+            ? '#3e1a21'
+            : '#4a231b';
+      ctx.strokeStyle =
+        kind === 'guardian' ? '#fbbf24' : kind === 'guard' && bot.alerted ? '#f87171' : '#d6a25e';
+      ctx.lineWidth = kind === 'guardian' ? 2.4 : 2;
       ctx.beginPath();
       ctx.roundRect(-14, -38, 28, 30, 5);
       ctx.fill();
       ctx.stroke();
 
-      // Treads / legs
+      // Treads / base
       ctx.fillStyle = '#241812';
       ctx.fillRect(-13, -8, 26, 8);
 
-      // Glowing crimson-amber sentinel visor (dim cyan when EMP stunned)
-      const stunned = bot.stunTimer > 0;
-      ctx.fillStyle = stunned ? '#38bdf8' : '#ef4444';
+      // Eye visor (amber patrol / crimson guard / golden guardian / cyan stunned)
+      ctx.fillStyle = stunned
+        ? '#38bdf8'
+        : kind === 'guardian'
+          ? '#fbbf24'
+          : kind === 'guard'
+            ? bot.alerted
+              ? '#ff4d4d'
+              : '#fb7185'
+            : '#f59e0b';
       ctx.beginPath();
       ctx.roundRect(0, -32, 11, 7, 2);
       ctx.fill();
-      ctx.fillStyle = stunned ? '#e0f2fe' : '#fecaca';
+      ctx.fillStyle = stunned ? '#e0f2fe' : '#fffbeb';
       ctx.fillRect(3, -30, 6, 3);
 
-      // Brass turret dome
-      ctx.fillStyle = '#8b5e34';
+      // Crest / turret dome
+      ctx.fillStyle = kind === 'guardian' ? '#d97706' : kind === 'guard' ? '#7f1d1d' : '#8b5e34';
       ctx.beginPath();
-      ctx.arc(0, -38, 9, Math.PI, 0);
+      if (kind === 'guardian') {
+        ctx.moveTo(-10, -38);
+        ctx.lineTo(0, -49);
+        ctx.lineTo(10, -38);
+        ctx.closePath();
+      } else {
+        ctx.arc(0, -38, 9, Math.PI, 0);
+      }
       ctx.fill();
       ctx.restore();
+
+      // Crystal Guardian health bar & label
+      if (kind === 'guardian' && bot.maxHp > 0) {
+        const barW = 40;
+        const barH = 5;
+        const bx = cx - barW / 2;
+        const by = bot.y - bot.h - 16;
+        ctx.save();
+        ctx.fillStyle = 'rgba(12, 8, 6, 0.88)';
+        ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(bx, by, barW * clamp(bot.hp / bot.maxHp, 0, 1), barH);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(bot.label || 'GUARDIAN', cx, by - 4);
+        ctx.restore();
+      } else if (kind === 'guard' && bot.alerted && !stunned) {
+        ctx.save();
+        ctx.fillStyle = '#f87171';
+        ctx.font = 'bold 11px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('! ALERT', cx, bot.y - bot.h - 8);
+        ctx.restore();
+      }
 
       if (stunned) {
         ctx.save();
@@ -2945,6 +3034,40 @@
         ctx.fillText('STUNNED', cx, bot.y - bot.h - 10);
         ctx.restore();
       }
+    }
+
+    renderTimedGate(ctx, tg) {
+      const progress = tg.openProgress || 0;
+      const visibleH = Math.max(4, tg.h * (1 - progress));
+      ctx.save();
+      ctx.fillStyle = '#291d14';
+      ctx.strokeStyle = tg.isOpen ? '#52d18a' : '#f97316';
+      ctx.lineWidth = 2;
+      ctx.fillRect(tg.x, tg.y - tg.h, tg.w, visibleH);
+      ctx.strokeRect(tg.x, tg.y - tg.h, tg.w, visibleH);
+      ctx.fillStyle = tg.isOpen ? '#52d18a' : '#fbbf24';
+      for (let barY = tg.y - tg.h + 10; barY < tg.y - tg.h + visibleH - 6; barY += 20) {
+        ctx.fillRect(tg.x + 4, barY, tg.w - 8, 3);
+      }
+      ctx.restore();
+    }
+
+    renderEnergyBarrier(ctx, eb, shieldActive) {
+      if (eb.unlocked) return;
+      const { x, y, w, h } = eb;
+      ctx.save();
+      ctx.fillStyle = shieldActive ? 'rgba(251, 191, 36, 0.12)' : 'rgba(245, 158, 11, 0.30)';
+      ctx.fillRect(x, y - h, w, h);
+      ctx.strokeStyle = shieldActive ? '#fde68a' : '#f59e0b';
+      ctx.lineWidth = 2;
+      if (shieldActive) ctx.setLineDash([5, 5]);
+      ctx.strokeRect(x, y - h, w, h);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(shieldActive ? 'PASS' : 'SHIELD (F)', x + w / 2, y - h / 2);
+      ctx.restore();
     }
 
     renderEnergyNode(ctx, node, isNearby) {
@@ -3249,7 +3372,9 @@
           ? { x: door.x, y: door.y - door.h, w: door.w, h: door.h }
           : null;
 
-      const activeExtras = extraSolids.filter((s) => !(s.phasePassable && this.dashTimer > 0));
+      const activeExtras = extraSolids.filter(
+        (s) => !(s.phasePassable && this.dashTimer > 0) && !(s.shieldPassable && this.shieldTimer > 0)
+      );
       const horizSolids = [...platforms, ...movingPlatforms, ...activeExtras];
 
       // Horizontal movement + boundary clamping + pushing magnetic blocks/mirrors
@@ -3372,11 +3497,12 @@
         }
       }
 
-      // If phase dash ends slightly overlapping a phaseBarrier, nudge cleanly out in dash direction
-      if (this.dashTimer === 0) {
-        for (const s of extraSolids) {
-          if (s.phasePassable && this.overlaps(s)) {
-            this.x = this.dashDir >= 0 ? s.x + s.w + 2 : s.x - this.w - 2;
+      // If phase dash or shield ends slightly overlapping a passable barrier, nudge cleanly out
+      for (const s of extraSolids) {
+        if ((s.phasePassable && this.dashTimer === 0) || (s.shieldPassable && this.shieldTimer === 0)) {
+          if (this.overlaps(s)) {
+            const dir = this.dashTimer === 0 && s.phasePassable ? this.dashDir : this.facing;
+            this.x = dir >= 0 ? s.x + s.w + 2 : s.x - this.w - 2;
             this.x = clamp(this.x, 26, CONFIG.LOGICAL_WIDTH - 26 - this.w);
           }
         }
@@ -3616,6 +3742,8 @@
       this.polarityBridge = null;
       this.polarityBridgeActive = false;
       this.castleGate = null;
+      this.timedGates = [];
+      this.energyBarriers = [];
       this.abilityEffects = [];
       this.abilityCooldown = 0;
       this.abilityMaxCooldown = 1.0;
@@ -4380,9 +4508,30 @@
       this.castleGate = levelConfig.castleGate
         ? { ...levelConfig.castleGate, isOpen: false, isPassable: false, openProgress: 0 }
         : null;
+      this.timedGates = (levelConfig.timedGates || []).map((tg) => ({
+        ...tg,
+        isOpen: (tg.phase || 0) < tg.openTime,
+        openProgress: (tg.phase || 0) < tg.openTime ? 1 : 0
+      }));
+      this.energyBarriers = (levelConfig.energyBarriers || []).map((eb) => ({
+        ...eb,
+        unlocked: false
+      }));
       this.abilityEffects = [];
       this.abilityCooldown = 0;
-      this.sentinels = (levelConfig.sentinels || []).map((s) => ({ ...s, stunTimer: 0 }));
+      this.sentinels = (levelConfig.sentinels || []).map((s) => ({
+        ...s,
+        type: s.type || 'patrol',
+        homeX: typeof s.homeX === 'number' ? s.homeX : s.x,
+        chaseSpeed: s.chaseSpeed || (s.speed || 75) * 1.45,
+        detectRange: s.detectRange || 165,
+        maxHp: s.maxHp || 1,
+        hp: typeof s.hp === 'number' ? s.hp : s.maxHp || 1,
+        stunTimer: 0,
+        hitTimer: 0,
+        alerted: false,
+        defeated: false
+      }));
       this.hazardClock = 0;
 
       if (levelConfig.laserPuzzle) {
@@ -4438,15 +4587,15 @@
       this.dom.puzzleBanner.textContent = '';
       this.dom.puzzleBanner.classList.add('hidden');
       this.dom.solenoidInstruction.classList.add('hidden');
-      const showAbility = levelConfig.id >= 6 && Boolean(levelConfig.abilityName);
+      const abilityLabel = levelConfig.abilityName || 'SHIELD (F)';
       if (this.dom.btnAbility) {
-        this.dom.btnAbility.classList.toggle('hidden', !showAbility);
-        if (showAbility && this.dom.btnAbilityText) {
-          this.dom.btnAbilityText.textContent = levelConfig.abilityName;
+        this.dom.btnAbility.classList.remove('hidden');
+        if (this.dom.btnAbilityText) {
+          this.dom.btnAbilityText.textContent = abilityLabel;
         }
       }
       if (this.dom.touchAbility) {
-        this.dom.touchAbility.classList.toggle('hidden', !showAbility);
+        this.dom.touchAbility.classList.remove('hidden');
       }
       this.updateLaserPuzzle(false);
       this.updateHUD();
@@ -4476,6 +4625,8 @@
       this.polarityBridge = null;
       this.polarityBridgeActive = false;
       this.castleGate = null;
+      this.timedGates = [];
+      this.energyBarriers = [];
       this.abilityEffects = [];
       this.abilityCooldown = 0;
       this.sentinels = [];
@@ -4736,6 +4887,16 @@
           h: this.castleGate.h
         });
       }
+      for (const tg of this.timedGates) {
+        if ((tg.openProgress || 0) < 0.82) {
+          solids.push({ x: tg.x, y: tg.y - tg.h, w: tg.w, h: tg.h });
+        }
+      }
+      for (const eb of this.energyBarriers) {
+        if (!eb.unlocked) {
+          solids.push({ x: eb.x, y: eb.y - eb.h, w: eb.w, h: eb.h, shieldPassable: true });
+        }
+      }
       return solids;
     }
 
@@ -4752,8 +4913,12 @@
     triggerHazardReset(message) {
       this.sound.playHazardHit();
       this.player.reset(this.activeLevel.spawn);
+      this.abilityCooldown = 0;
+      this.player.shieldTimer = 0.65;
       if (!this.puzzleSolved) {
         this.showTemporaryBanner(message, 1.8);
+      } else {
+        this.showPrompt(message);
       }
     }
 
@@ -4817,7 +4982,7 @@
       } else {
         this.dom.hudCrystals.textContent = `Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
       }
-      if (this.activeLevel.id >= 6 && this.dom.btnAbility) {
+      if (this.dom.btnAbility) {
         const ready = pt === 'gravity' ? this.player.onGround || this.player.airShiftReady : this.abilityCooldown <= 0;
         this.dom.btnAbility.classList.toggle('ready', ready);
         this.dom.btnAbility.classList.toggle('cooldown', !ready);
@@ -5103,11 +5268,13 @@
     checkCastleFinaleUnlock(allowAudio = true) {
       const solenoidReady =
         !this.castleGate || (this.solenoidDevice && this.solenoidDevice.active);
+      const bossDefeated = !this.sentinels.some((b) => b.type === 'guardian' && !b.defeated);
       if (
         this.activeLevel.puzzleType === 'castle_finale' &&
         this.laserSolved &&
         this.collectedCount >= this.activeLevel.crystalTarget &&
         solenoidReady &&
+        bossDefeated &&
         !this.puzzleSolved
       ) {
         this.puzzleSolved = true;
@@ -5119,6 +5286,32 @@
         this.dom.puzzleBanner.textContent = 'Citadel Gate Unlocked!';
         this.dom.puzzleBanner.classList.remove('hidden');
       }
+    }
+
+    damageGuardian(bot, dmg = 1) {
+      if (!bot || bot.defeated || bot.hitTimer > 0) return false;
+      bot.hp = Math.max(0, bot.hp - dmg);
+      bot.hitTimer = 0.32;
+      bot.stunTimer = 0.55;
+      this.collectionEffects.push({
+        x: bot.x + bot.w / 2,
+        y: bot.y - bot.h / 2,
+        inverted: false,
+        elapsed: 0,
+        duration: 0.35
+      });
+      if (bot.hp <= 0) {
+        bot.defeated = true;
+        this.sound.playCoreCharge();
+        this.showTemporaryBanner(`${bot.label || 'Crystal Guardian'} Defeated!`, 2.0);
+        if (this.activeLevel.puzzleType === 'castle_finale') {
+          this.checkCastleFinaleUnlock(true);
+        }
+      } else {
+        this.sound.playAbilityPulse();
+        this.showTemporaryBanner(`${bot.label || 'Crystal Guardian'} Hit! HP: ${bot.hp}/${bot.maxHp}`, 1.4);
+      }
+      return true;
     }
 
     collectCrystalItem(c) {
@@ -5303,8 +5496,9 @@
       for (const mp of this.movingPlatforms) {
         const prevX = mp.x;
         const prevY = mp.y;
+        const speedMult = mp.gravityResponsive && this.player.gravityDir < 0 ? 1.2 : 1;
         if (mp.axis === 'x') {
-          mp.x += mp.dir * mp.speed * dt;
+          mp.x += mp.dir * mp.speed * speedMult * dt;
           if (mp.x >= mp.max) {
             mp.x = mp.max;
             mp.dir = -1;
@@ -5313,7 +5507,7 @@
             mp.dir = 1;
           }
         } else {
-          mp.y += mp.dir * mp.speed * dt;
+          mp.y += mp.dir * mp.speed * speedMult * dt;
           if (mp.y >= mp.max) {
             mp.y = mp.max;
             mp.dir = -1;
@@ -5326,7 +5520,20 @@
         mp.dy = mp.y - prevY;
       }
 
-      // 3C. Hazard Lasers cycle & player collision
+      // 3C. Hazard Lasers & Timed Gates clock update
+      if (this.hazardLasers.length > 0 || this.timedGates.length > 0) {
+        this.hazardClock += dt;
+      }
+      for (const tg of this.timedGates) {
+        const t = (this.hazardClock + (tg.phase || 0)) % tg.cycle;
+        tg.isOpen = t < tg.openTime;
+        const target = tg.isOpen ? 1 : 0;
+        const diff = target - (tg.openProgress || 0);
+        if (Math.abs(diff) > 0.01) {
+          tg.openProgress = clamp((tg.openProgress || 0) + Math.sign(diff) * dt * 4.5, 0, 1);
+        }
+      }
+
       const playerHitbox = {
         x: this.player.x + 4,
         y: this.player.y + 4,
@@ -5334,7 +5541,6 @@
         h: Math.max(8, this.player.h - 8)
       };
       if (this.hazardLasers.length > 0) {
-        this.hazardClock += dt;
         for (const beam of this.hazardLasers) {
           if (beam.disabled) {
             beam.active = false;
@@ -5372,30 +5578,85 @@
         }
       }
 
-      // 3E. Patrolling Clockwork Sentinels (Level 10 Castle Finale)
+      // 3E. Enemies: Patrol, Guard, and Crystal Guardian
+      const extraSolids = this.getActiveExtraSolids();
       for (const bot of this.sentinels) {
+        if (bot.defeated) continue;
+        if (bot.hitTimer > 0) {
+          bot.hitTimer = Math.max(0, bot.hitTimer - dt);
+        }
         if (bot.stunTimer > 0) {
           bot.stunTimer = Math.max(0, bot.stunTimer - dt);
           continue;
         }
-        bot.x += bot.dir * bot.speed * dt;
-        if (bot.x <= bot.minX) {
-          bot.x = bot.minX;
-          bot.dir = 1;
-        } else if (bot.x + bot.w >= bot.maxX) {
-          bot.x = bot.maxX - bot.w;
-          bot.dir = -1;
-        }
-        const botBox = { x: bot.x, y: bot.y - bot.h, w: bot.w, h: bot.h };
-        for (const b of this.blocks) {
-          if (rectsOverlap(botBox, b)) {
-            bot.dir *= -1;
-            bot.x = clamp(bot.x, bot.minX, bot.maxX - bot.w);
+
+        const kind = bot.type || 'patrol';
+        const prevBotX = bot.x;
+        if (kind === 'guard') {
+          const botCx = bot.x + bot.w / 2;
+          const botCy = bot.y - bot.h / 2;
+          const dist = Math.hypot(this.player.centerX - botCx, this.player.centerY - botCy);
+          const inZone =
+            this.player.centerX >= bot.minX - 24 &&
+            this.player.centerX <= bot.maxX + 24 &&
+            Math.abs(this.player.centerY - botCy) <= 90;
+          if (inZone && dist <= bot.detectRange) {
+            bot.alerted = true;
+            const targetX = clamp(this.player.centerX - bot.w / 2, bot.minX, bot.maxX - bot.w);
+            if (Math.abs(targetX - bot.x) > 3) {
+              bot.dir = targetX > bot.x ? 1 : -1;
+              bot.x += bot.dir * bot.chaseSpeed * dt;
+            }
+          } else {
+            bot.alerted = false;
+            const homeClamp = clamp(bot.homeX, bot.minX, bot.maxX - bot.w);
+            if (Math.abs(homeClamp - bot.x) > 3) {
+              bot.dir = homeClamp > bot.x ? 1 : -1;
+              bot.x += bot.dir * bot.speed * dt;
+            }
+          }
+        } else {
+          bot.x += bot.dir * bot.speed * dt;
+          if (bot.x <= bot.minX) {
+            bot.x = bot.minX;
+            bot.dir = 1;
+          } else if (bot.x + bot.w >= bot.maxX) {
+            bot.x = bot.maxX - bot.w;
+            bot.dir = -1;
           }
         }
-        if (this.player.shieldTimer <= 0 && rectsOverlap(playerHitbox, botBox)) {
-          this.triggerHazardReset('Caught by Clockwork Sentinel!');
-          return;
+
+        const botBox = { x: bot.x, y: bot.y - bot.h, w: bot.w, h: bot.h };
+        for (const b of [...this.blocks, ...extraSolids, ...this.activeLevel.platforms]) {
+          if (rectsOverlap(botBox, b)) {
+            bot.x = bot.x >= prevBotX ? b.x - bot.w : b.x + b.w;
+            bot.x = clamp(bot.x, bot.minX, bot.maxX - bot.w);
+            bot.dir *= -1;
+            botBox.x = bot.x;
+          }
+        }
+
+        if (rectsOverlap(playerHitbox, botBox)) {
+          const prevFeet = this.player.feetY - this.player.vy * dt;
+          if (kind === 'guardian' && this.player.vy > 0 && prevFeet <= botBox.y + 20) {
+            this.damageGuardian(bot, 1);
+            this.player.vy = -440;
+            this.player.onGround = false;
+            this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.55);
+          } else if (this.player.shieldTimer > 0) {
+            bot.stunTimer = 1.1;
+            this.sound.playAbilityPulse();
+            this.showTemporaryBanner('Shield Blocked Enemy!', 1.2);
+          } else {
+            const msg =
+              kind === 'guardian'
+                ? 'Blocked by Crystal Guardian!'
+                : kind === 'guard'
+                  ? 'Intercepted by Chamber Guard!'
+                  : 'Caught by Patrol Drone!';
+            this.triggerHazardReset(msg);
+            return;
+          }
         }
       }
 
@@ -5610,13 +5871,32 @@
     }
 
     handleAbilityAction() {
-      if (this.state !== GAME_STATES.PLAYING || !this.activeLevel || this.activeLevel.id < 6) return;
+      if (this.state !== GAME_STATES.PLAYING || !this.activeLevel) return;
       const pt = this.activeLevel.puzzleType;
+
+      // Levels 1–5 Temporary Amber Shield (blocks enemies & passes Amber Energy Barriers)
+      if (this.activeLevel.id < 6) {
+        if (this.abilityCooldown > 0) return;
+        this.abilityCooldown = 2.6;
+        this.player.shieldTimer = 1.8;
+        this.sound.playAbilityDash();
+        this.abilityEffects.push({
+          x: this.player.centerX,
+          y: this.player.centerY,
+          elapsed: 0,
+          duration: 0.32,
+          maxRadius: 90,
+          color: '#fbbf24'
+        });
+        this.showTemporaryBanner('Amber Shield Active (1.8s)!', 1.3);
+        return;
+      }
 
       // Level 9 Air Polarity Shift uses 1 charge per surface landing (or normal flip when grounded)
       if (pt === 'gravity') {
         if (this.player.onGround) {
           if (this.flipPlayerGravity(false)) {
+            this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.0);
             this.showTemporaryBanner(
               this.player.gravityDir < 0 ? '▲ Polarity Inverted!' : '▼ Gravity Normalized!',
               1.0
@@ -5625,6 +5905,7 @@
         } else if (this.player.airShiftReady) {
           this.player.airShiftReady = false;
           this.player.vy *= 0.25;
+          this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.2);
           this.flipPlayerGravity(true);
           this.showTemporaryBanner(
             this.player.gravityDir < 0 ? 'Air Shift: ▲ Ceiling Gravity!' : 'Air Shift: ▼ Floor Gravity!',
@@ -5638,7 +5919,8 @@
 
       if (pt === 'crystals_charge') {
         this.abilityCooldown = 1.0;
-        const radius = 135;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.4);
+        const radius = 155;
         this.sound.playAbilityPulse();
         this.abilityEffects.push({
           x: this.player.centerX,
@@ -5665,39 +5947,65 @@
             this.collectionEffects.push({ x: n.x + n.w / 2, y: n.y - n.h / 2, inverted: false, elapsed: 0, duration: 0.35 });
           }
         }
+        let struckGuardian = false;
+        for (const bot of this.sentinels) {
+          if (!bot.defeated && bot.type === 'guardian') {
+            const dist = Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2));
+            if (dist <= radius + 20) {
+              if (this.damageGuardian(bot, 1)) struckGuardian = true;
+            }
+          }
+        }
         for (const b of this.blocks) {
           const dx = this.player.centerX - (b.x + b.w / 2);
           if (Math.hypot(dx, this.player.centerY - (b.y + b.h / 2)) <= 155) {
             b.x = clamp(b.x + Math.sign(dx || this.player.facing) * 18, 26, CONFIG.LOGICAL_WIDTH - 26 - b.w);
           }
         }
-        if (hits > 0 && !this.puzzleSolved) {
+        if (hits > 0 && !struckGuardian && !this.puzzleSolved) {
           const nodesDone = this.activeEnergyNodeCount;
           this.showTemporaryBanner(`Resonance Pulse! (${this.collectedCount}/${this.activeLevel.crystalTarget} Crystals, ${nodesDone}/${this.energyNodes.length} Nodes)`, 1.8);
         }
-      } else if (pt === 'memory_sequence' && this.memoryState && !this.memoryState.solved) {
+      } else if (pt === 'memory_sequence' && this.memoryState) {
         const ms = this.memoryState;
-        if (ms.isPlayingSeq) return;
-        const seq = ms.rounds[ms.roundIndex];
-        const targetId = seq[ms.stepIndex];
-        if (typeof targetId === 'number') {
-          this.abilityCooldown = 2.0;
-          ms.litPillarId = targetId;
-          ms.flashTimer = 0.65;
-          this.sound.playChimeNote(targetId);
-          const pil = ms.pillars.find((p) => p.id === targetId);
+        if (!ms.solved) {
+          if (ms.isPlayingSeq) return;
+          const seq = ms.rounds[ms.roundIndex];
+          const targetId = seq[ms.stepIndex];
+          if (typeof targetId === 'number') {
+            this.abilityCooldown = 2.0;
+            this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.4);
+            ms.litPillarId = targetId;
+            ms.flashTimer = 0.65;
+            this.sound.playChimeNote(targetId);
+            const pil = ms.pillars.find((p) => p.id === targetId);
+            this.abilityEffects.push({
+              x: this.player.centerX,
+              y: this.player.centerY,
+              elapsed: 0,
+              duration: 0.3,
+              maxRadius: 95,
+              color: pil ? pil.color : '#fcd34d'
+            });
+            this.showTemporaryBanner(`Harmonic Echo: Pillar ${pil ? pil.label : targetId + 1}!`, 1.4);
+          }
+        } else {
+          this.abilityCooldown = 1.8;
+          this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.6);
+          this.sound.playAbilityDash();
           this.abilityEffects.push({
             x: this.player.centerX,
             y: this.player.centerY,
             elapsed: 0,
             duration: 0.3,
-            maxRadius: 95,
-            color: pil ? pil.color : '#fcd34d'
+            maxRadius: 90,
+            color: '#67e8f9'
           });
-          this.showTemporaryBanner(`Harmonic Echo: Pillar ${pil ? pil.label : targetId + 1}!`, 1.4);
+          this.showTemporaryBanner('Harmonic Shield Active (1.6s)!', 1.3);
         }
       } else if (pt === 'maze') {
         this.abilityCooldown = 1.1;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.2);
         this.player.startDash(this.player.facing, 0.16, 860);
         this.sound.playAbilityDash();
         this.abilityEffects.push({
@@ -5709,8 +6017,8 @@
           color: '#67e8f9'
         });
       } else if (pt === 'castle_finale') {
-        this.abilityCooldown = 1.8;
-        this.player.shieldTimer = 0.45;
+        this.abilityCooldown = 1.4;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.1);
         this.player.startDash(this.player.facing, 0.14, 780);
         this.sound.playAbilityDash();
         const empRadius = 175;
@@ -5723,14 +6031,20 @@
           color: '#67e8f9'
         });
         let stunnedAny = false;
+        let hitGuardian = false;
         for (const bot of this.sentinels) {
+          if (bot.defeated) continue;
           const dist = Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2));
           if (dist <= empRadius) {
-            bot.stunTimer = 3.0;
-            stunnedAny = true;
+            if (bot.type === 'guardian') {
+              if (this.damageGuardian(bot, 1)) hitGuardian = true;
+            } else {
+              bot.stunTimer = 3.0;
+              stunnedAny = true;
+            }
           }
         }
-        if (stunnedAny && !this.puzzleSolved) {
+        if (stunnedAny && !hitGuardian && !this.puzzleSolved) {
           this.showTemporaryBanner('Aegis Surge! Clockwork Sentinel Stunned (3s)!', 1.8);
         }
       }
@@ -5812,10 +6126,13 @@
       if (this.isNearEnergyPedestal()) {
         const nodesDone = this.activeEnergyNodeCount;
         const nodesTarget = this.energyNodes.length;
+        const guardianAlive = this.sentinels.some((b) => b.type === 'guardian' && !b.defeated);
         if (this.collectedCount < this.activeLevel.crystalTarget) {
           this.showTemporaryBanner(`Need ${this.activeLevel.crystalTarget - this.collectedCount} More Crystals!`);
         } else if (nodesDone < nodesTarget) {
           this.showTemporaryBanner(`Activate ${nodesTarget - nodesDone} More Energy Node(s) (E / F)!`);
+        } else if (guardianAlive) {
+          this.showTemporaryBanner('Defeat the Crystal Guardian first (Stomp or F)!');
         } else {
           this.energyPedestal.charged = true;
           this.puzzleSolved = true;
@@ -5977,7 +6294,7 @@
         }
       }
 
-      if (this.input.justPressed.ability && this.activeLevel.id >= 6) {
+      if (this.input.justPressed.ability) {
         this.handleAbilityAction();
       }
 
@@ -6113,6 +6430,12 @@
         )
       ) {
         this.showPrompt('CYAN PHASE BARRIER — PRESS [F] OR [SHIFT] TO PHASE DASH THROUGH');
+      } else if (
+        this.energyBarriers.some(
+          (eb) => !eb.unlocked && Math.abs(this.player.centerX - eb.x) <= 68 && this.player.feetY >= eb.y - eb.h
+        )
+      ) {
+        this.showPrompt('AMBER ENERGY BARRIER — PRESS [F] / [SHIFT] TO SHIELD PASS');
       } else if (nearMazeLever) {
         this.showPrompt('GATE SWITCH — PRESS [E] TO RAISE LABYRINTH PORTCULLIS');
       } else if (nearPylon) {
@@ -6289,6 +6612,12 @@
       }
       if (this.castleGate) {
         this.cavern.renderMazeGate(ctx, this.castleGate, true);
+      }
+      for (const tg of this.timedGates) {
+        this.cavern.renderTimedGate(ctx, tg);
+      }
+      for (const eb of this.energyBarriers) {
+        this.cavern.renderEnergyBarrier(ctx, eb, this.player.shieldTimer > 0);
       }
       for (const beam of this.hazardLasers) {
         this.cavern.renderHazardLaser(ctx, beam);
