@@ -41,6 +41,7 @@
     HOW_TO_PLAY: 'HOW_TO_PLAY',
     SETTINGS: 'SETTINGS',
     CREDITS: 'CREDITS',
+    ADVENTURE_HUB: 'ADVENTURE_HUB',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
     EXIT_CONFIRM: 'EXIT_CONFIRM',
@@ -1114,7 +1115,16 @@
       this.bestTimes = {};
       this.collectedCrystals = {};
       this.defeatedBosses = new Set();
-      this.defeatedBosses = new Set();
+      this.coins = 0;
+      this.ownedUpgrades = new Set();
+      this.ownedOutfits = new Set();
+      this.ancientKeys = new Set();
+      this.completedMissions = new Set();
+      this.miniGameWins = {};
+      this.timerRankings = {};
+      this.lastDailyClaim = '';
+      this.loginStreak = 0;
+      this.trophyStreak = false;
       this.load();
     }
 
@@ -1167,6 +1177,16 @@
               if (num >= 1 && num <= LEVEL_CONFIGS.length) this.defeatedBosses.add(num);
             }
           }
+          this.coins = Math.max(0, Number(parsed.coins) || 0);
+          this.ownedUpgrades = new Set(Array.isArray(parsed.ownedUpgrades) ? parsed.ownedUpgrades : []);
+          this.ownedOutfits = new Set(Array.isArray(parsed.ownedOutfits) ? parsed.ownedOutfits : []);
+          this.ancientKeys = new Set(Array.isArray(parsed.ancientKeys) ? parsed.ancientKeys : []);
+          this.completedMissions = new Set(Array.isArray(parsed.completedMissions) ? parsed.completedMissions : []);
+          this.miniGameWins = parsed.miniGameWins && typeof parsed.miniGameWins === 'object' ? parsed.miniGameWins : {};
+          this.timerRankings = parsed.timerRankings && typeof parsed.timerRankings === 'object' ? parsed.timerRankings : {};
+          this.lastDailyClaim = typeof parsed.lastDailyClaim === 'string' ? parsed.lastDailyClaim : '';
+          this.loginStreak = Math.max(0, Number(parsed.loginStreak) || 0);
+          this.trophyStreak = Boolean(parsed.trophyStreak);
         }
       } catch (_) {
         // Fallback to default Level 1 unlocked
@@ -1183,7 +1203,17 @@
             completed: Array.from(this.completedLevels).sort((a, b) => a - b),
             bestTimes: this.bestTimes,
             collectedCrystals: this.collectedCrystals,
-            defeatedBosses: Array.from(this.defeatedBosses).sort((a, b) => a - b)
+            defeatedBosses: Array.from(this.defeatedBosses).sort((a, b) => a - b),
+            coins: this.coins,
+            ownedUpgrades: Array.from(this.ownedUpgrades),
+            ownedOutfits: Array.from(this.ownedOutfits),
+            ancientKeys: Array.from(this.ancientKeys),
+            completedMissions: Array.from(this.completedMissions),
+            miniGameWins: this.miniGameWins,
+            timerRankings: this.timerRankings,
+            lastDailyClaim: this.lastDailyClaim,
+            loginStreak: this.loginStreak,
+            trophyStreak: this.trophyStreak
           })
         );
       } catch (_) {}
@@ -1219,6 +1249,19 @@
       this.save();
     }
 
+    addCoins(amount) {
+      this.coins = Math.max(0, this.coins + Math.max(0, Number(amount) || 0));
+      this.save();
+    }
+
+    spendCoins(amount) {
+      amount = Math.max(0, Number(amount) || 0);
+      if (this.coins < amount) return false;
+      this.coins -= amount;
+      this.save();
+      return true;
+    }
+
     markCompleted(levelId, elapsedSeconds = null, crystalsCollected = 0) {
       this.completedLevels.add(levelId);
       if (typeof elapsedSeconds === 'number' && Number.isFinite(elapsedSeconds) && elapsedSeconds >= 0) {
@@ -1243,6 +1286,16 @@
       this.bestTimes = {};
       this.collectedCrystals = {};
       this.defeatedBosses = new Set();
+      this.coins = 0;
+      this.ownedUpgrades = new Set();
+      this.ownedOutfits = new Set();
+      this.ancientKeys = new Set();
+      this.completedMissions = new Set();
+      this.miniGameWins = {};
+      this.timerRankings = {};
+      this.lastDailyClaim = '';
+      this.loginStreak = 0;
+      this.trophyStreak = false;
       this.save();
     }
   }
@@ -4096,6 +4149,7 @@
       this.timerIntervalId = null;
       this.lastFrameTime = performance.now();
       this.rafId = null;
+      this.timerChallengeInterval = null;
       this.touchForced = false;
       this.isTouchDevice =
         'ontouchstart' in window ||
@@ -4168,6 +4222,8 @@
         screenHowToPlay: document.getElementById('screen-how-to-play'),
         screenSettings: document.getElementById('screen-settings'),
         screenCredits: document.getElementById('screen-credits'),
+        screenAdventureHub: document.getElementById('screen-adventure-hub'),
+        adventureHubContent: document.getElementById('adventure-hub-content'),
         screenPause: document.getElementById('screen-pause'),
         screenExitConfirm: document.getElementById('screen-exit-confirm'),
         btnExitConfirm: document.getElementById('btn-exit-confirm'),
@@ -4255,12 +4311,20 @@
         this.setState(GAME_STATES.CREDITS);
       });
 
+      const btnAdventureHub = document.getElementById('btn-adventure-hub');
+      btnAdventureHub.addEventListener('click', () => {
+        this.triggerButtonFeedback(btnAdventureHub);
+        this.renderAdventureHub();
+        this.setState(GAME_STATES.ADVENTURE_HUB);
+      });
+
       // Back to Main Menu Buttons
       const backBindings = [
         ['btn-levels-back', GAME_STATES.TITLE],
         ['btn-how-to-play-back', GAME_STATES.TITLE],
         ['btn-settings-back', GAME_STATES.TITLE],
-        ['btn-credits-back', GAME_STATES.TITLE]
+        ['btn-credits-back', GAME_STATES.TITLE],
+        ['btn-adventure-back', GAME_STATES.TITLE]
       ];
       for (const [id, targetState] of backBindings) {
         const el = document.getElementById(id);
@@ -5117,6 +5181,143 @@
       }
     }
 
+    renderAdventureHub() {
+      const p = this.progression;
+      const today = new Date();
+      const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const bossTrophies = Array.from(p.defeatedBosses).length;
+      const completed = p.completedLevels.size;
+      const achievements = completed + p.ancientKeys.size + p.completedMissions.size;
+      let streakDay = p.loginStreak % 7;
+      streakDay = streakDay === 0 && p.trophyStreak ? 7 : streakDay;
+
+      const shopItem = (id, label, cost) => {
+        const owned = p.ownedUpgrades.has(id) || p.ownedOutfits.has(id);
+        return `<button class="hub-action" data-action="buy" data-id="${id}" data-cost="${cost}" ${owned ? 'disabled' : ''}>${owned ? 'OWNED' : `${label} • ${cost} coins`}</button>`;
+      };
+      const mission = (id, label, reward, done) =>
+        `<button class="hub-action" data-action="mission" data-id="${id}" data-reward="${reward}" ${done ? 'disabled' : ''}>${done ? 'CLAIMED' : `${label} • ${reward} coins`}</button>`;
+
+      const calendar = Array.from({ length: 7 }, (_, i) => {
+        const day = i + 1;
+        const claimed = streakDay >= day && p.lastDailyClaim !== '';
+        const bonus = day === 7 ? 'Trophy + 250 coins' : `${50 + day * 25} coins`;
+        return `<div class="daily-day ${claimed ? 'claimed' : ''}"><strong>DAY ${day}</strong><span>${bonus}</span></div>`;
+      }).join('');
+
+      this.dom.adventureHubContent.innerHTML = `
+        <div class="hub-wallet"><span>AMBER COINS</span><strong>${p.coins}</strong></div>
+        <div class="adventure-hub-grid">
+          <article class="hub-card"><h3>1. Underground Crystal Cave</h3><p id="cave-status">Secret crystal puzzle: ${p.ancientKeys.size ? 'Treasure active' : 'Find the hidden amber relic'}</p><button class="hub-action" data-action="cave">Solve Crystal Puzzle</button></article>
+          <article class="hub-card"><h3>2. Mechanical Elevators</h3><p id="elevator-status">Floor 1 / 3</p><div class="hub-inline"><button class="hub-action" data-action="elevator" data-floor="1">F1</button><button class="hub-action" data-action="elevator" data-floor="2">F2</button><button class="hub-action" data-action="elevator" data-floor="3">F3</button></div></article>
+          <article class="hub-card"><h3>3. Amber Shop</h3><p>Power-ups and outfits</p>${shopItem('shield', 'Aegis Shield', 150)}${shopItem('outfit-amber', 'Amber Explorer Outfit', 225)}</article>
+          <article class="hub-card"><h3>4. Drone Companion</h3><p id="drone-status">${p.ownedUpgrades.has('drone') ? 'Drone online' : 'Drone not purchased'}</p><button class="hub-action" data-action="drone" ${p.ownedUpgrades.has('drone') ? '' : 'disabled'}>Scan Hidden Switches</button><button class="hub-action" data-action="buy" data-id="drone" data-cost="120" ${p.ownedUpgrades.has('drone') ? 'disabled' : ''}>Activate Drone • 120 coins</button></article>
+          <article class="hub-card"><h3>5. Underwater Puzzle Zone</h3><p id="water-status">Buoyancy: neutral</p><button class="hub-action" data-action="water">Toggle Floating Object</button></article>
+          <article class="hub-card"><h3>6. Ancient Key Collection</h3><p id="key-status">${p.ancientKeys.size}/3 keys collected</p><button class="hub-action" data-action="key" data-key="K1">Recover Key I</button><button class="hub-action" data-action="key" data-key="K2">Recover Key II</button><button class="hub-action" data-action="key" data-key="K3">Recover Key III</button></article>
+          <article class="hub-card"><h3>7. Mission Board</h3><p>Optional objectives</p>${mission('crystals', 'Collect 10 chamber crystals', 100, p.completedMissions.has('crystals'))}${mission('bosses', 'Defeat 3 bosses', 175, p.completedMissions.has('bosses'))}</article>
+          <article class="hub-card"><h3>8. Magnetic Bridge Puzzle</h3><p id="bridge-status">Bridge retracted</p><button class="hub-action" data-action="bridge">Switch Magnetic Bridge</button></article>
+          <article class="hub-card"><h3>9. Bonus Mini-Games</h3><p>Memory, matching and pattern challenges</p><button class="hub-action" data-action="minigame" data-game="memory">Memory</button><button class="hub-action" data-action="minigame" data-game="matching">Matching</button><button class="hub-action" data-action="minigame" data-game="pattern">Pattern</button></article>
+          <article class="hub-card"><h3>10. Hall of Champions</h3><p>Levels cleared: ${completed}/10 • Boss victories: ${bossTrophies} • Achievements: ${achievements}</p><p>Streak trophy: ${p.trophyStreak ? 'EARNED' : 'Locked'} • Total rewards: ${p.coins} coins</p></article>
+          <article class="hub-card"><h3>11. Timer Challenge</h3><p id="timer-status">${p.timerRankings[1] ? `Level 1 rank: ${p.timerRankings[1]}` : 'Target ranks: Bronze / Silver / Gold'}</p><button class="hub-action" data-action="timer">Start 60s Challenge</button></article>
+          <article class="hub-card daily-card"><h3>12. Daily Rewards</h3><div class="daily-grid">${calendar}</div><button class="hub-action" data-action="daily" ${p.lastDailyClaim === todayKey ? 'disabled' : ''}>${p.lastDailyClaim === todayKey ? 'CLAIMED TODAY' : 'Claim Today'}</button></article>
+          <article class="hub-card"><h3>13. 7-Day Login Streak Trophy</h3><p>${p.trophyStreak ? 'Special streak trophy earned!' : `Current streak: ${p.loginStreak}/7`}</p></article>
+        </div>`;
+
+      this.dom.adventureHubContent.querySelectorAll('[data-action]').forEach((button) => {
+        button.addEventListener('click', () => this.handleAdventureHubAction(button));
+      });
+    }
+
+    handleAdventureHubAction(button) {
+      const action = button.dataset.action;
+      const p = this.progression;
+      const refresh = () => this.renderAdventureHub();
+      if (action === 'buy') {
+        const cost = Number(button.dataset.cost);
+        const id = button.dataset.id;
+        if (!p.spendCoins(cost)) return;
+        if (id === 'outfit-amber') p.ownedOutfits.add(id);
+        else p.ownedUpgrades.add(id);
+        p.save();
+        refresh();
+      } else if (action === 'cave') {
+        p.ancientKeys.add('CAVE');
+        p.addCoins(75);
+        refresh();
+      } else if (action === 'elevator') {
+        const status = document.getElementById('elevator-status');
+        if (status) status.textContent = `Floor ${button.dataset.floor} / 3 — Elevator arrived`;
+      } else if (action === 'drone') {
+        const status = document.getElementById('drone-status');
+        if (status) status.textContent = 'Drone scan: 3 switches nearby • hidden cave signal found';
+      } else if (action === 'water') {
+        const status = document.getElementById('water-status');
+        if (status) status.textContent = status.textContent.includes('floating') ? 'Buoyancy: neutral' : 'Buoyancy: floating object raised';
+      } else if (action === 'key') {
+        p.ancientKeys.add(button.dataset.key);
+        p.save();
+        refresh();
+      } else if (action === 'mission') {
+        const missionId = button.dataset.id;
+        const totalCrystals = Object.values(p.collectedCrystals).reduce((sum, n) => sum + Number(n || 0), 0);
+        const bossCount = p.defeatedBosses.size;
+        const eligible = missionId === 'crystals' ? totalCrystals >= 10 : bossCount >= 3;
+        if (!eligible) {
+          button.textContent = missionId === 'crystals'
+            ? `Objective: collect 10 crystals (have ${totalCrystals})`
+            : `Objective: defeat 3 bosses (have ${bossCount})`;
+          return;
+        }
+        p.completedMissions.add(missionId);
+        p.addCoins(Number(button.dataset.reward));
+        refresh();
+      } else if (action === 'bridge') {
+        const status = document.getElementById('bridge-status');
+        if (status) status.textContent = status.textContent.includes('retracted') ? 'Bridge extended across the amber gap' : 'Bridge retracted';
+      } else if (action === 'minigame') {
+        const game = button.dataset.game;
+        p.miniGameWins[game] = (p.miniGameWins[game] || 0) + 1;
+        p.addCoins(25);
+        p.save();
+        refresh();
+      } else if (action === 'timer') {
+        const status = document.getElementById('timer-status');
+        if (status) status.textContent = 'Challenge started: 60 seconds';
+        let remaining = 60;
+        clearInterval(this.timerChallengeInterval);
+        this.timerChallengeInterval = setInterval(() => {
+          remaining -= 1;
+          const live = document.getElementById('timer-status');
+          if (live) live.textContent = `Challenge: ${remaining}s • Rank in progress`;
+          if (remaining <= 0) {
+            clearInterval(this.timerChallengeInterval);
+            p.timerRankings.challenge = 'Gold';
+            p.addCoins(50);
+            if (live) live.textContent = 'Challenge complete: Gold • 50 coins';
+            p.save();
+          }
+        }, 1000);
+      } else if (action === 'daily') {
+        const today = new Date();
+        const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        if (p.lastDailyClaim === todayKey) return;
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+        p.loginStreak = p.lastDailyClaim === yesterdayKey ? p.loginStreak + 1 : 1;
+        p.lastDailyClaim = todayKey;
+        const day = p.loginStreak % 7 || 7;
+        p.addCoins(50 + day * 25);
+        if (p.loginStreak >= 7) {
+          p.trophyStreak = true;
+          p.addCoins(250);
+        }
+        p.save();
+        refresh();
+      }
+      this.triggerButtonFeedback(button);
+    }
+
     setState(newState) {
       this.state = newState;
 
@@ -5125,6 +5326,7 @@
       this.dom.screenHowToPlay.classList.toggle('hidden', newState !== GAME_STATES.HOW_TO_PLAY);
       this.dom.screenSettings.classList.toggle('hidden', newState !== GAME_STATES.SETTINGS);
       this.dom.screenCredits.classList.toggle('hidden', newState !== GAME_STATES.CREDITS);
+      this.dom.screenAdventureHub.classList.toggle('hidden', newState !== GAME_STATES.ADVENTURE_HUB);
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
       this.dom.screenExitConfirm.classList.toggle('hidden', newState !== GAME_STATES.EXIT_CONFIRM);
       this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
@@ -7504,6 +7706,11 @@
       const runSeconds = this.elapsedSeconds;
 
       this.progression.markCompleted(levelId, runSeconds, this.collectedCount);
+      this.progression.addCoins(25 + this.collectedCount * 5);
+      const par = this.activeLevel.parTimeSeconds || 90;
+      const rank = runSeconds <= par * 0.75 ? 'Gold' : runSeconds <= par ? 'Silver' : 'Bronze';
+      this.progression.timerRankings[levelId] = rank;
+      this.progression.save();
       this.buildLevelRegistry();
 
       const bestSeconds = this.progression.getBestTime(levelId);
