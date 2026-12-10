@@ -486,6 +486,16 @@
       sentinels: [
         { id: 'G7', type: 'guard', label: 'Guard', x: 830, homeX: 830, y: 620, w: 34, h: 44, minX: 720, maxX: 865, speed: 60, chaseSpeed: 95, detectRange: 145, dir: -1 }
       ],
+      movingPlatforms: [
+        { id: 'L7_ROUTE_A', x: 875, y: 595, w: 72, h: 22, axis: 'x', min: 875, max: 905, speed: 70, dir: 1, controlled: true, enabled: false },
+        { id: 'L7_ROUTE_B', x: 927, y: 535, w: 68, h: 22, axis: 'x', min: 927, max: 957, speed: 58, dir: -1, controlled: true, enabled: false },
+        { id: 'L7_ROUTE_C', x: 950, y: 475, w: 64, h: 22, axis: 'y', min: 475, max: 555, speed: 82, dir: 1, controlled: true, enabled: false }
+      ],
+      mazeSwitches: [
+        { id: 'L7_SW_A', label: 'ROUTE A', x: 720, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_A' },
+        { id: 'L7_SW_B', label: 'ROUTE B', x: 790, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_B' },
+        { id: 'L7_SW_C', label: 'ROUTE C', x: 840, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_C' }
+      ],
       visionPlatforms: [
         { id: 'VP1', x: 875, y: 615, w: 120, h: 22, visionOnly: true },
         { id: 'VP2', x: 115, y: 535, w: 115, h: 22, visionOnly: true },
@@ -5372,9 +5382,10 @@
         const ms = this.memoryState;
         const cur = ms ? Math.min(ms.roundIndex + (ms.solved ? 0 : 1), ms.rounds.length) : 1;
         const curSeqLen = ms && ms.rounds[ms.roundIndex] ? ms.rounds[ms.roundIndex].length : 3;
+        const routeDone = this.mazeSwitches.filter((sw) => sw.active).length;
         this.dom.hudCrystals.textContent = ms && ms.solved
-          ? 'Memory: Solved'
-          : `Round: ${cur}/${ms ? ms.rounds.length : 3} (${ms ? ms.stepIndex : 0}/${curSeqLen})`;
+          ? `Memory: Solved • Route: ${routeDone}/${this.mazeSwitches.length}`
+          : `Round: ${cur}/${ms ? ms.rounds.length : 3} (${ms ? ms.stepIndex : 0}/${curSeqLen}) • Route: ${routeDone}/${this.mazeSwitches.length}`;
       } else if (pt === 'maze') {
         const gStatus = this.mazeGate ? (this.mazeGate.isOpen ? ' • Gate: Open' : ' • Gate: Shut') : '';
         const bossReady = !this.sentinels.some((bot) => bot.type === 'guardian' && !bot.defeated);
@@ -6085,6 +6096,11 @@
       for (const mp of this.movingPlatforms) {
         const prevX = mp.x;
         const prevY = mp.y;
+        if (mp.controlled && !mp.enabled) {
+          mp.dx = 0;
+          mp.dy = 0;
+          continue;
+        }
         const speedMult = mp.gravityResponsive && this.player.gravityDir < 0 ? 1.2 : 1;
         if (mp.axis === 'x') {
           mp.x += mp.dir * mp.speed * speedMult * dt;
@@ -6597,6 +6613,24 @@
       }
       this.crystalToastTimer = 0;
       this.dom.puzzleBanner.textContent = 'Maze Sequence Complete! Door Unlocked!';
+      this.dom.puzzleBanner.classList.remove('hidden');
+      return true;
+    }
+
+    checkLevel7RouteUnlock(allowAudio = true) {
+      if (this.activeLevel.puzzleType !== 'memory_sequence' || this.puzzleSolved) return false;
+      const memoryReady = Boolean(this.memoryState && this.memoryState.solved);
+      const routeReady = this.mazeSwitches.length >= 3 &&
+        this.mazeSwitches.every((sw) => sw.active);
+      if (!memoryReady || !routeReady) return false;
+
+      this.puzzleSolved = true;
+      if (this.door && !this.door.isOpen) {
+        this.door.isOpen = true;
+        if (allowAudio) this.sound.playDoorOpen();
+      }
+      this.crystalToastTimer = 0;
+      this.dom.puzzleBanner.textContent = 'Memory Route Stabilized! Exit Unlocked!';
       this.dom.puzzleBanner.classList.remove('hidden');
       return true;
     }
@@ -7140,13 +7174,11 @@
           if (ms.stepIndex >= seq.length) {
             if (ms.roundIndex + 1 >= ms.rounds.length) {
               ms.solved = true;
-              this.puzzleSolved = true;
-              if (this.door && !this.door.isOpen) {
-                this.door.isOpen = true;
-                this.sound.playDoorOpen();
+              this.checkLevel7RouteUnlock(true);
+              if (!this.puzzleSolved) {
+                this.dom.puzzleBanner.textContent = 'Harmonic Vault Mastered! Activate all 3 Route Switches!';
+                this.dom.puzzleBanner.classList.remove('hidden');
               }
-              this.dom.puzzleBanner.textContent = 'Harmonic Vault Mastered! Door Unlocked!';
-              this.dom.puzzleBanner.classList.remove('hidden');
             } else {
               const clearedRound = ms.roundIndex + 1;
               ms.roundIndex += 1;
@@ -7177,6 +7209,18 @@
       const nearMazeSwitch = this.findNearbyMazeSwitch();
       if (nearMazeSwitch) {
         nearMazeSwitch.active = true;
+        if (this.activeLevel.puzzleType === 'memory_sequence') {
+          for (const platform of this.movingPlatforms) {
+            if (platform.id === nearMazeSwitch.targetId) {
+              platform.enabled = true;
+              platform.isMoving = true;
+            }
+          }
+          this.sound.playNodeActivate();
+          this.showTemporaryBanner(`${nearMazeSwitch.label} Platform Route Activated!`, 1.5);
+          this.checkLevel7RouteUnlock(true);
+          return;
+        }
         for (const pb of this.phaseBarriers) {
           if (pb.id === nearMazeSwitch.targetId) pb.unlocked = true;
         }
@@ -7265,7 +7309,7 @@
         this.door,
         this.sound,
         this.mirrors,
-        this.movingPlatforms,
+        this.movingPlatforms.filter((mp) => !mp.controlled || mp.enabled),
         this.getActiveExtraSolids()
       );
       this.updateBlocksAndPuzzles(dt);
@@ -7361,7 +7405,7 @@
         this.dom.solenoidInstruction.textContent =
           this.memoryState && this.memoryState.isPlayingSeq
             ? `Watch Round ${this.memoryState.roundIndex + 1} of ${this.memoryState.rounds.length}...`
-            : 'Repeat Rune Sequence (E). Cast Memory Vision (F) for Clues & Spectral Bridge!';
+            : 'Repeat 3 Rune Rounds, then activate Route A/B/C switches for the timed exit route!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'maze' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
@@ -7542,7 +7586,9 @@
         this.cavern.renderPolarityBridge(ctx, this.polarityBridge, this.polarityBridgeActive);
       }
       for (const mp of this.movingPlatforms) {
-        this.cavern.renderMovingPlatform(ctx, mp);
+        if (!mp.controlled || mp.enabled) {
+          this.cavern.renderMovingPlatform(ctx, mp);
+        }
       }
       for (const gb of this.gearBridges) {
         this.cavern.renderGearBridge(ctx, gb);
