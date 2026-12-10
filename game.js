@@ -572,7 +572,8 @@
       mazeGate: { id: 'MG1', x: 805, y: 455, w: 24, h: 146 },
       sentinels: [
         { id: 'E8_top', type: 'patrol', label: 'Patrol', x: 490, y: 285, w: 30, h: 40, minX: 430, maxX: 605, speed: 85, dir: 1 },
-        { id: 'G8_low', type: 'guard', label: 'Guard', x: 495, homeX: 495, y: 620, w: 32, h: 42, minX: 435, maxX: 540, speed: 55, chaseSpeed: 90, detectRange: 120, dir: -1 }
+        { id: 'G8_low', type: 'guard', label: 'Guard', x: 495, homeX: 495, y: 620, w: 32, h: 42, minX: 435, maxX: 540, speed: 55, chaseSpeed: 90, detectRange: 120, dir: -1 },
+        { id: 'CG8', type: 'guardian', label: 'Crystal Golem', x: 680, y: 620, w: 46, h: 52, minX: 625, maxX: 995, speed: 48, dir: 1, maxHp: 3, hp: 3 }
       ],
       blocks: [],
       platforms: [
@@ -5283,8 +5284,8 @@
         memory_sequence: `Vision & ${this.memoryState ? this.memoryState.rounds.length : 3} Rune Rounds`,
         maze:
           this.mazeGate && !this.mazeGate.isOpen
-            ? 'Pull Gate & Claim 3 Keys'
-            : 'Claim 3 Brass Keys',
+            ? 'Pull Gate, Disable Barriers & Defeat Golem'
+            : 'Claim 3 Keys & Defeat Crystal Golem',
         gravity: `Polarity Pylons & ${this.activeLevel.crystalTarget} Cores`,
         castle_finale: '3 Seals, Mirror & Solenoid'
       };
@@ -5324,7 +5325,10 @@
           : `Round: ${cur}/${ms ? ms.rounds.length : 3} (${ms ? ms.stepIndex : 0}/${curSeqLen})`;
       } else if (pt === 'maze') {
         const gStatus = this.mazeGate ? (this.mazeGate.isOpen ? ' • Gate: Open' : ' • Gate: Shut') : '';
-        this.dom.hudCrystals.textContent = `Keys: ${this.collectedMazeKeys}/${this.mazeKeys.length}${gStatus}`;
+        const bossReady = !this.sentinels.some((bot) => bot.type === 'guardian' && !bot.defeated);
+        const barriersDone = this.phaseBarriers.filter((pb) => pb.unlocked).length;
+        this.dom.hudCrystals.textContent =
+          `Keys: ${this.collectedMazeKeys}/${this.mazeKeys.length} • Barriers: ${barriersDone}/${this.phaseBarriers.length} • Golem: ${bossReady ? 'Down' : 'Active'}${gStatus}`;
       } else if (pt === 'gravity') {
         const dirArrow = this.player.gravityDir < 0 ? '▲' : '▼';
         const shiftTxt = this.player.airShiftReady ? 'READY' : 'USED';
@@ -5691,6 +5695,13 @@
         this.showTemporaryBanner(`${bot.label || 'Crystal Guardian'} Defeated!`, 2.0);
         if (this.activeLevel.puzzleType === 'castle_finale') {
           this.checkCastleFinaleUnlock(true);
+        } else if (this.activeLevel.puzzleType === 'maze') {
+          this.checkMazeUnlock(true);
+        } else if (this.activeLevel.puzzleType === 'crystals_charge') {
+          const nodesReady = this.activeEnergyNodeCount >= this.energyNodes.length;
+          if (this.collectedCount >= this.activeLevel.crystalTarget && nodesReady) {
+            this.showTemporaryBanner('Guardian Down! Charge the Central Core Pedestal (E)!', 2.2);
+          }
         }
       } else {
         this.sound.playAbilityPulse();
@@ -6357,11 +6368,13 @@
       const gateReady = !this.mazeGate || this.mazeGate.isOpen;
       const barriersReady = this.phaseBarriers.every((pb) => pb.unlocked);
       const keysReady = this.collectedMazeKeys >= this.mazeKeys.length;
+      const bossReady = !this.sentinels.some((bot) => bot.type === 'guardian' && !bot.defeated);
       if (!keysReady) return false;
-      if (!gateReady || !barriersReady) {
+      if (!gateReady || !barriersReady || !bossReady) {
         const missing = [];
         if (!gateReady) missing.push('open the upper gate');
         if (!barriersReady) missing.push('disable both phase barriers');
+        if (!bossReady) missing.push('defeat the Crystal Golem');
         this.showTemporaryBanner(`Keys ready — ${missing.join(' & ')}!`, 2.2);
         return false;
       }
@@ -6868,6 +6881,9 @@
         ms.seqCursor = 0;
         ms.seqTimer = 0.25;
         ms.litPillarId = -1;
+        ms.wrongPillarId = -1;
+        ms.wrongTimer = 0;
+        ms.flashTimer = 0;
         this.sound.playClick();
         return;
       }
@@ -7107,7 +7123,7 @@
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'maze' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Pull Upper Gate Switch (E), Phase Shift (F) through both Cyan Barriers & claim 3 Keys.';
+          'Claim 3 Keys, pull the Gate Lever, disable both Phase Barriers, then defeat the Crystal Golem.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'gravity' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
