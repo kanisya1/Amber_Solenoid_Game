@@ -692,7 +692,7 @@
       parTimeSeconds: 140,
       accentColor: '#ffe066',
       description:
-        'Unleash Solenoid Master Power (F) to Phase Dash, Shield, reveal veiled Seals & Spectral Bridges, and strike ARCHON; power the Solenoid & Rampart Mirror (E)!',
+        'Unleash Solenoid Master Power (F) to Phase Dash, Shield, reveal veiled Seals & Spectral Bridges, and strike the AMBER OVERLORD; power the Solenoid & Rampart Mirror (E)!',
       implemented: true,
       abilityName: 'MASTER POWER (F)',
       spawn: { x: 75, y: 620 },
@@ -709,7 +709,7 @@
       powerSwitch: { x: 850, y: 620, w: 30, h: 42 },
       sentinels: [
         { id: 'S1', type: 'patrol', label: 'Sentinel', x: 255, y: 620, w: 34, h: 46, minX: 210, maxX: 465, speed: 105, dir: 1 },
-        { id: 'G_FINAL', type: 'guardian', label: 'ARCHON', x: 910, y: 620, w: 42, h: 54, minX: 880, maxX: 990, speed: 75, dir: 1, maxHp: 3, hp: 3 }
+        { id: 'G_FINAL', type: 'guardian', label: 'AMBER OVERLORD', x: 910, y: 620, w: 42, h: 54, minX: 880, maxX: 990, speed: 75, dir: 1, maxHp: 4, hp: 4 }
       ],
       movingPlatforms: [
         { id: 'MP1', x: 350, y: 455, w: 135, h: 22, axis: 'x', min: 330, max: 500, speed: 95, dir: 1 }
@@ -718,10 +718,10 @@
         { id: 'L1', x1: 690, y1: 235, x2: 690, y2: 375, cycle: 2.5, onTime: 1.15, phase: 0 }
       ],
       laserPuzzle: {
-        emitter: { x: 785, y: 402, dirX: 1, dirY: 0 },
+        emitter: { x: 873, y: 402, dirX: 0, dirY: 1 },
         receiver: { x: 953, y: 602, r: 22 },
         mirrors: [
-          { id: 'M1', x: 855, y: 440, w: 36, h: 48, pivotOffsetY: 38, minX: 845, maxX: 990, slotX: 935, angleMode: '/' }
+          { id: 'M1', x: 855, y: 640, w: 36, h: 48, pivotOffsetY: 38, minX: 845, maxX: 990, slotX: 935, angleMode: '\\' }
         ]
       },
       blocks: [{ id: 'B1', x: 560, y: 620, w: 44, h: 44 }],
@@ -5748,6 +5748,23 @@
         } else {
           this.showTemporaryBanner(`Royal Seal ${count}/${this.activeLevel.crystalTarget} Claimed!`);
         }
+      } else if (pt === 'gravity') {
+        const pylonsReady = this.polarityPylons.length > 0 &&
+          this.polarityPylons.every((pylon) => pylon.triggered);
+        if (count >= this.activeLevel.crystalTarget && pylonsReady && this.polarityBridgeActive) {
+          this.puzzleSolved = true;
+          if (this.door && !this.door.isOpen) {
+            this.door.isOpen = true;
+            this.sound.playDoorOpen();
+          }
+          this.crystalToastTimer = 0;
+          this.dom.puzzleBanner.textContent = 'Polarity Cores Synced! Door Unlocked!';
+          this.dom.puzzleBanner.classList.remove('hidden');
+        } else if (count >= this.activeLevel.crystalTarget) {
+          this.showTemporaryBanner('All Cores Found! Sync both Polarity Pylons to bridge the exit!', 2.2);
+        } else {
+          this.showTemporaryBanner(`Polarity Core ${count}/${this.activeLevel.crystalTarget} Claimed!`);
+        }
       } else if (this.activeLevel.id === 1 && count >= this.activeLevel.crystalTarget) {
         this.showTemporaryBanner('All Crystals Awakened! Activate the Solenoid (E)!', 2.4);
       } else if (count >= this.activeLevel.crystalTarget) {
@@ -6413,6 +6430,22 @@
       return true;
     }
 
+    checkGravityUnlock(allowAudio = true) {
+      if (this.activeLevel.puzzleType !== 'gravity' || this.puzzleSolved) return false;
+      const pylonsReady = this.polarityPylons.every((pylon) => pylon.triggered);
+      const coresReady = this.collectedCount >= this.activeLevel.crystalTarget;
+      if (!pylonsReady || !coresReady || !this.polarityBridgeActive) return false;
+      this.puzzleSolved = true;
+      if (this.door && !this.door.isOpen) {
+        this.door.isOpen = true;
+        if (allowAudio) this.sound.playDoorOpen();
+      }
+      this.crystalToastTimer = 0;
+      this.dom.puzzleBanner.textContent = 'Polarity Sanctum Stabilized! Door Unlocked!';
+      this.dom.puzzleBanner.classList.remove('hidden');
+      return true;
+    }
+
     handleAbilityAction() {
       if (this.state !== GAME_STATES.PLAYING || !this.activeLevel) return;
       const levelId = this.activeLevel.id;
@@ -6714,6 +6747,9 @@
         this.shieldMaxDuration = 1.5;
         this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.5);
         this.memoryVisionTimer = Math.max(this.memoryVisionTimer, 5.0);
+        for (const barrier of this.phaseBarriers) {
+          barrier.unlocked = true;
+        }
         this.player.startDash(this.player.facing, 0.15, 780);
         this.sound.playAbilityDash();
         const empRadius = 210;
@@ -6983,14 +7019,15 @@
       const nearPylon = this.findNearbyPolarityPylon();
       if (nearPylon) {
         nearPylon.triggered = true;
-        this.polarityBridgeActive = true;
+        this.polarityBridgeActive = this.polarityPylons.every((pylon) => pylon.triggered);
         this.flipPlayerGravity(true);
-        this.showTemporaryBanner(
-          this.player.gravityDir < 0
-            ? 'Pylon Synced: ▲ Inverted + Abyss Bridge Active!'
-            : 'Pylon Synced: ▼ Normal + Abyss Bridge Active!',
-          1.8
-        );
+        if (this.polarityBridgeActive) {
+          this.showTemporaryBanner('Both Pylons Synced! Abyss Bridge Active!', 1.8);
+        } else {
+          const remaining = this.polarityPylons.filter((pylon) => !pylon.triggered).length;
+          this.showTemporaryBanner(`Pylon Synced! Activate ${remaining} remaining Pylon!`, 1.8);
+        }
+        this.checkGravityUnlock(true);
         return;
       }
 
