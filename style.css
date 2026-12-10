@@ -22,6 +22,43 @@
   --font-mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
 }
 
+.character-shop-row {
+  align-items: center;
+  grid-template-columns: 72px 1fr auto;
+}
+
+.character-preview {
+  width: 72px;
+  height: 72px;
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  border-radius: 8px;
+  background: rgba(8, 6, 5, 0.72);
+}
+
+.reward-notice {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 12px);
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 209, 102, 0.58);
+  border-radius: 8px;
+  background: rgba(12, 8, 5, 0.96);
+  color: #fde68a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reward-notice.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 *,
 *::before,
 *::after {

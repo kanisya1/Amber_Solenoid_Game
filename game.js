@@ -1134,6 +1134,25 @@
     playNodeActivate() {
       this.playTone(523.25, 0.2, 'triangle', 0.065, 783.99);
     }
+
+    playEnvironmentAmbience(levelId) {
+      const soundScales = [
+        [196, 246.94, 293.66],
+        [261.63, 329.63, 392],
+        [110, 146.83, 174.61],
+        [220, 246.94, 277.18],
+        [196, 233.08, 311.13],
+        [130.81, 196, 261.63],
+        [98, 123.47, 146.83],
+        [174.61, 220, 261.63],
+        [82.41, 103.83, 123.47],
+        [146.83, 220, 293.66]
+      ];
+      const notes = soundScales[Math.max(0, levelId - 1)] || soundScales[0];
+      notes.forEach((freq, index) => {
+        setTimeout(() => this.playTone(freq, 0.28, 'sine', 0.018), index * 180);
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1147,12 +1166,18 @@
       this.completedLevels = new Set();
       this.bestTimes = {};
       this.collectedCrystals = {};
+      this.ownedCharacters = new Set(['original']);
+      this.equippedCharacter = 'original';
       this.defeatedBosses = new Set();
       this.coins = 0;
       this.ownedUpgrades = new Set();
       this.ownedOutfits = new Set();
+      this.ownedCharacters = new Set(['original']);
+      this.equippedCharacter = 'original';
       this.ownedHairstyles = new Set();
       this.ownedAccessories = new Set();
+      this.ownedCharacters = new Set(['original']);
+      this.equippedCharacter = 'original';
       this.equippedHairstyle = null;
       this.equippedAccessory = null;
       this.ownedHairstyles = new Set();
@@ -1243,6 +1268,12 @@
           this.ownedOutfits = new Set(Array.isArray(parsed.ownedOutfits) ? parsed.ownedOutfits : []);
           this.ownedHairstyles = new Set(Array.isArray(parsed.ownedHairstyles) ? parsed.ownedHairstyles : []);
           this.ownedAccessories = new Set(Array.isArray(parsed.ownedAccessories) ? parsed.ownedAccessories : []);
+          this.ownedCharacters = new Set(Array.isArray(parsed.ownedCharacters) ? parsed.ownedCharacters : ['original']);
+          if (!this.ownedCharacters.has('original')) this.ownedCharacters.add('original');
+          this.equippedCharacter = typeof parsed.equippedCharacter === 'string' &&
+            this.ownedCharacters.has(parsed.equippedCharacter)
+              ? parsed.equippedCharacter
+              : 'original';
           this.starRatings = parsed.starRatings && typeof parsed.starRatings === 'object' ? parsed.starRatings : {};
           this.checkpoints = parsed.checkpoints && typeof parsed.checkpoints === 'object' ? parsed.checkpoints : {};
           this.collectedWorldCoins = new Set(Array.isArray(parsed.collectedWorldCoins) ? parsed.collectedWorldCoins : []);
@@ -1298,7 +1329,9 @@
             rewardedTargetTimes: Array.from(this.rewardedTargetTimes),
             equippedOutfit: this.equippedOutfit,
             equippedHairstyle: this.equippedHairstyle,
-            equippedAccessory: this.equippedAccessory
+            equippedAccessory: this.equippedAccessory,
+            ownedCharacters: Array.from(this.ownedCharacters),
+            equippedCharacter: this.equippedCharacter
           })
         );
       } catch (_) {}
@@ -1629,8 +1662,61 @@
         this.drawStonePlatform(ctx, plat, rand);
       }
 
+      this.drawLevelEnvironment(ctx, level, rand);
+
       // 9. Static Amber Dust Specks in Cavern Air
       this.drawStaticCavernSpecks(ctx, rand);
+    }
+
+    drawLevelEnvironment(ctx, level, rand) {
+      const W = this.width;
+      const H = this.height;
+      ctx.save();
+      if (level.id === 1) {
+        ctx.fillStyle = '#1d4d2a';
+        for (let x = 25; x < W; x += 170) {
+          ctx.beginPath(); ctx.moveTo(x, 620); ctx.lineTo(x + 22, 230); ctx.lineTo(x + 44, 620); ctx.fill();
+          ctx.fillStyle = '#2f7d44'; ctx.beginPath(); ctx.arc(x + 22, 210, 48, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#1d4d2a';
+        }
+        ctx.fillStyle='rgba(103,232,249,0.22)';
+        ctx.fillRect(1080,120,18,H-120);
+      } else if (level.id === 2) {
+        ctx.fillStyle='rgba(196,181,253,0.20)';
+        for (let x=80;x<W;x+=190){ctx.beginPath();ctx.moveTo(x,560);ctx.lineTo(x+36,280);ctx.lineTo(x+72,560);ctx.fill();}
+      } else if (level.id === 3) {
+        ctx.fillStyle='#30343a';
+        for(let x=60;x<W;x+=240){ctx.fillRect(x,110,155,14);ctx.fillRect(x+20,124,18,220);ctx.fillRect(x+118,124,18,220);}
+        ctx.strokeStyle='#777d86';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,350);ctx.lineTo(W,350);ctx.stroke();
+      } else if (level.id === 4) {
+        ctx.fillStyle='rgba(214,244,255,0.32)';
+        for(let x=20;x<W;x+=260){ctx.beginPath();ctx.moveTo(x,450);ctx.lineTo(x+110,120);ctx.lineTo(x+220,450);ctx.closePath();ctx.fill();}
+        ctx.fillStyle='rgba(180,220,235,0.45)';ctx.fillRect(0,690,W,30);
+      } else if (level.id === 5) {
+        ctx.fillStyle='rgba(238,190,98,0.22)';
+        for(let x=50;x<W;x+=210){ctx.fillRect(x,360,120,260);ctx.fillRect(x+30,300,60,60);}
+      } else if (level.id === 6) {
+        ctx.fillStyle='#3c2820';
+        for(const x of [140,640,1140]){ctx.fillRect(x-70,145,140,475);ctx.fillRect(x-85,125,170,20);}
+        ctx.fillStyle='#a65d28';ctx.fillRect(0,620,W,100);
+      } else if (level.id === 7) {
+        ctx.fillStyle='rgba(239,68,68,0.20)';
+        ctx.fillRect(0,610,W,110);
+        ctx.fillStyle='#5a1d12';
+        for(let x=40;x<W;x+=180){ctx.beginPath();ctx.moveTo(x,620);ctx.lineTo(x+90,430);ctx.lineTo(x+180,620);ctx.fill();}
+      } else if (level.id === 8) {
+        ctx.fillStyle='rgba(103,232,249,0.12)';
+        ctx.fillRect(0,380,W,340);
+        for(let x=110;x<W;x+=220){ctx.fillRect(x,280,18,340);ctx.beginPath();ctx.arc(x+9,280,55,Math.PI,0);ctx.fill();}
+      } else if (level.id === 9) {
+        ctx.fillStyle='rgba(99,102,241,0.12)';
+        for(let i=0;i<8;i++){const x=(i*170+rand()%90)%W;ctx.beginPath();ctx.moveTo(x,180);ctx.lineTo(x+90,260);ctx.lineTo(x+40,420);ctx.closePath();ctx.fill();}
+      } else if (level.id === 10) {
+        ctx.fillStyle='#4a3517';
+        for(const x of [80,640,1200]){ctx.fillRect(x-55,180,110,440);ctx.fillRect(x-75,160,150,24);}
+        ctx.fillStyle='rgba(255,209,102,0.28)';
+        ctx.fillRect(0,520,W,200);
+      }
+      ctx.restore();
     }
 
     drawAncientCastleBackdrop(ctx, W, H) {
@@ -1876,6 +1962,7 @@
         ctx.arc(px, py, 7, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+
       }
       ctx.restore();
     }
@@ -3744,6 +3831,7 @@
       this.w = 26;
       this.h = 44;
       this.outfitId = 'outfit-default';
+      this.characterStyle = 'original';
       this.reset(spawn);
     }
 
@@ -4131,7 +4219,22 @@
       // Explorer tunic / coat torso
       const coatGrad = ctx.createLinearGradient(-8, -31, 9, -12);
       const outfit = this.outfitId || 'outfit-default';
-      if (outfit === 'outfit-emerald') {
+      const charStyle = this.characterStyle || 'original';
+      const characterPalettes = {
+        soldier: ['#4b7b52','#263d2d'],
+        police: ['#2f66b3','#1d3557'],
+        ninja: ['#20202a','#111018'],
+        explorer: ['#c18d50','#6b4a20'],
+        knight: ['#bfc5c9','#6b7280'],
+        ranger: ['#67c7ff','#24496b'],
+        adventurer: ['#e0a64b','#65431f'],
+        'amber-warrior': ['#ffd166','#b45309']
+      };
+      const characterPalette = characterPalettes[charStyle];
+      if (characterPalette) {
+        coatGrad.addColorStop(0, characterPalette[0]);
+        coatGrad.addColorStop(1, characterPalette[1]);
+      } else if (outfit === 'outfit-emerald') {
         coatGrad.addColorStop(0, '#52d18a');
         coatGrad.addColorStop(1, '#166534');
       } else if (outfit === 'outfit-crimson') {
@@ -5023,6 +5126,7 @@
 
     loadChamber(levelConfig) {
       this.activeLevel = levelConfig;
+      this.sound.playEnvironmentAmbience(levelConfig.id);
       this.environmentState = {
         type: levelConfig.environment ? levelConfig.environment.type : null,
         clock: 0,
@@ -5256,6 +5360,7 @@
       this.speedPowerTimer = 0;
       this.extraJumpPowerTimer = 0;
       this.player.outfitId = this.progression.equippedOutfit || 'outfit-default';
+      this.player.characterStyle = this.progression.equippedCharacter || 'original';
       this.player.hairId = this.progression.equippedHairstyle || null;
       this.player.accessoryId = this.progression.equippedAccessory || null;
       this.robotStuckTimer = 0;
@@ -5461,7 +5566,27 @@
         const equipped = p.equippedOutfit === id || p.equippedHairstyle === id || p.equippedAccessory === id;
         return `<div class="setting-row"><div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
           <button class="btn btn-secondary btn-sm" data-shop-item="${id}" data-price="${price}" ${owned ? '' : ''}>${owned ? (equipped ? 'EQUIPPED' : 'EQUIP') : 'BUY'}</button></div>`;
-      }).join('');
+      }).join('') + `
+        <div class="setting-row"><div class="setting-info"><h3>CHARACTER SELECTION</h3><p>Choose a complete 2D character style</p></div></div>
+        ${[
+          ['original','Original Hero',0],
+          ['soldier','Soldier',180],
+          ['police','Police Officer',220],
+          ['ninja','Ninja',260],
+          ['explorer','Explorer',200],
+          ['knight','Royal Knight',300],
+          ['ranger','Space Ranger',340],
+          ['adventurer','Adventurer',240],
+          ['amber-warrior','Special Amber Warrior',450]
+        ].map(([id,label,price]) => {
+          const owned = p.ownedCharacters.has(id);
+          const equipped = p.equippedCharacter === id;
+          return `<div class="setting-row character-shop-row" data-character-preview="${id}">
+            <canvas class="character-preview" width="72" height="72" aria-label="${label} preview"></canvas>
+            <div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
+            <button class="btn btn-secondary btn-sm" data-character="${id}" data-price="${price}" ${owned && equipped ? 'disabled' : ''}>${owned ? 'EQUIP' : 'BUY'}</button>
+          </div>`;
+        }).join('')}`;
       grid.querySelectorAll('[data-shop-item]').forEach((button) => {
         button.addEventListener('click', () => {
           const id = button.dataset.shopItem;
@@ -5481,7 +5606,54 @@
           if (this.player) this.player.outfitId = p.equippedOutfit || 'outfit-default';
           this.renderShop();
         });
+        grid.querySelectorAll('[data-character]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const id = button.dataset.character;
+            const price = Number(button.dataset.price);
+            const owned = p.ownedCharacters.has(id);
+            if (owned) {
+              p.equippedCharacter = id;
+              p.save();
+            } else if (p.spendCoins(price)) {
+              p.ownedCharacters.add(id);
+              p.equippedCharacter = id;
+              p.save();
+            }
+            if (this.player) this.player.characterStyle = p.equippedCharacter;
+            this.renderShop();
+          });
+        });
+        grid.querySelectorAll('[data-character-preview]').forEach((row) => {
+          const canvas = row.querySelector('canvas');
+          if (canvas) this.drawCharacterPreview(canvas, row.dataset.characterPreview);
+        });
       });
+    }
+
+    drawCharacterPreview(canvas, style) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 72, 72);
+      const colors = {
+        original: ['#a6743f','#d9b28c','#4a3222'],
+        soldier: ['#4b7b52','#d9b28c','#263d2d'],
+        police: ['#2f66b3','#d9b28c','#1d3557'],
+        ninja: ['#20202a','#d9b28c','#111018'],
+        explorer: ['#c18d50','#d9b28c','#6b4a20'],
+        knight: ['#aeb4b7','#d9b28c','#7a4b23'],
+        ranger: ['#67c7ff','#d9b28c','#24496b'],
+        adventurer: ['#e0a64b','#d9b28c','#65431f'],
+        'amber-warrior': ['#ffd166','#ffe7a3','#b45309']
+      };
+      const c = colors[style] || colors.original;
+      ctx.fillStyle = c[2]; ctx.fillRect(24, 12, 24, 12);
+      ctx.fillStyle = c[1]; ctx.fillRect(27, 23, 18, 14);
+      ctx.fillStyle = c[0]; ctx.fillRect(20, 36, 32, 22);
+      ctx.fillStyle = '#2b1d14'; ctx.fillRect(24, 58, 8, 8); ctx.fillRect(40, 58, 8, 8);
+      ctx.fillStyle = '#fff7d6'; ctx.fillRect(31, 28, 4, 3); ctx.fillRect(39, 28, 4, 3);
+      ctx.strokeStyle = c[0]; ctx.lineWidth = 4;
+      if (style === 'ninja') { ctx.strokeStyle = '#111018'; ctx.beginPath(); ctx.moveTo(20,42);ctx.lineTo(12,52);ctx.moveTo(52,42);ctx.lineTo(60,52);ctx.stroke(); }
+      if (style === 'knight') { ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.moveTo(36,4);ctx.lineTo(42,15);ctx.lineTo(30,15);ctx.closePath();ctx.fill(); }
+      if (style === 'amber-warrior') { ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(36,36,23,0,Math.PI*2);ctx.strokeStyle='#ffe066';ctx.lineWidth=2;ctx.stroke(); }
     }
 
     claimDailyReward() {
@@ -5698,6 +5870,20 @@
 
     get gateEnergized() {
       return this.door ? this.door.isPassable : this.collectedCount >= this.activeLevel.crystalTarget;
+    }
+
+    showRewardNotice(message) {
+      let notice = document.getElementById('reward-notice');
+      if (!notice) {
+        notice = document.createElement('div');
+        notice.id = 'reward-notice';
+        notice.className = 'reward-notice';
+        document.body.appendChild(notice);
+      }
+      notice.textContent = message;
+      notice.classList.add('visible');
+      clearTimeout(this.rewardNoticeTimer);
+      this.rewardNoticeTimer = setTimeout(() => notice.classList.remove('visible'), 2600);
     }
 
     showTemporaryBanner(text, duration = 1.6) {
