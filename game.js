@@ -42,6 +42,7 @@
     SETTINGS: 'SETTINGS',
     CREDITS: 'CREDITS',
     SHOP: 'SHOP',
+    DASHBOARD: 'DASHBOARD',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
     EXIT_CONFIRM: 'EXIT_CONFIRM',
@@ -798,6 +799,126 @@
       conduits: [
         [[953, 602], [953, 632], [1099, 632], [1099, 515]]
       ]
+    },
+    {
+      id: 11,
+      code: 'BOSS-11',
+      name: 'Shadow Titan',
+      sector: 'The Eclipse Depths',
+      difficulty: 'Boss',
+      depthMeters: 1120,
+      theme: 'shadow',
+      puzzleType: 'boss_shadow',
+      crystalTarget: 0,
+      parTimeSeconds: 150,
+      accentColor: '#818cf8',
+      description: 'Enter the Shadow Arena. Jump over void waves, strike the exposed core, and survive three Titan stages.',
+      implemented: true,
+      abilityName: 'SHADOW STEP (F)',
+      spawn: { x: 120, y: 620 },
+      gate: { x: 1180, y: 620 },
+      door: { x: 1080, y: 620, w: 28, h: 112 },
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 330, y: 500, w: 120, h: 24, style: 'ledge', pillar: true },
+        { x: 760, y: 500, w: 120, h: 24, style: 'ledge', pillar: true }
+      ],
+      sentinels: [
+        { id: 'SHADOW_TITAN', type: 'guardian', label: 'SHADOW TITAN', x: 930, y: 620, w: 82, h: 96, minX: 760, maxX: 1060, speed: 55, dir: -1, maxHp: 9, hp: 9 }
+      ],
+      hazards: [{ x: 430, y: 685, w: 250, h: 35, label: 'Shadow Void!' }],
+      blocks: [],
+      crystals: [],
+      gears: [],
+      solenoids: [],
+      pistons: [],
+      lanterns: [],
+      conduits: []
+    },
+    {
+      id: 12,
+      code: 'BOSS-12',
+      name: 'Inferno Machine',
+      sector: 'Volcanic Crucible',
+      difficulty: 'Boss',
+      depthMeters: 1250,
+      theme: 'volcano',
+      puzzleType: 'boss_inferno',
+      crystalTarget: 0,
+      parTimeSeconds: 165,
+      accentColor: '#ef4444',
+      description: 'Activate arena turbines to cool the Inferno Core. Dodge fire pulses and strike each exposed weak point.',
+      implemented: true,
+      abilityName: 'FIRE BREAK (F)',
+      spawn: { x: 120, y: 620 },
+      gate: { x: 1180, y: 620 },
+      door: { x: 1080, y: 620, w: 28, h: 112 },
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 290, y: 510, w: 150, h: 24, style: 'bridge', pillar: true },
+        { x: 760, y: 510, w: 150, h: 24, style: 'bridge', pillar: true }
+      ],
+      sentinels: [
+        { id: 'INFERNO_MACHINE', type: 'guardian', label: 'INFERNO MACHINE', x: 940, y: 620, w: 88, h: 100, minX: 760, maxX: 1060, speed: 62, dir: -1, maxHp: 12, hp: 12 }
+      ],
+      gearUnits: [
+        { id: 'INFERNO_G1', x: 260, y: 510, r: 22, angle: 0, targetAngle: 0, label: 'COOLANT I' },
+        { id: 'INFERNO_G2', x: 820, y: 510, r: 22, angle: 0, targetAngle: 0, label: 'COOLANT II' }
+      ],
+      hazardLasers: [
+        { id: 'IF1', x1: 450, y1: 620, x2: 450, y2: 300, cycle: 3.2, onTime: 1.2, phase: 0 },
+        { id: 'IF2', x1: 650, y1: 620, x2: 650, y2: 300, cycle: 3.2, onTime: 1.2, phase: 1.6 }
+      ],
+      hazards: [{ x: 390, y: 685, w: 430, h: 35, label: 'Molten Floor!' }],
+      blocks: [],
+      crystals: [],
+      gears: [],
+      solenoids: [],
+      pistons: [],
+      lanterns: [],
+      conduits: []
+    },
+    {
+      id: 13,
+      code: 'BOSS-13',
+      name: 'Amber Overlord',
+      sector: 'Amber Fortress Throne',
+      difficulty: 'Final Boss',
+      depthMeters: 1400,
+      theme: 'castle',
+      puzzleType: 'boss_overlord',
+      crystalTarget: 0,
+      parTimeSeconds: 180,
+      accentColor: '#ffe066',
+      description: 'Storm the Fortress Throne. Master shadow, fire, and amber phases to defeat the Amber Overlord.',
+      implemented: true,
+      abilityName: 'OVERLORD BREAK (F)',
+      spawn: { x: 120, y: 620 },
+      gate: { x: 1180, y: 620 },
+      door: { x: 1080, y: 620, w: 28, h: 112 },
+      platforms: [
+        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+        { x: 250, y: 500, w: 140, h: 24, style: 'bridge', pillar: true },
+        { x: 480, y: 430, w: 140, h: 24, style: 'bridge', pillar: true },
+        { x: 710, y: 500, w: 140, h: 24, style: 'bridge', pillar: true },
+        { x: 930, y: 430, w: 140, h: 24, style: 'bridge', pillar: true }
+      ],
+      sentinels: [
+        { id: 'AMBER_OVERLORD', type: 'guardian', label: 'AMBER OVERLORD', x: 980, y: 620, w: 96, h: 112, minX: 820, maxX: 1080, speed: 68, dir: -1, maxHp: 15, hp: 15 }
+      ],
+      ringPuzzle: null,
+      gearUnits: [],
+      hazards: [{ x: 350, y: 685, w: 500, h: 35, label: 'Amber Flames!' }],
+      movingPlatforms: [
+        { id: 'OVERLORD_LIFT', x: 360, y: 560, w: 100, h: 22, axis: 'y', min: 430, max: 560, speed: 75, dir: 1 }
+      ],
+      blocks: [],
+      crystals: [],
+      gears: [],
+      solenoids: [],
+      pistons: [],
+      lanterns: [],
+      conduits: []
     }
   ];
 
@@ -1169,6 +1290,7 @@
       this.ownedCharacters = new Set(['original']);
       this.equippedCharacter = 'original';
       this.defeatedBosses = new Set();
+      this.achievements = new Set();
       this.coins = 0;
       this.ownedUpgrades = new Set();
       this.ownedOutfits = new Set();
@@ -1199,6 +1321,13 @@
       this.lastDailyClaim = '';
       this.loginStreak = 0;
       this.trophyStreak = false;
+      this.achievements = new Set();
+      this.starRatings = {};
+      this.rewardedLevels = new Set();
+      this.rewardedBosses = new Set();
+      this.rewardedTargetTimes = new Set();
+      this.ownedCharacters = new Set(['original']);
+      this.equippedCharacter = 'original';
       this.rewardedLevels = new Set();
       this.rewardedBosses = new Set();
       this.rewardedTargetTimes = new Set();
@@ -1285,6 +1414,7 @@
           this.lastDailyClaim = typeof parsed.lastDailyClaim === 'string' ? parsed.lastDailyClaim : '';
           this.loginStreak = Math.max(0, Number(parsed.loginStreak) || 0);
           this.trophyStreak = Boolean(parsed.trophyStreak);
+          this.achievements = new Set(Array.isArray(parsed.achievements) ? parsed.achievements : []);
           this.rewardedLevels = new Set(Array.isArray(parsed.rewardedLevels) ? parsed.rewardedLevels : []);
           this.rewardedBosses = new Set(Array.isArray(parsed.rewardedBosses) ? parsed.rewardedBosses : []);
           this.rewardedTargetTimes = new Set(Array.isArray(parsed.rewardedTargetTimes) ? parsed.rewardedTargetTimes : []);
@@ -1331,7 +1461,8 @@
             equippedHairstyle: this.equippedHairstyle,
             equippedAccessory: this.equippedAccessory,
             ownedCharacters: Array.from(this.ownedCharacters),
-            equippedCharacter: this.equippedCharacter
+            equippedCharacter: this.equippedCharacter,
+            achievements: Array.from(this.achievements)
           })
         );
       } catch (_) {}
@@ -1364,7 +1495,12 @@
       this.defeatedBosses.add(levelId);
       if (!this.rewardedBosses.has(levelId)) {
         this.rewardedBosses.add(levelId);
-        this.coins += levelId === 6 ? 150 : levelId === 8 ? 175 : levelId === 10 ? 250 : 100;
+        this.coins += levelId === 6 ? 150 : levelId === 8 ? 175 : levelId === 10 ? 250 : levelId === 11 ? 300 : levelId === 12 ? 400 : levelId === 13 ? 750 : 100;
+        const achievementId = `boss-${levelId}`;
+        if (!this.achievements.has(achievementId)) {
+          this.achievements.add(achievementId);
+          this.coins += 50;
+        }
       }
       const next = LEVEL_CONFIGS.find((l) => l.id === levelId + 1);
       if (next && next.implemented) this.unlockedLevels.add(next.id);
@@ -1386,6 +1522,10 @@
 
     markCompleted(levelId, elapsedSeconds = null, crystalsCollected = 0) {
       this.completedLevels.add(levelId);
+      if (levelId === 10 && !this.achievements.has('all-normal')) {
+        this.achievements.add('all-normal');
+        this.coins += 300;
+      }
       if (!this.rewardedLevels.has(levelId)) {
         this.rewardedLevels.add(levelId);
       }
@@ -1595,6 +1735,9 @@
         ['#6f2615', '#40150f', '#1d0b08', '#070201'],
         ['#1d5e64', '#123c42', '#09272d', '#040e12'],
         ['#312a55', '#1d1938', '#0d0b20', '#04040b'],
+        ['#6b4a10', '#402a0b', '#1d1507', '#070501'],
+        ['#19112f', '#100a20', '#090617', '#030208'],
+        ['#7f1d1d', '#43120f', '#1f0a08', '#080302'],
         ['#6b4a10', '#402a0b', '#1d1507', '#070501']
       ];
       const palette = environmentPalettes[level.id - 1] || environmentPalettes[0];
@@ -1715,6 +1858,21 @@
         for(const x of [80,640,1200]){ctx.fillRect(x-55,180,110,440);ctx.fillRect(x-75,160,150,24);}
         ctx.fillStyle='rgba(255,209,102,0.28)';
         ctx.fillRect(0,520,W,200);
+      } else if (level.id === 11) {
+        ctx.fillStyle='rgba(129,140,248,0.12)';
+        ctx.fillRect(0,0,W,H);
+        ctx.fillStyle='#24194a';
+        for (let x=80;x<W;x+=260){ctx.beginPath();ctx.moveTo(x,620);ctx.lineTo(x+70,260);ctx.lineTo(x+140,620);ctx.fill();}
+      } else if (level.id === 12) {
+        ctx.fillStyle='rgba(239,68,68,0.18)';
+        ctx.fillRect(0,540,W,180);
+        ctx.fillStyle='#35120d';
+        for (let x=60;x<W;x+=220){ctx.fillRect(x,200,28,420);ctx.fillRect(x-18,180,64,24);}
+      } else if (level.id === 13) {
+        ctx.fillStyle='#4a3517';
+        for (const x of [120,640,1160]) { ctx.fillRect(x-75,100,150,520); ctx.fillRect(x-95,80,190,28); }
+        ctx.fillStyle='rgba(255,209,102,0.32)';
+        ctx.fillRect(0,590,W,130);
       }
       ctx.restore();
     }
@@ -4460,6 +4618,8 @@
             this.state === GAME_STATES.SETTINGS ||
             this.state === GAME_STATES.CREDITS
             || this.state === GAME_STATES.SHOP
+            || this.state === GAME_STATES.DASHBOARD
+            || this.state === GAME_STATES.SHOP
           ) {
             this.sound.playClick();
             this.setState(GAME_STATES.TITLE);
@@ -4502,6 +4662,7 @@
         screenSettings: document.getElementById('screen-settings'),
         screenCredits: document.getElementById('screen-credits'),
         screenShop: document.getElementById('screen-shop'),
+        screenDashboard: document.getElementById('screen-dashboard'),
         screenPause: document.getElementById('screen-pause'),
         screenExitConfirm: document.getElementById('screen-exit-confirm'),
         btnExitConfirm: document.getElementById('btn-exit-confirm'),
@@ -4602,6 +4763,29 @@
         btnShopBack.addEventListener('click', () => {
           this.triggerButtonFeedback(btnShopBack);
           this.setState(GAME_STATES.TITLE);
+        });
+      }
+
+      const btnDashboard = document.getElementById('btn-dashboard');
+      if (btnDashboard) {
+        btnDashboard.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnDashboard);
+          this.renderDashboard();
+          this.setState(GAME_STATES.DASHBOARD);
+        });
+      }
+      const btnDashboardBack = document.getElementById('btn-dashboard-back');
+      if (btnDashboardBack) {
+        btnDashboardBack.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnDashboardBack);
+          this.setState(GAME_STATES.TITLE);
+        });
+      }
+      const btnMainExit = document.getElementById('btn-main-exit');
+      if (btnMainExit) {
+        btnMainExit.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnMainExit);
+          window.close();
         });
       }
 
@@ -5353,6 +5537,9 @@
         : null;
       this.puzzleSolved = false;
       this.player.reset(levelConfig.spawn);
+      if (levelConfig.id === 11) this.showTemporaryBanner('CHAPTER I: The Shadow Titan guards the Eclipse Depths!', 3);
+      if (levelConfig.id === 12) this.showTemporaryBanner('CHAPTER II: The Inferno Machine awaits in the crucible!', 3);
+      if (levelConfig.id === 13) this.showTemporaryBanner('FINAL CHAPTER: Defeat the Amber Overlord and restore the Fortress!', 3.5);
       this.hearts = 3;
       this.damageProtection = 0;
       this.checkpointSpawn = levelConfig.spawn;
@@ -5522,6 +5709,22 @@
       this.rafId = requestAnimationFrame(tick);
     }
 
+    renderDashboard() {
+      const p = this.progression;
+      const content = document.getElementById('dashboard-content');
+      if (!content) return;
+      const normalCompleted = Array.from(p.completedLevels).filter((id) => id >= 1 && id <= 10).length;
+      const bossVictories = Array.from(p.defeatedBosses).filter((id) => id >= 11).length;
+      const stars = Object.values(p.starRatings).reduce((sum, value) => sum + Number(value || 0), 0);
+      content.innerHTML = `
+        <div class="setting-row"><div class="setting-info"><h3>COINS</h3><p>${p.coins} Amber Coins</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>PROGRESSION</h3><p>${normalCompleted}/10 normal levels • ${bossVictories}/3 bosses</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>STAR ACHIEVEMENTS</h3><p>${stars} stars earned</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>BOSS ACHIEVEMENTS</h3><p>${Array.from(p.achievements).join(', ') || 'None yet'}</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>CHARACTER</h3><p>${p.equippedCharacter || 'original'}</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>DAILY STREAK</h3><p>${p.loginStreak}/7 days • ${p.trophyStreak ? 'Streak Trophy Earned' : 'Streak Trophy Locked'}</p></div></div>`;
+    }
+
     stopLoop() {
       if (this.rafId !== null) {
         cancelAnimationFrame(this.rafId);
@@ -5684,6 +5887,7 @@
       this.dom.screenSettings.classList.toggle('hidden', newState !== GAME_STATES.SETTINGS);
       this.dom.screenCredits.classList.toggle('hidden', newState !== GAME_STATES.CREDITS);
       if (this.dom.screenShop) this.dom.screenShop.classList.toggle('hidden', newState !== GAME_STATES.SHOP);
+      if (this.dom.screenDashboard) this.dom.screenDashboard.classList.toggle('hidden', newState !== GAME_STATES.DASHBOARD);
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
       this.dom.screenExitConfirm.classList.toggle('hidden', newState !== GAME_STATES.EXIT_CONFIRM);
       this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
@@ -6440,6 +6644,18 @@
           if (this.collectedCount >= this.activeLevel.crystalTarget && nodesReady) {
             this.showTemporaryBanner('Guardian Down! Charge the Central Core Pedestal (E)!', 2.2);
           }
+        } else if (this.activeLevel.puzzleType === 'boss_shadow' ||
+                   this.activeLevel.puzzleType === 'boss_inferno' ||
+                   this.activeLevel.puzzleType === 'boss_overlord') {
+          this.progression.markBossDefeated(this.activeLevel.id);
+          this.progression.markCompleted(this.activeLevel.id, this.elapsedSeconds, 0);
+          this.puzzleSolved = true;
+          this.door.isOpen = true;
+          this.buildLevelRegistry();
+          this.showTemporaryBanner(
+            this.activeLevel.id === 13 ? 'AMBER OVERLORD DEFEATED — FORTRESS SAVED!' : 'BOSS DEFEATED — NEXT CHALLENGE UNLOCKED!',
+            3
+          );
         }
       } else {
         this.sound.playAbilityPulse();
@@ -6449,7 +6665,8 @@
     }
 
     updateGuardianBossAttacks(dt) {
-      if (this.activeLevel.puzzleType !== 'crystals_charge') return;
+      const pt = this.activeLevel.puzzleType;
+      if (pt !== 'crystals_charge' && pt !== 'boss_shadow' && pt !== 'boss_inferno' && pt !== 'boss_overlord') return;
       for (const bot of this.sentinels) {
         if (bot.type !== 'guardian') continue;
         if (bot.defeated) {
@@ -6517,7 +6734,8 @@
     }
 
     renderGuardianBossWarnings(ctx) {
-      if (this.activeLevel.puzzleType !== 'crystals_charge') return;
+      const pt = this.activeLevel.puzzleType;
+      if (pt !== 'crystals_charge' && pt !== 'boss_shadow' && pt !== 'boss_inferno' && pt !== 'boss_overlord') return;
       for (const bot of this.sentinels) {
         if (bot.type !== 'guardian' || bot.defeated) continue;
         const cx = bot.x + bot.w / 2;
@@ -7422,6 +7640,23 @@
         this.abilityCooldown = sec;
         this.abilityMaxCooldown = sec;
       };
+
+      if (pt === 'boss_shadow' || pt === 'boss_inferno' || pt === 'boss_overlord') {
+        castCooldown(1.1);
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.8);
+        for (const bot of this.sentinels) {
+          if (bot.type !== 'guardian' || bot.defeated) continue;
+          const dist = Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2));
+          if (dist <= 260) {
+            bot.shielded = false;
+            bot.pinLockTimer = 2.2;
+            bot.stunTimer = 0.5;
+            this.showTemporaryBanner('Weak point exposed — jump or press F to strike!', 1.8);
+          }
+        }
+        this.sound.playAbilityPulse();
+        return;
+      }
 
       // Level 9: Gravity Control (ground or 1 mid-air flip per landing)
       if (pt === 'gravity') {
@@ -8438,10 +8673,12 @@
       this.dom.completeCode.textContent = this.activeLevel.code;
 
       if (isFinalLevel) {
-        this.dom.completeEyebrow.textContent = 'ALL 10 CHAMBERS MASTERED';
-        this.dom.completeTitle.textContent = 'Congratulations! Game Completed!';
+        this.dom.completeEyebrow.textContent = levelId === 13 ? 'THE AMBER OVERLORD IS DEFEATED' : 'ALL CHAMBERS MASTERED';
+        this.dom.completeTitle.textContent = levelId === 13 ? 'Amber Fortress Restored!' : 'Congratulations! Game Completed!';
         this.dom.completeCopy.textContent =
-          'Every solenoid chamber in Sector G0708 is online. Play again or replay any unlocked chamber.';
+          levelId === 13
+            ? 'The Shadow, Inferno, and Amber crises are ended. The fortress shines again—your final victory is saved.'
+            : 'Every solenoid chamber in Sector G0708 is online. Play again or replay any unlocked chamber.';
         this.dom.btnNextLevel.classList.add('hidden');
         this.dom.btnPlayAgain.classList.remove('hidden');
       } else {

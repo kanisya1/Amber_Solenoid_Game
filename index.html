@@ -126,6 +126,10 @@
               <span class="btn-ornament" aria-hidden="true">◆</span>
               <span>AMBER SHOP</span>
             </button>
+            <button id="btn-dashboard" class="btn btn-ghost menu-btn" type="button">
+              <span class="btn-ornament" aria-hidden="true">◈</span>
+              <span>PLAYER DASHBOARD</span>
+            </button>
             <button id="btn-settings" class="btn btn-ghost menu-btn" type="button">
               <span class="btn-ornament" aria-hidden="true">⚙</span>
               <span>SETTINGS</span>
@@ -133,6 +137,10 @@
             <button id="btn-credits" class="btn btn-ghost menu-btn" type="button">
               <span class="btn-ornament" aria-hidden="true">★</span>
               <span>CREDITS</span>
+            </button>
+            <button id="btn-main-exit" class="btn btn-ghost menu-btn" type="button">
+              <span class="btn-ornament" aria-hidden="true">×</span>
+              <span>EXIT</span>
             </button>
           </div>
         </nav>
@@ -248,6 +256,19 @@
         </div>
         <div id="daily-reward-box" class="setting-row"></div>
         <div id="outfit-shop-grid" class="settings-list"></div>
+      </div>
+    </section>
+
+    <!-- Player Dashboard -->
+    <section id="screen-dashboard" class="overlay-screen hidden" aria-label="Player Dashboard">
+      <div class="ornate-panel settings-panel">
+        <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+        <div class="panel-header">
+          <div><div class="eyebrow">OPERATOR RECORD</div><h2 class="panel-title">PLAYER DASHBOARD</h2></div>
+          <button id="btn-dashboard-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
+        </div>
+        <div id="dashboard-content" class="settings-list"></div>
       </div>
     </section>
 
