@@ -67,8 +67,9 @@
       parTimeSeconds: 45,
       accentColor: '#f59e0b',
       description:
-        'Collect all 5 glowing amber crystals to unlock the Energy Door. Activate the Solenoid switch (E) to attract the magnetic block!',
+        'Use Crystal Power (F) near veiled crystals to awaken all 5 amber crystals, then toggle the Solenoid (E) to unseal the door.',
       implemented: true,
+      abilityName: 'CRYSTAL POWER (F)',
       spawn: { x: 112, y: 620 },
       gate: { x: 1170, y: 620 },
       door: { x: 1055, y: 620, w: 28, h: 112 },
@@ -91,9 +92,9 @@
       crystals: [
         { id: 'C1', x: 132, y: 432, scale: 1.0 },
         { id: 'C2', x: 318, y: 525, scale: 1.0 },
-        { id: 'C3', x: 578, y: 450, scale: 1.1 },
+        { id: 'C3', x: 578, y: 450, scale: 1.1, hidden: true },
         { id: 'C4', x: 785, y: 525, scale: 1.0 },
-        { id: 'C5', x: 1018, y: 438, scale: 1.05 }
+        { id: 'C5', x: 1018, y: 438, scale: 1.05, hidden: true }
       ],
       gears: [
         { x: 350, y: 240, radius: 58, teeth: 14, hue: 'brass' },
@@ -135,8 +136,9 @@
       parTimeSeconds: 55,
       accentColor: '#fbbf24',
       description:
-        'Move the 3 mirrors into the glowing alignment slots and press E to rotate them, bouncing the laser beam into the target receiver.',
+        'Use Mirror Control (F) to snap & redirect mirrors remotely (or push & press E), guiding the laser beam past the Guard into the receiver.',
       implemented: true,
+      abilityName: 'MIRROR CTRL (F)',
       spawn: { x: 115, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1060, y: 620, w: 28, h: 112 },
@@ -197,12 +199,21 @@
       parTimeSeconds: 60,
       accentColor: '#f97316',
       description:
-        'Evade active hazard laser beams, cross the elevated vault catwalks, and press E at the Override Terminal to unlock the door.',
+        'Use Gear Control (F) to extend clockwork bridges, unlock the Gear Shutter & jam vault lasers, then activate the Override Terminal (E).',
       implemented: true,
+      abilityName: 'GEAR CTRL (F)',
       spawn: { x: 75, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
-      overrideTerminal: { x: 945, y: 445, w: 34, h: 46 },
+      overrideTerminal: { x: 955, y: 445, w: 34, h: 46 },
+      gearUnits: [
+        { id: 'GR1', x: 255, y: 530, r: 22, angle: 0.25, targetAngle: 0.25, targetBridgeId: 'GB_MID', label: 'DRIVE I' },
+        { id: 'GR2', x: 705, y: 525, r: 22, angle: 0.25, targetAngle: 0.25, targetGateId: 'GG_OVERRIDE', label: 'DRIVE II' }
+      ],
+      gearBridges: [
+        { id: 'GB_MID', x: 595, y: 455, w: 195, h: 24, extended: false, progress: 0 }
+      ],
+      gearGate: { id: 'GG_OVERRIDE', x: 905, y: 445, w: 22, h: 120 },
       hazardLasers: [
         { id: 'L1', x1: 310, y1: 485, x2: 310, y2: 620, cycle: 2.6, onTime: 1.35, phase: 0 },
         { id: 'L2', x1: 390, y1: 585, x2: 590, y2: 585, cycle: 0, onTime: 1, phase: 0 },
@@ -258,11 +269,21 @@
       parTimeSeconds: 80,
       accentColor: '#fbbf24',
       description:
-        'Align and rotate all 4 mirrors to route the upper laser beam beneath the central stone bastion into the target receiver.',
+        'Solve the 3 Concentric Rings using Ring Manipulation (F) at each Relay, time the gates & aim all 4 mirrors into the receiver.',
       implemented: true,
+      abilityName: 'RING CTRL (F)',
       spawn: { x: 95, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1060, y: 620, w: 28, h: 112 },
+      ringPuzzle: {
+        cx: 500,
+        cy: 495,
+        rings: [
+          { id: 0, label: 'OUTER', angleDeg: 270, x: 205, y: 520, r: 50, color: '#f59e0b' },
+          { id: 1, label: 'MIDDLE', angleDeg: 180, x: 535, y: 620, r: 36, color: '#fb923c' },
+          { id: 2, label: 'INNER', angleDeg: 270, x: 1095, y: 520, r: 22, color: '#fde047' }
+        ]
+      },
       timedGates: [
         { id: 'TG1', x: 618, y: 620, w: 24, h: 170, cycle: 4.0, openTime: 2.4, phase: 0 },
         { id: 'TG2', x: 1035, y: 620, w: 22, h: 100, cycle: 3.8, openTime: 2.3, phase: 1.0 }
@@ -323,14 +344,19 @@
       parTimeSeconds: 85,
       accentColor: '#eab308',
       description:
-        'Ride the moving brass shuttles and vertical elevators across the amber chasm to gather all 3 Sky Crystals.',
+        'Activate Energy Shield (F) to cross Amber Barriers and pierce timed Plasma Beams while riding lifts to all 3 Sky Crystals.',
       implemented: true,
+      abilityName: 'ENERGY SHIELD (F)',
       spawn: { x: 75, y: 560 },
       gate: { x: 1185, y: 560 },
       door: { x: 1095, y: 560, w: 28, h: 112 },
       energyBarriers: [
         { id: 'EB1', x: 130, y: 560, w: 18, h: 220 },
         { id: 'EB2', x: 1128, y: 560, w: 18, h: 220 }
+      ],
+      hazardLasers: [
+        { id: 'L5_1', x1: 425, y1: 360, x2: 425, y2: 560, cycle: 2.8, onTime: 1.4, phase: 0.4 },
+        { id: 'L5_2', x1: 825, y1: 280, x2: 825, y2: 465, cycle: 0, onTime: 1, phase: 0 }
       ],
       movingPlatforms: [
         { id: 'MP1', x: 215, y: 535, w: 120, h: 22, axis: 'x', min: 205, max: 350, speed: 95, dir: 1 },
@@ -383,19 +409,21 @@
       parTimeSeconds: 90,
       accentColor: '#ea580c',
       description:
-        'Gather 4 High-Energy Crystals, activate both Resonator Nodes (E or F Pulse), then press E at the Central Core Pedestal to unseal the door.',
+        'Use Crystal Burst (F) to energize multiple Crystals & Resonator Nodes together, defeat the Crystal Guardian, and charge the Core Pedestal (E).',
       implemented: true,
-      abilityName: 'PULSE (F)',
+      abilityName: 'CRYSTAL BURST (F)',
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
       energyPedestal: { x: 580, y: 510, w: 42, h: 52 },
       energyNodes: [
         { id: 'N1', label: 'NODE A', x: 162, y: 528, w: 32, h: 42 },
-        { id: 'N2', label: 'NODE B', x: 882, y: 530, w: 32, h: 42 }
+        { id: 'N2', label: 'NODE B', x: 882, y: 530, w: 32, h: 42 },
+        { id: 'N3', label: 'NODE C', x: 105, y: 425, w: 32, h: 42 }
       ],
       sentinels: [
-        { id: 'CG6', type: 'guardian', label: 'Guardian', x: 485, y: 510, w: 40, h: 50, minX: 435, maxX: 565, speed: 68, dir: 1, maxHp: 2, hp: 2 }
+        { id: 'CG6', type: 'guardian', label: 'Guardian', x: 485, y: 510, w: 40, h: 50, minX: 435, maxX: 565, speed: 68, dir: 1, maxHp: 3, hp: 3 },
+        { id: 'G6', type: 'guard', label: 'Guard', x: 960, homeX: 960, y: 620, w: 32, h: 42, minX: 830, maxX: 1030, speed: 60, chaseSpeed: 98, detectRange: 150, dir: -1 }
       ],
       blocks: [{ id: 'B1', x: 705, y: 620, w: 44, h: 44 }],
       platforms: [
@@ -449,14 +477,22 @@
       parTimeSeconds: 95,
       accentColor: '#fcd34d',
       description:
-        'Watch the glowing Rune Pillars light up across 3 progressive rounds and repeat with E. Press F for Harmonic Echo or E at CUE to replay.',
+        'Use Memory Vision (F) to reveal hidden Rune Clues and solidify spectral platforms across the chasm after completing all 3 Rune rounds.',
       implemented: true,
-      abilityName: 'ECHO (F)',
+      abilityName: 'MEMORY VISION (F)',
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
       sentinels: [
-        { id: 'G7', type: 'guard', label: 'Guard', x: 935, homeX: 935, y: 620, w: 34, h: 44, minX: 855, maxX: 1035, speed: 60, chaseSpeed: 95, detectRange: 145, dir: -1 }
+        { id: 'G7', type: 'guard', label: 'Guard', x: 830, homeX: 830, y: 620, w: 34, h: 44, minX: 720, maxX: 865, speed: 60, chaseSpeed: 95, detectRange: 145, dir: -1 }
+      ],
+      visionPlatforms: [
+        { id: 'VP1', x: 875, y: 615, w: 120, h: 22, visionOnly: true },
+        { id: 'VP2', x: 115, y: 535, w: 115, h: 22, visionOnly: true },
+        { id: 'VP3', x: 750, y: 375, w: 130, h: 22, visionOnly: true }
+      ],
+      hazards: [
+        { x: 875, y: 685, w: 120, h: 35, label: 'Memory Abyss! Cast Vision (F) to Bridge!' }
       ],
       memoryPuzzle: {
         replaySwitch: { x: 175, y: 620, w: 32, h: 42 },
@@ -474,8 +510,9 @@
       },
       blocks: [],
       platforms: [
-        { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
-        { x: 250, y: 460, w: 640, h: 24, style: 'bridge', pillar: false }
+        { x: 0, y: 620, w: 875, h: 100, style: 'bedrock' },
+        { x: 995, y: 620, w: 285, h: 100, style: 'bedrock' },
+        { x: 250, y: 460, w: 610, h: 24, style: 'bridge', pillar: false }
       ],
       crystals: [],
       gears: [
@@ -510,21 +547,24 @@
       parTimeSeconds: 110,
       accentColor: '#d97706',
       description:
-        'Navigate the stone labyrinth, pull the Upper Gate Switch (E), use Phase Dash (F) through the Cyan Barrier, and claim both Brass Keys.',
+        'Navigate the stone labyrinth, pull the Upper Gate Switch (E), Phase Shift (F) through both Cyan Barriers, and claim all 3 Brass Keys.',
       implemented: true,
-      abilityName: 'DASH (F)',
+      abilityName: 'PHASE SHIFT (F)',
       spawn: { x: 65, y: 620 },
       gate: { x: 1185, y: 620 },
       door: { x: 1095, y: 620, w: 28, h: 112 },
       mazeKeys: [
         { id: 'K1', label: 'KEY I', x: 785, y: 285 },
-        { id: 'K2', label: 'KEY II', x: 410, y: 620 }
+        { id: 'K2', label: 'KEY II', x: 410, y: 620 },
+        { id: 'K3', label: 'KEY III', x: 905, y: 620 }
       ],
       phaseBarriers: [
-        { id: 'PB1', x: 555, y: 620, w: 18, h: 141 }
+        { id: 'PB1', x: 555, y: 620, w: 18, h: 141 },
+        { id: 'PB2', x: 845, y: 620, w: 18, h: 141 }
       ],
       mazeSwitches: [
-        { id: 'MS1', label: 'PHASE', x: 605, y: 620, w: 32, h: 42, targetId: 'PB1' }
+        { id: 'MS1', label: 'PHASE I', x: 605, y: 620, w: 32, h: 42, targetId: 'PB1' },
+        { id: 'MS2', label: 'PHASE II', x: 920, y: 620, w: 32, h: 42, targetId: 'PB2' }
       ],
       mazeLevers: [
         { id: 'ML1', label: 'GATE', x: 640, y: 285, w: 32, h: 42 }
@@ -576,17 +616,20 @@
       depthMeters: 870,
       theme: 'gravity',
       puzzleType: 'gravity',
-      crystalTarget: 3,
+      crystalTarget: 4,
       solenoidCount: 5,
-      parTimeSeconds: 110,
+      parTimeSeconds: 115,
       accentColor: '#fb923c',
       description:
-        'Use G or E at Gravity Pylons to invert polarity & activate the Abyss Bridge, and F for 1 mid-air Polarity Shift per landing to gather 3 Cores.',
+        'Use Gravity Control (F / G) & Polarity Pylons (E) to invert gravity, dodge the Chamber Guard, bridge the Abyss, and gather 4 Cores.',
       implemented: true,
-      abilityName: 'SHIFT (F)',
+      abilityName: 'GRAVITY CTRL (F)',
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
+      sentinels: [
+        { id: 'G9', type: 'guard', label: 'Guard', x: 645, homeX: 645, y: 620, w: 32, h: 42, minX: 575, maxX: 745, speed: 60, chaseSpeed: 98, detectRange: 140, dir: -1 }
+      ],
       polarityPylons: [
         { id: 'GP1', x: 295, y: 620, w: 32, h: 44, inverted: false },
         { id: 'GP2', x: 585, y: 100, w: 32, h: 44, inverted: true }
@@ -614,7 +657,8 @@
       crystals: [
         { id: 'C1', x: 460, y: 100, scale: 1.05, inverted: true },
         { id: 'C2', x: 690, y: 620, scale: 1.05, inverted: false },
-        { id: 'C3', x: 960, y: 100, scale: 1.1, inverted: true }
+        { id: 'C3', x: 960, y: 100, scale: 1.1, inverted: true },
+        { id: 'C4', x: 1005, y: 620, scale: 1.05, inverted: false }
       ],
       gears: [
         { x: 295, y: 310, radius: 64, teeth: 16, hue: 'brass' },
@@ -647,13 +691,19 @@
       parTimeSeconds: 140,
       accentColor: '#ffe066',
       description:
-        'Use Aegis Surge (F) to stun the Clockwork Sentinel, power the Citadel Solenoid (E) to raise the Courtyard Portcullis, aim the Rampart Mirror, and claim 3 Royal Seals!',
+        'Unleash Solenoid Master Power (F) to Phase Dash, Shield, reveal veiled Seals & Spectral Bridges, and strike ARCHON; power the Solenoid & Rampart Mirror (E)!',
       implemented: true,
-      abilityName: 'SURGE (F)',
+      abilityName: 'MASTER POWER (F)',
       spawn: { x: 75, y: 620 },
       gate: { x: 1185, y: 620 },
       door: { x: 1085, y: 620, w: 28, h: 112 },
       castleGate: { id: 'CG1', x: 1005, y: 620, w: 24, h: 156 },
+      phaseBarriers: [
+        { id: 'PB10', x: 485, y: 620, w: 18, h: 125 }
+      ],
+      visionPlatforms: [
+        { id: 'VP10', x: 505, y: 415, w: 92, h: 22, visionOnly: true }
+      ],
       solenoidDevice: { x: 820, y: 525, w: 84, h: 38, range: 320 },
       powerSwitch: { x: 850, y: 620, w: 30, h: 42 },
       sentinels: [
@@ -683,7 +733,7 @@
       ],
       crystals: [
         { id: 'C1', x: 455, y: 455, scale: 1.05 },
-        { id: 'C2', x: 740, y: 375, scale: 1.05 },
+        { id: 'C2', x: 740, y: 375, scale: 1.05, hidden: true },
         { id: 'C3', x: 1015, y: 440, scale: 1.1 }
       ],
       gears: [
@@ -1996,13 +2046,39 @@
 
     renderAmberCrystal(ctx, crystal) {
       if (crystal.collected) return;
-      const { x, y, scale, inverted } = crystal;
+      const { x, y, scale, inverted, hidden } = crystal;
       const glowRadius = 64 * scale;
 
       ctx.save();
       ctx.translate(x, y);
       if (inverted) {
         ctx.scale(1, -1);
+      }
+
+      if (hidden) {
+        // Dormant veiled crystal silhouette until awakened by Crystal Power (F)
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = '#ffd166';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-12 * scale, -4 * scale);
+        ctx.lineTo(-9 * scale, -32 * scale);
+        ctx.lineTo(0, -48 * scale);
+        ctx.lineTo(9 * scale, -32 * scale);
+        ctx.lineTo(12 * scale, -4 * scale);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.14)';
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = '#ffe599';
+        ctx.font = 'bold 11px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('F', 0, -22 * scale);
+        ctx.restore();
+        return;
       }
 
       // Static ambient crystal aura
@@ -2211,7 +2287,7 @@
       ctx.restore();
     }
 
-    renderTargetReceiver(ctx, receiver, activated) {
+    renderTargetReceiver(ctx, receiver, activated, ringLocked = false) {
       const { x, y, r } = receiver;
       ctx.save();
 
@@ -2249,10 +2325,20 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = activated ? '#bbf7d0' : '#ffb703';
+      ctx.fillStyle = ringLocked ? '#78350f' : activated ? '#bbf7d0' : '#ffb703';
       ctx.beginPath();
       ctx.arc(x, y, r * 0.45, 0, Math.PI * 2);
       ctx.fill();
+
+      if (ringLocked) {
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(x, y, r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       ctx.restore();
     }
@@ -3230,6 +3316,200 @@
       ctx.restore();
     }
 
+    renderGearUnit(ctx, unit, isNearby = false) {
+      const { x, y, r, angle, engaged, label } = unit;
+      const cx = x;
+      const cy = y - r - 8;
+      ctx.save();
+
+      // Base pedestal stand
+      ctx.fillStyle = '#2d2118';
+      ctx.strokeStyle = engaged ? '#67e8f9' : isNearby ? '#ffd166' : '#8b6236';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(cx - 14, y - 10, 28, 10);
+      ctx.strokeRect(cx - 14, y - 10, 28, 10);
+
+      // Clockwork toothed gear wheel
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle || 0);
+      ctx.fillStyle = engaged ? '#b45309' : '#57412e';
+      ctx.strokeStyle = engaged ? '#fde047' : '#d49540';
+      ctx.lineWidth = 1.8;
+      const teeth = 10;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const rad = i % 2 === 0 ? r : r - 5;
+        const a = (i * Math.PI) / teeth;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = engaged ? '#67e8f9' : '#1b140f';
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = engaged ? '#a5f3fc' : '#ffd166';
+      ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label || 'GEAR', cx, cy - r - 6);
+      ctx.restore();
+    }
+
+    renderGearBridge(ctx, bridge) {
+      const p = clamp(bridge.progress || 0, 0, 1);
+      ctx.save();
+      if (p > 0.04) {
+        const curW = bridge.w * p;
+        const grad = ctx.createLinearGradient(bridge.x, bridge.y, bridge.x, bridge.y + bridge.h);
+        grad.addColorStop(0, '#a16207');
+        grad.addColorStop(1, '#451a03');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = bridge.extended ? '#fde047' : '#b45309';
+        ctx.lineWidth = 2;
+        ctx.fillRect(bridge.x, bridge.y, curW, bridge.h);
+        ctx.strokeRect(bridge.x, bridge.y, curW, bridge.h);
+      } else {
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.36)';
+        ctx.setLineDash([6, 6]);
+        ctx.strokeRect(bridge.x, bridge.y, bridge.w, bridge.h);
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    renderRingPuzzle(ctx, ringPuzzle, nearRelay = null) {
+      if (!ringPuzzle) return;
+      const { cx, cy, rings, solved } = ringPuzzle;
+      ctx.save();
+
+      // Central concentric brass rings mural
+      ctx.save();
+      ctx.fillStyle = solved ? 'rgba(82, 209, 138, 0.14)' : 'rgba(20, 14, 9, 0.72)';
+      ctx.strokeStyle = solved ? '#52d18a' : '#8b6236';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Top 12 o'clock alignment index triangle
+      ctx.fillStyle = solved ? '#86efac' : '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 58);
+      ctx.lineTo(cx - 5, cy - 66);
+      ctx.lineTo(cx + 5, cy - 66);
+      ctx.closePath();
+      ctx.fill();
+
+      for (const ring of rings) {
+        const aligned = Math.round(ring.angleDeg) % 360 === 0;
+        const rad = ((ring.animDeg ?? ring.angleDeg) * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+        ctx.strokeStyle = aligned ? '#52d18a' : ring.color;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(0, 0, ring.r, 0.18, Math.PI * 2 - 0.18);
+        ctx.stroke();
+        // Alignment amber notch at local top (-90 deg)
+        ctx.fillStyle = aligned ? '#bbf7d0' : '#ffe89c';
+        ctx.beginPath();
+        ctx.arc(0, -ring.r, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Individual floor/ledge Ring Relays
+      for (const ring of rings) {
+        const aligned = Math.round(ring.angleDeg) % 360 === 0;
+        const isNear = nearRelay === ring;
+        const rx = ring.x;
+        const ry = ring.y;
+        ctx.save();
+        ctx.fillStyle = '#251a12';
+        ctx.strokeStyle = aligned ? '#52d18a' : isNear ? '#ffd166' : ring.color;
+        ctx.lineWidth = isNear ? 2.6 : 1.8;
+        ctx.beginPath();
+        ctx.roundRect(rx - 15, ry - 42, 30, 42, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = aligned ? '#52d18a' : ring.color;
+        ctx.beginPath();
+        ctx.arc(rx, ry - 24, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = aligned ? '#bbf7d0' : '#fde047';
+        ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(ring.label, rx, ry - 47);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    renderVisionPlatform(ctx, plat, revealed) {
+      ctx.save();
+      if (revealed) {
+        const grad = ctx.createLinearGradient(plat.x, plat.y, plat.x, plat.y + plat.h);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.65)');
+        grad.addColorStop(1, 'rgba(139, 92, 246, 0.45)');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#a5f3fc';
+        ctx.lineWidth = 2;
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+        ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+      } else {
+        ctx.strokeStyle = 'rgba(165, 243, 252, 0.3)';
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    renderVisionClues(ctx, memoryState) {
+      if (!memoryState || memoryState.solved) return;
+      const seq = memoryState.rounds[memoryState.roundIndex] || [];
+      const nextId = seq[memoryState.stepIndex];
+      ctx.save();
+      for (const p of memoryState.pillars) {
+        const positions = [];
+        for (let idx = memoryState.stepIndex; idx < seq.length; idx++) {
+          if (seq[idx] === p.id) positions.push(`#${idx + 1}`);
+        }
+        if (positions.length === 0) continue;
+        const cx = p.x + p.w / 2;
+        const cy = p.y - p.h - 24;
+        const isNext = p.id === nextId;
+        ctx.fillStyle = isNext ? 'rgba(14, 116, 144, 0.92)' : 'rgba(17, 24, 39, 0.85)';
+        ctx.strokeStyle = isNext ? '#67e8f9' : p.color;
+        ctx.lineWidth = isNext ? 2 : 1.4;
+        ctx.beginPath();
+        ctx.roundRect(cx - 24, cy - 12, 48, 20, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isNext ? '#cffafe' : '#fde047';
+        ctx.font = 'bold 10px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(positions.join(','), cx, cy - 2);
+      }
+      ctx.restore();
+    }
+
     renderAbilityWave(ctx, wave) {
       const p = clamp(wave.elapsed / wave.duration, 0, 1);
       const r = 16 + (wave.maxRadius - 16) * p;
@@ -3744,9 +4024,16 @@
       this.castleGate = null;
       this.timedGates = [];
       this.energyBarriers = [];
+      this.gearUnits = [];
+      this.gearBridges = [];
+      this.gearGate = null;
+      this.ringPuzzle = null;
+      this.visionPlatforms = [];
+      this.memoryVisionTimer = 0;
       this.abilityEffects = [];
       this.abilityCooldown = 0;
       this.abilityMaxCooldown = 1.0;
+      this.shieldMaxDuration = 1.8;
       this.sentinels = [];
       this.hazardClock = 0;
       this.laserEmitter = null;
@@ -3821,7 +4108,9 @@
         btnInteract: document.getElementById('btn-interact'),
         btnAbility: document.getElementById('btn-ability'),
         btnAbilityText: document.getElementById('btn-ability-text'),
+        abilityMeter: document.getElementById('ability-meter'),
         touchAbility: document.getElementById('touch-ability'),
+        touchAbilityMeter: document.getElementById('touch-ability-meter'),
         btnSound: document.getElementById('btn-sound'),
         soundIcon: document.getElementById('sound-icon'),
         btnTouchToggle: document.getElementById('btn-touch-toggle'),
@@ -4517,8 +4806,35 @@
         ...eb,
         unlocked: false
       }));
+      this.gearUnits = (levelConfig.gearUnits || []).map((gu) => ({
+        ...gu,
+        engaged: false
+      }));
+      this.gearBridges = (levelConfig.gearBridges || []).map((gb) => ({
+        ...gb,
+        extended: Boolean(gb.extended),
+        progress: gb.extended ? 1 : 0
+      }));
+      this.gearGate = levelConfig.gearGate
+        ? { ...levelConfig.gearGate, isOpen: false, isPassable: false, openProgress: 0 }
+        : null;
+      if (levelConfig.ringPuzzle) {
+        const rp = levelConfig.ringPuzzle;
+        this.ringPuzzle = {
+          cx: rp.cx,
+          cy: rp.cy,
+          solved: false,
+          rings: rp.rings.map((r) => ({ ...r, animDeg: r.angleDeg }))
+        };
+      } else {
+        this.ringPuzzle = null;
+      }
+      this.visionPlatforms = (levelConfig.visionPlatforms || []).map((vp) => ({ ...vp }));
+      this.memoryVisionTimer = 0;
       this.abilityEffects = [];
       this.abilityCooldown = 0;
+      this.abilityMaxCooldown = 1.0;
+      this.shieldMaxDuration = levelConfig.id === 5 ? 2.4 : 1.8;
       this.sentinels = (levelConfig.sentinels || []).map((s) => ({
         ...s,
         type: s.type || 'patrol',
@@ -4627,6 +4943,12 @@
       this.castleGate = null;
       this.timedGates = [];
       this.energyBarriers = [];
+      this.gearUnits = [];
+      this.gearBridges = [];
+      this.gearGate = null;
+      this.ringPuzzle = null;
+      this.visionPlatforms = [];
+      this.memoryVisionTimer = 0;
       this.abilityEffects = [];
       this.abilityCooldown = 0;
       this.sentinels = [];
@@ -4897,6 +5219,24 @@
           solids.push({ x: eb.x, y: eb.y - eb.h, w: eb.w, h: eb.h, shieldPassable: true });
         }
       }
+      for (const gb of this.gearBridges) {
+        if ((gb.progress || 0) >= 0.72) {
+          solids.push({ x: gb.x, y: gb.y, w: gb.w * gb.progress, h: gb.h });
+        }
+      }
+      if (this.gearGate && !this.gearGate.isPassable) {
+        solids.push({
+          x: this.gearGate.x,
+          y: this.gearGate.y - this.gearGate.h,
+          w: this.gearGate.w,
+          h: this.gearGate.h
+        });
+      }
+      if (this.memoryVisionTimer > 0) {
+        for (const vp of this.visionPlatforms) {
+          solids.push({ x: vp.x, y: vp.y, w: vp.w, h: vp.h, isVision: true });
+        }
+      }
       return solids;
     }
 
@@ -4930,19 +5270,22 @@
       const allNodesDone = this.energyNodes.length === 0 || nodesDone >= this.energyNodes.length;
       const objectiveTextMap = {
         crystals: `Collect ${this.activeLevel.crystalTarget} Crystals`,
-        laser: `Align ${this.mirrors.length} Mirrors`,
-        laser_avoid: 'Reach Override Terminal',
+        laser:
+          this.ringPuzzle && !this.ringPuzzle.solved
+            ? `Align 3 Rings & ${this.mirrors.length} Mirrors`
+            : `Align ${this.mirrors.length} Mirrors`,
+        laser_avoid: 'Gear Drives & Override Terminal',
         moving_platforms: 'Gather 3 Sky Crystals',
         crystals_charge:
           this.collectedCount >= this.activeLevel.crystalTarget && allNodesDone
             ? 'Charge Core Pedestal (E)'
-            : '4 Crystals & 2 Nodes',
-        memory_sequence: `Repeat ${this.memoryState ? this.memoryState.rounds.length : 3} Rune Sequences`,
+            : '4 Crystals & 3 Nodes',
+        memory_sequence: `Vision & ${this.memoryState ? this.memoryState.rounds.length : 3} Rune Rounds`,
         maze:
           this.mazeGate && !this.mazeGate.isOpen
-            ? 'Pull Gate & Claim 2 Keys'
-            : 'Claim 2 Brass Keys',
-        gravity: 'Polarity Pylons & 3 Cores',
+            ? 'Pull Gate & Claim 3 Keys'
+            : 'Claim 3 Brass Keys',
+        gravity: `Polarity Pylons & ${this.activeLevel.crystalTarget} Cores`,
         castle_finale: '3 Seals, Mirror & Solenoid'
       };
       if (this.dom.hudObjective) {
@@ -4951,10 +5294,20 @@
           : objectiveTextMap[pt] || 'Unlock Exit Door';
       }
       if (pt === 'laser') {
-        this.dom.hudCrystals.textContent = this.laserSolved ? 'Laser: Solved' : 'Laser: 0 / 1';
+        if (this.ringPuzzle) {
+          const rDone = this.ringPuzzle.rings.filter((r) => Math.round(r.angleDeg) % 360 === 0).length;
+          this.dom.hudCrystals.textContent = this.laserSolved
+            ? 'Rings & Laser: Solved'
+            : `Rings: ${rDone}/3 • Beam: ${this.laserSolved ? 1 : 0}/1`;
+        } else {
+          this.dom.hudCrystals.textContent = this.laserSolved ? 'Laser: Solved' : 'Laser: 0 / 1';
+        }
       } else if (pt === 'laser_avoid') {
         const done = this.overrideTerminal && this.overrideTerminal.active;
-        this.dom.hudCrystals.textContent = done ? 'Override: 1/1' : 'Override: 0/1';
+        const gDone = this.gearUnits.filter((gu) => gu.engaged).length;
+        this.dom.hudCrystals.textContent = done
+          ? 'Override: 1/1'
+          : `Gears: ${gDone}/${this.gearUnits.length} • Override: 0/1`;
       } else if (pt === 'moving_platforms') {
         this.dom.hudCrystals.textContent = `Sky Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
       } else if (pt === 'crystals_charge') {
@@ -4983,11 +5336,37 @@
         this.dom.hudCrystals.textContent = `Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
       }
       if (this.dom.btnAbility) {
+        const abilityBase = this.activeLevel.abilityName || 'ABILITY (F)';
+        const hasVision = this.memoryVisionTimer > 0;
+        const hasShield = this.player.shieldTimer > 0.7;
         const ready = pt === 'gravity' ? this.player.onGround || this.player.airShiftReady : this.abilityCooldown <= 0;
-        this.dom.btnAbility.classList.toggle('ready', ready);
-        this.dom.btnAbility.classList.toggle('cooldown', !ready);
+        this.dom.btnAbility.classList.toggle('ready', ready && !hasVision && !hasShield);
+        this.dom.btnAbility.classList.toggle('active-buff', hasVision || hasShield);
+        this.dom.btnAbility.classList.toggle('cooldown', !ready && !hasVision && !hasShield);
+        let pct = 100;
+        let labelText = abilityBase;
+        if (hasVision) {
+          pct = clamp((this.memoryVisionTimer / 5.0) * 100, 0, 100);
+          labelText = `VISION ${this.memoryVisionTimer.toFixed(1)}s`;
+        } else if (hasShield && this.activeLevel.id === 5) {
+          pct = clamp((this.player.shieldTimer / (this.shieldMaxDuration || 2.4)) * 100, 0, 100);
+          labelText = `SHIELD ${this.player.shieldTimer.toFixed(1)}s`;
+        } else if (this.abilityCooldown > 0 && pt !== 'gravity') {
+          pct = clamp((1 - this.abilityCooldown / Math.max(0.5, this.abilityMaxCooldown)) * 100, 0, 100);
+          labelText = `${abilityBase.replace(' (F)', '')} (${this.abilityCooldown.toFixed(1)}s)`;
+        }
+        if (this.dom.btnAbilityText) {
+          this.dom.btnAbilityText.textContent = labelText;
+        }
+        if (this.dom.abilityMeter) {
+          this.dom.abilityMeter.style.width = `${pct}%`;
+        }
         if (this.dom.touchAbility) {
-          this.dom.touchAbility.classList.toggle('cooldown', !ready);
+          this.dom.touchAbility.classList.toggle('active-buff', hasVision || hasShield);
+          this.dom.touchAbility.classList.toggle('cooldown', !ready && !hasVision && !hasShield);
+          if (this.dom.touchAbilityMeter) {
+            this.dom.touchAbilityMeter.style.width = `${pct}%`;
+          }
         }
       }
       const best = this.progression.getBestTime(this.activeLevel.id);
@@ -5242,11 +5621,17 @@
 
       const result = this.traceLaserPath();
       this.laserSegments = result.segments;
+      const ringLocked = Boolean(pt === 'laser' && this.ringPuzzle && !this.ringPuzzle.solved);
+      const effectiveHit = result.receiverHit && !ringLocked;
       if (this.laserReceiver) {
-        this.laserReceiver.activated = result.receiverHit;
+        this.laserReceiver.activated = effectiveHit;
       }
 
-      if (result.receiverHit && !this.laserSolved) {
+      if (result.receiverHit && ringLocked && allowAudio) {
+        this.showTemporaryBanner('Beam Aligned! Solve 3 Ring Relays (F) to unlock Receiver!', 1.8);
+      }
+
+      if (effectiveHit && !this.laserSolved) {
         this.laserSolved = true;
         if (allowAudio) {
           this.sound.playLaserSolved();
@@ -5257,7 +5642,7 @@
             this.door.isOpen = true;
             if (allowAudio) this.sound.playDoorOpen();
           }
-          this.dom.puzzleBanner.textContent = 'Laser Puzzle Solved!';
+          this.dom.puzzleBanner.textContent = 'Laser & Ring Puzzle Solved!';
           this.dom.puzzleBanner.classList.remove('hidden');
         } else if (pt === 'castle_finale') {
           this.checkCastleFinaleUnlock(allowAudio);
@@ -5316,6 +5701,10 @@
 
     collectCrystalItem(c) {
       if (!c || c.collected) return false;
+      if (c.hidden) {
+        this.showPrompt('Veiled Crystal — Press [F] CRYSTAL POWER near it to awaken!');
+        return false;
+      }
       c.collected = true;
       this.collectionEffects.push({
         x: c.x,
@@ -5348,6 +5737,8 @@
         } else {
           this.showTemporaryBanner(`Royal Seal ${count}/${this.activeLevel.crystalTarget} Claimed!`);
         }
+      } else if (this.activeLevel.id === 1 && count >= this.activeLevel.crystalTarget) {
+        this.showTemporaryBanner('All Crystals Awakened! Activate the Solenoid (E)!', 2.4);
       } else if (count >= this.activeLevel.crystalTarget) {
         this.puzzleSolved = true;
         if (this.door && !this.door.isOpen) {
@@ -5520,7 +5911,33 @@
         mp.dy = mp.y - prevY;
       }
 
-      // 3C. Hazard Lasers & Timed Gates clock update
+      // 3C. Hazard Lasers, Timed Gates, Gear Bridges & Concentric Ring easing
+      if (this.memoryVisionTimer > 0) {
+        this.memoryVisionTimer = Math.max(0, this.memoryVisionTimer - dt);
+      }
+      for (const gu of this.gearUnits) {
+        if (typeof gu.targetAngle === 'number' && Math.abs(gu.targetAngle - gu.angle) > 0.01) {
+          const diff = gu.targetAngle - gu.angle;
+          gu.angle += Math.sign(diff) * Math.min(Math.abs(diff), dt * 4.2);
+        }
+      }
+      for (const gb of this.gearBridges) {
+        const target = gb.extended ? 1 : 0;
+        const diff = target - (gb.progress || 0);
+        if (Math.abs(diff) > 0.01) {
+          gb.progress = clamp((gb.progress || 0) + Math.sign(diff) * dt * 3.0, 0, 1);
+        }
+      }
+      if (this.ringPuzzle) {
+        for (const r of this.ringPuzzle.rings) {
+          const diff = r.angleDeg - (r.animDeg ?? r.angleDeg);
+          if (Math.abs(diff) > 0.5) {
+            r.animDeg = (r.animDeg ?? r.angleDeg) + Math.sign(diff) * Math.min(Math.abs(diff), dt * 420);
+          } else {
+            r.animDeg = r.angleDeg;
+          }
+        }
+      }
       if (this.hazardLasers.length > 0 || this.timedGates.length > 0) {
         this.hazardClock += dt;
       }
@@ -5542,6 +5959,12 @@
       };
       if (this.hazardLasers.length > 0) {
         for (const beam of this.hazardLasers) {
+          if (beam.jamTimer > 0) {
+            beam.jamTimer = Math.max(0, beam.jamTimer - dt);
+            beam.active = false;
+            beam.warning = false;
+            continue;
+          }
           if (beam.disabled) {
             beam.active = false;
             beam.warning = false;
@@ -5669,14 +6092,7 @@
             k.collected = true;
             this.sound.playKeyPickup();
             if (this.collectedMazeKeys >= this.mazeKeys.length) {
-              this.puzzleSolved = true;
-              if (this.door && !this.door.isOpen) {
-                this.door.isOpen = true;
-                this.sound.playDoorOpen();
-              }
-              this.crystalToastTimer = 0;
-              this.dom.puzzleBanner.textContent = 'All Maze Keys Collected! Door Unlocked!';
-              this.dom.puzzleBanner.classList.remove('hidden');
+              this.checkMazeUnlock(true);
             } else {
               this.showTemporaryBanner(`${k.label} Collected!`);
             }
@@ -5752,7 +6168,7 @@
         }
         this.door.isPassable = this.door.openProgress >= 0.85;
       }
-      for (const gateObj of [this.mazeGate, this.castleGate]) {
+      for (const gateObj of [this.mazeGate, this.castleGate, this.gearGate]) {
         if (gateObj) {
           if (gateObj.isOpen && gateObj.openProgress < 1) {
             gateObj.openProgress = Math.min(1, gateObj.openProgress + dt * 2.8);
@@ -5846,6 +6262,120 @@
       return this.findNearbyObject(this.polarityPylons, 72);
     }
 
+    findNearbyGearUnit(maxDist = 72) {
+      let near = null;
+      let minDist = Infinity;
+      for (const gu of this.gearUnits || []) {
+        const d = Math.hypot(this.player.centerX - gu.x, this.player.centerY - (gu.y - gu.r));
+        if (d <= maxDist && d < minDist) {
+          minDist = d;
+          near = gu;
+        }
+      }
+      return near;
+    }
+
+    findNearbyRingRelay(maxDist = 72) {
+      if (!this.ringPuzzle) return null;
+      let near = null;
+      let minDist = Infinity;
+      for (const r of this.ringPuzzle.rings) {
+        const d = Math.hypot(this.player.centerX - r.x, this.player.centerY - (r.y - 22));
+        if (d <= maxDist && d < minDist) {
+          minDist = d;
+          near = r;
+        }
+      }
+      return near;
+    }
+
+    rotateRingRelay(ring) {
+      if (!this.ringPuzzle || !ring) return false;
+      ring.angleDeg += 90;
+      this.sound.playMirrorRotate();
+      const aligned = Math.round(ring.angleDeg) % 360 === 0;
+      const allAligned = this.ringPuzzle.rings.every((r) => Math.round(r.angleDeg) % 360 === 0);
+      this.ringPuzzle.solved = allAligned;
+      this.abilityEffects.push({
+        x: ring.x,
+        y: ring.y - 22,
+        elapsed: 0,
+        duration: 0.3,
+        maxRadius: 90,
+        color: aligned ? '#52d18a' : ring.color
+      });
+      if (allAligned) {
+        this.sound.playCoreCharge();
+        this.showTemporaryBanner('3 Concentric Rings Aligned! Optical Receiver Unsealed!', 2.2);
+        this.updateLaserPuzzle(true);
+      } else {
+        const doneCount = this.ringPuzzle.rings.filter((r) => Math.round(r.angleDeg) % 360 === 0).length;
+        this.showTemporaryBanner(`Ring ${ring.label} Rotated! (${doneCount}/3 Aligned)`, 1.3);
+      }
+      return true;
+    }
+
+    engageGearUnit(unit) {
+      if (!unit) return false;
+      if (unit.engaged) {
+        this.showTemporaryBanner(`${unit.label} Already Engaged`, 1.0);
+        return false;
+      }
+      unit.engaged = true;
+      unit.targetAngle = (unit.targetAngle || 0) + Math.PI * 0.75;
+      if (unit.targetBridgeId) {
+        for (const gb of this.gearBridges) {
+          if (gb.id === unit.targetBridgeId) gb.extended = true;
+        }
+      }
+      if (unit.targetGateId && this.gearGate && this.gearGate.id === unit.targetGateId) {
+        if (!this.gearGate.isOpen) {
+          this.gearGate.isOpen = true;
+          this.sound.playDoorOpen();
+        }
+      }
+      this.sound.playNodeActivate();
+      this.abilityEffects.push({
+        x: unit.x,
+        y: unit.y - unit.r - 8,
+        elapsed: 0,
+        duration: 0.34,
+        maxRadius: 110,
+        color: '#fde047'
+      });
+      this.showTemporaryBanner(
+        unit.targetGateId
+          ? `${unit.label} Engaged! Override Shutter Raised!`
+          : `${unit.label} Engaged! Clockwork Bridge Extended!`,
+        1.8
+      );
+      return true;
+    }
+
+    checkMazeUnlock(allowAudio = true) {
+      if (this.activeLevel.puzzleType !== 'maze' || this.puzzleSolved) return false;
+      const gateReady = !this.mazeGate || this.mazeGate.isOpen;
+      const barriersReady = this.phaseBarriers.every((pb) => pb.unlocked);
+      const keysReady = this.collectedMazeKeys >= this.mazeKeys.length;
+      if (!keysReady) return false;
+      if (!gateReady || !barriersReady) {
+        const missing = [];
+        if (!gateReady) missing.push('open the upper gate');
+        if (!barriersReady) missing.push('disable both phase barriers');
+        this.showTemporaryBanner(`Keys ready — ${missing.join(' & ')}!`, 2.2);
+        return false;
+      }
+      this.puzzleSolved = true;
+      if (this.door && !this.door.isOpen) {
+        this.door.isOpen = true;
+        if (allowAudio) this.sound.playDoorOpen();
+      }
+      this.crystalToastTimer = 0;
+      this.dom.puzzleBanner.textContent = 'Maze Sequence Complete! Door Unlocked!';
+      this.dom.puzzleBanner.classList.remove('hidden');
+      return true;
+    }
+
     isNearReplaySwitch() {
       if (!this.memoryState || this.memoryState.solved) return false;
       const sw = this.memoryState.replaySwitch;
@@ -5872,33 +6402,20 @@
 
     handleAbilityAction() {
       if (this.state !== GAME_STATES.PLAYING || !this.activeLevel) return;
+      const levelId = this.activeLevel.id;
       const pt = this.activeLevel.puzzleType;
+      const castCooldown = (sec) => {
+        this.abilityCooldown = sec;
+        this.abilityMaxCooldown = sec;
+      };
 
-      // Levels 1–5 Temporary Amber Shield (blocks enemies & passes Amber Energy Barriers)
-      if (this.activeLevel.id < 6) {
-        if (this.abilityCooldown > 0) return;
-        this.abilityCooldown = 2.6;
-        this.player.shieldTimer = 1.8;
-        this.sound.playAbilityDash();
-        this.abilityEffects.push({
-          x: this.player.centerX,
-          y: this.player.centerY,
-          elapsed: 0,
-          duration: 0.32,
-          maxRadius: 90,
-          color: '#fbbf24'
-        });
-        this.showTemporaryBanner('Amber Shield Active (1.8s)!', 1.3);
-        return;
-      }
-
-      // Level 9 Air Polarity Shift uses 1 charge per surface landing (or normal flip when grounded)
+      // Level 9: Gravity Control (ground or 1 mid-air flip per landing)
       if (pt === 'gravity') {
         if (this.player.onGround) {
           if (this.flipPlayerGravity(false)) {
             this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.0);
             this.showTemporaryBanner(
-              this.player.gravityDir < 0 ? '▲ Polarity Inverted!' : '▼ Gravity Normalized!',
+              this.player.gravityDir < 0 ? 'Gravity Control: ▲ Inverted!' : 'Gravity Control: ▼ Normalized!',
               1.0
             );
           }
@@ -5908,7 +6425,7 @@
           this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.2);
           this.flipPlayerGravity(true);
           this.showTemporaryBanner(
-            this.player.gravityDir < 0 ? 'Air Shift: ▲ Ceiling Gravity!' : 'Air Shift: ▼ Floor Gravity!',
+            this.player.gravityDir < 0 ? 'Gravity Control: ▲ Ceiling Shift!' : 'Gravity Control: ▼ Floor Shift!',
             1.2
           );
         }
@@ -5917,16 +6434,182 @@
 
       if (this.abilityCooldown > 0) return;
 
-      if (pt === 'crystals_charge') {
-        this.abilityCooldown = 1.0;
-        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.4);
-        const radius = 155;
+      // Level 1: Crystal Power — reveals veiled hidden crystals & activates Crystal Shield
+      if (levelId === 1) {
+        castCooldown(1.6);
+        this.shieldMaxDuration = 1.5;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.5);
         this.sound.playAbilityPulse();
+        const radius = 240;
+        this.abilityEffects.push({
+          x: this.player.centerX,
+          y: this.player.centerY,
+          elapsed: 0,
+          duration: 0.36,
+          maxRadius: radius,
+          color: '#fbbf24'
+        });
+        let revealed = 0;
+        for (const c of this.crystals) {
+          if (c.hidden && !c.collected) {
+            const cy = c.inverted ? c.y + 20 : c.y - 20;
+            if (Math.hypot(this.player.centerX - c.x, this.player.centerY - cy) <= radius) {
+              c.hidden = false;
+              revealed += 1;
+              this.sound.playNodeActivate();
+              this.collectionEffects.push({ x: c.x, y: c.y, inverted: Boolean(c.inverted), elapsed: 0, duration: 0.35 });
+            }
+          }
+        }
+        this.showTemporaryBanner(
+          revealed > 0 ? `Crystal Power! ${revealed} Hidden Crystal(s) Awakened!` : 'Crystal Power Shield Active (1.5s)!',
+          1.6
+        );
+        return;
+      }
+
+      // Level 2: Mirror Control — remotely slides & redirects nearest mirror + Optical Shield
+      if (levelId === 2) {
+        castCooldown(1.3);
+        this.shieldMaxDuration = 1.2;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.2);
+        this.sound.playAbilityDash();
+        let nearest = null;
+        let minDist = Infinity;
+        for (const m of this.mirrors) {
+          const d = Math.hypot(this.player.centerX - (m.x + m.w / 2), this.player.centerY - (m.y - m.pivotOffsetY));
+          if (d <= 310 && d < minDist) {
+            minDist = d;
+            nearest = m;
+          }
+        }
+        if (nearest) {
+          if (typeof nearest.slotX === 'number') {
+            const diff = nearest.slotX - nearest.x;
+            nearest.x += Math.sign(diff) * Math.min(Math.abs(diff), 65);
+          }
+          const cycle = ['|', '/', '\\'];
+          nearest.angleMode = cycle[(cycle.indexOf(nearest.angleMode) + 1) % cycle.length];
+          this.sound.playMirrorRotate();
+          this.abilityEffects.push({
+            x: nearest.x + nearest.w / 2,
+            y: nearest.y - nearest.pivotOffsetY,
+            elapsed: 0,
+            duration: 0.34,
+            maxRadius: 95,
+            color: '#ffd166'
+          });
+          this.updateLaserPuzzle(true);
+          if (!this.puzzleSolved) {
+            this.showTemporaryBanner(`Mirror Control! ${nearest.id} Shifted & Rotated [${nearest.angleMode}]`, 1.4);
+          }
+        } else {
+          this.abilityEffects.push({
+            x: this.player.centerX,
+            y: this.player.centerY,
+            elapsed: 0,
+            duration: 0.3,
+            maxRadius: 110,
+            color: '#ffd166'
+          });
+          this.showTemporaryBanner('Mirror Control Aura (Move closer to focus Mirror)!', 1.2);
+        }
+        return;
+      }
+
+      // Level 3: Gear Control — engages mechanical gears, bridges/shutters & jams nearby lasers
+      if (levelId === 3) {
+        castCooldown(1.4);
+        this.shieldMaxDuration = 1.1;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.1);
+        this.sound.playAbilityPulse();
+        const radius = 260;
+        this.abilityEffects.push({
+          x: this.player.centerX,
+          y: this.player.centerY,
+          elapsed: 0,
+          duration: 0.36,
+          maxRadius: radius,
+          color: '#fde047'
+        });
+        let toggled = 0;
+        for (const gu of this.gearUnits) {
+          if (Math.hypot(this.player.centerX - gu.x, this.player.centerY - (gu.y - gu.r)) <= radius) {
+            this.engageGearUnit(gu);
+            toggled += 1;
+          }
+        }
+        for (const beam of this.hazardLasers) {
+          const bx = (beam.x1 + beam.x2) / 2;
+          const by = (beam.y1 + beam.y2) / 2;
+          if (!beam.disabled && Math.hypot(this.player.centerX - bx, this.player.centerY - by) <= radius) {
+            beam.jamTimer = 2.2;
+          }
+        }
+        for (const bot of this.sentinels) {
+          if (!bot.defeated && Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2)) <= 200) {
+            bot.stunTimer = 2.0;
+          }
+        }
+        if (toggled === 0) {
+          this.showTemporaryBanner('Gear Control Pulse! Nearby Vault Lasers Jammed (2.2s)!', 1.4);
+        }
+        return;
+      }
+
+      // Level 4: Ring Manipulation — rotates nearest Concentric Ring Relay (+90 deg)
+      if (levelId === 4 && this.ringPuzzle) {
+        castCooldown(0.75);
+        this.shieldMaxDuration = 0.9;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.9);
+        const nearR = this.findNearbyRingRelay(240);
+        if (nearR) {
+          this.rotateRingRelay(nearR);
+        } else {
+          this.sound.playAbilityDash();
+          this.abilityEffects.push({
+            x: this.player.centerX,
+            y: this.player.centerY,
+            elapsed: 0,
+            duration: 0.3,
+            maxRadius: 95,
+            color: '#fb923c'
+          });
+          this.showTemporaryBanner('Ring Control Ready — Stand near a Ring Relay (F / E)!', 1.2);
+        }
+        return;
+      }
+
+      // Level 5: Energy Shield — long protective amber barrier against lasers & plasma walls
+      if (levelId === 5) {
+        castCooldown(3.3);
+        this.shieldMaxDuration = 2.4;
+        this.player.shieldTimer = 2.4;
+        this.sound.playAbilityDash();
         this.abilityEffects.push({
           x: this.player.centerX,
           y: this.player.centerY,
           elapsed: 0,
           duration: 0.35,
+          maxRadius: 105,
+          color: '#fbbf24'
+        });
+        this.showTemporaryBanner('Energy Shield Active (2.4s) — Safe vs Beams & Barriers!', 1.5);
+        return;
+      }
+
+      // Level 6: Crystal Burst — activates multiple Crystals & Energy Nodes together + hits Guardian
+      if (pt === 'crystals_charge') {
+        castCooldown(1.2);
+        this.shieldMaxDuration = 1.4;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.4);
+        const radius = 185;
+        this.sound.playAbilityPulse();
+        this.abilityEffects.push({
+          x: this.player.centerX,
+          y: this.player.centerY,
+          elapsed: 0,
+          duration: 0.36,
           maxRadius: radius,
           color: '#fbbf24'
         });
@@ -5935,6 +6618,7 @@
           if (!c.collected) {
             const cy = c.inverted ? c.y + 20 : c.y - 20;
             if (Math.hypot(this.player.centerX - c.x, this.player.centerY - cy) <= radius) {
+              c.hidden = false;
               if (this.collectCrystalItem(c)) hits += 1;
             }
           }
@@ -5949,87 +6633,94 @@
         }
         let struckGuardian = false;
         for (const bot of this.sentinels) {
-          if (!bot.defeated && bot.type === 'guardian') {
-            const dist = Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2));
-            if (dist <= radius + 20) {
+          if (bot.defeated) continue;
+          const dist = Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2));
+          if (dist <= radius + 15) {
+            if (bot.type === 'guardian') {
               if (this.damageGuardian(bot, 1)) struckGuardian = true;
+            } else {
+              bot.stunTimer = 1.8;
             }
           }
         }
         for (const b of this.blocks) {
           const dx = this.player.centerX - (b.x + b.w / 2);
-          if (Math.hypot(dx, this.player.centerY - (b.y + b.h / 2)) <= 155) {
+          if (Math.hypot(dx, this.player.centerY - (b.y + b.h / 2)) <= 165) {
             b.x = clamp(b.x + Math.sign(dx || this.player.facing) * 18, 26, CONFIG.LOGICAL_WIDTH - 26 - b.w);
           }
         }
         if (hits > 0 && !struckGuardian && !this.puzzleSolved) {
           const nodesDone = this.activeEnergyNodeCount;
-          this.showTemporaryBanner(`Resonance Pulse! (${this.collectedCount}/${this.activeLevel.crystalTarget} Crystals, ${nodesDone}/${this.energyNodes.length} Nodes)`, 1.8);
+          this.showTemporaryBanner(`Crystal Burst! (${this.collectedCount}/${this.activeLevel.crystalTarget} Crystals, ${nodesDone}/${this.energyNodes.length} Nodes)`, 1.8);
         }
       } else if (pt === 'memory_sequence' && this.memoryState) {
+        // Level 7: Memory Vision — reveals hidden Rune sequence clues & spectral platforms (5.0s)
+        castCooldown(5.5);
+        this.memoryVisionTimer = 5.0;
+        this.shieldMaxDuration = 1.8;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.8);
+        this.sound.playAbilityPulse();
+        this.abilityEffects.push({
+          x: this.player.centerX,
+          y: this.player.centerY,
+          elapsed: 0,
+          duration: 0.38,
+          maxRadius: 170,
+          color: '#67e8f9'
+        });
         const ms = this.memoryState;
-        if (!ms.solved) {
-          if (ms.isPlayingSeq) return;
+        if (!ms.solved && !ms.isPlayingSeq) {
           const seq = ms.rounds[ms.roundIndex];
           const targetId = seq[ms.stepIndex];
           if (typeof targetId === 'number') {
-            this.abilityCooldown = 2.0;
-            this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.4);
             ms.litPillarId = targetId;
-            ms.flashTimer = 0.65;
+            ms.flashTimer = 0.75;
             this.sound.playChimeNote(targetId);
-            const pil = ms.pillars.find((p) => p.id === targetId);
-            this.abilityEffects.push({
-              x: this.player.centerX,
-              y: this.player.centerY,
-              elapsed: 0,
-              duration: 0.3,
-              maxRadius: 95,
-              color: pil ? pil.color : '#fcd34d'
-            });
-            this.showTemporaryBanner(`Harmonic Echo: Pillar ${pil ? pil.label : targetId + 1}!`, 1.4);
           }
-        } else {
-          this.abilityCooldown = 1.8;
-          this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.6);
-          this.sound.playAbilityDash();
-          this.abilityEffects.push({
-            x: this.player.centerX,
-            y: this.player.centerY,
-            elapsed: 0,
-            duration: 0.3,
-            maxRadius: 90,
-            color: '#67e8f9'
-          });
-          this.showTemporaryBanner('Harmonic Shield Active (1.6s)!', 1.3);
         }
+        this.showTemporaryBanner('Memory Vision (5s) — Clues & Spectral Platforms Revealed!', 1.8);
       } else if (pt === 'maze') {
-        this.abilityCooldown = 1.1;
+        // Level 8: Phase Shift — dash cleanly through Cyan Phase Barriers
+        castCooldown(1.2);
+        this.shieldMaxDuration = 1.2;
         this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.2);
-        this.player.startDash(this.player.facing, 0.16, 860);
+        this.player.startDash(this.player.facing, 0.2, 860);
         this.sound.playAbilityDash();
         this.abilityEffects.push({
           x: this.player.centerX,
           y: this.player.centerY,
           elapsed: 0,
           duration: 0.28,
-          maxRadius: 80,
+          maxRadius: 85,
           color: '#67e8f9'
         });
+        this.showTemporaryBanner('Phase Shift!', 0.9);
       } else if (pt === 'castle_finale') {
-        this.abilityCooldown = 1.4;
-        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.1);
-        this.player.startDash(this.player.facing, 0.14, 780);
+        // Level 10: Solenoid Master Power — combines Phase Dash, Shield, Vision, Crystal Reveal, Mirror Control & EMP
+        castCooldown(1.3);
+        this.shieldMaxDuration = 1.5;
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.5);
+        this.memoryVisionTimer = Math.max(this.memoryVisionTimer, 5.0);
+        this.player.startDash(this.player.facing, 0.15, 780);
         this.sound.playAbilityDash();
-        const empRadius = 175;
+        const empRadius = 210;
         this.abilityEffects.push({
           x: this.player.centerX,
           y: this.player.centerY,
           elapsed: 0,
-          duration: 0.36,
+          duration: 0.38,
           maxRadius: empRadius,
-          color: '#67e8f9'
+          color: '#ffe066'
         });
+        let revealed = 0;
+        for (const c of this.crystals) {
+          if (c.hidden && !c.collected && Math.hypot(this.player.centerX - c.x, this.player.centerY - (c.y - 20)) <= 270) {
+            c.hidden = false;
+            revealed += 1;
+            this.sound.playNodeActivate();
+            this.collectionEffects.push({ x: c.x, y: c.y, inverted: false, elapsed: 0, duration: 0.35 });
+          }
+        }
         let stunnedAny = false;
         let hitGuardian = false;
         for (const bot of this.sentinels) {
@@ -6044,8 +6735,12 @@
             }
           }
         }
-        if (stunnedAny && !hitGuardian && !this.puzzleSolved) {
-          this.showTemporaryBanner('Aegis Surge! Clockwork Sentinel Stunned (3s)!', 1.8);
+        if (revealed > 0 && !hitGuardian && !this.puzzleSolved) {
+          this.showTemporaryBanner('Master Power! Veiled Seal & Spectral Bridge Revealed!', 1.8);
+        } else if (stunnedAny && !hitGuardian && !this.puzzleSolved) {
+          this.showTemporaryBanner('Master Power! Sentinel Stunned & Spectral Bridge Active!', 1.8);
+        } else if (!hitGuardian && !this.puzzleSolved) {
+          this.showTemporaryBanner('Master Power: Phase Shield + Spectral Vision (5s)!', 1.4);
         }
       }
     }
@@ -6079,6 +6774,24 @@
             this.checkCastleFinaleUnlock(true);
           } else {
             this.showTemporaryBanner('Citadel Solenoid Powered Off', 1.2);
+          }
+        }
+        if (this.activeLevel.id === 1) {
+          if (this.solenoidDevice.active && this.collectedCount >= this.activeLevel.crystalTarget) {
+            this.puzzleSolved = true;
+            if (this.door && !this.door.isOpen) {
+              this.door.isOpen = true;
+              this.sound.playDoorOpen();
+            }
+            this.dom.puzzleBanner.textContent = 'Crystal Array Powered! Door Unlocked!';
+            this.dom.puzzleBanner.classList.remove('hidden');
+          } else if (!this.solenoidDevice.active) {
+            this.showTemporaryBanner('Solenoid Powered Off', 1.2);
+          } else {
+            this.showTemporaryBanner(
+              `Solenoid Online — collect ${this.activeLevel.crystalTarget - this.collectedCount} more Crystal(s)!`,
+              1.8
+            );
           }
         }
         return;
@@ -6212,6 +6925,7 @@
         }
         this.sound.playNodeActivate();
         this.showTemporaryBanner('Phase Barrier Disabled!', 1.5);
+        this.checkMazeUnlock(true);
         return;
       }
       const nearMazeLever = this.findNearbyMazeLever();
@@ -6222,6 +6936,7 @@
           this.sound.playDoorOpen();
         }
         this.showTemporaryBanner('Labyrinth Portcullis Raised!', 1.6);
+        this.checkMazeUnlock(true);
         return;
       }
 
@@ -6233,6 +6948,18 @@
         nearMirror.angleMode = cycle[nextIdx];
         this.sound.playMirrorRotate();
         this.updateLaserPuzzle(true);
+        return;
+      }
+
+      // 5B. Gear Unit & Ring Relay interaction via E as well
+      const nearGear = this.findNearbyGearUnit(72);
+      if (nearGear) {
+        this.engageGearUnit(nearGear);
+        return;
+      }
+      const nearRing = this.findNearbyRingRelay(72);
+      if (nearRing) {
+        this.rotateRingRelay(nearRing);
         return;
       }
 
@@ -6308,6 +7035,8 @@
       const nearMazeSwitch = this.findNearbyMazeSwitch();
       const nearMazeLever = this.findNearbyMazeLever();
       const nearPylon = this.findNearbyPolarityPylon();
+      const nearGear = this.findNearbyGearUnit(72);
+      const nearRing = this.findNearbyRingRelay(72);
       const gate = this.activeLevel.gate;
       const distToGate = Math.hypot(this.player.centerX - gate.x, this.player.centerY - (gate.y - 45));
       const nearGate = distToGate <= CONFIG.GATE_INTERACT_RADIUS;
@@ -6343,50 +7072,56 @@
           Boolean(nearMazeSwitch) ||
           Boolean(nearMazeLever) ||
           Boolean(nearPylon) ||
+          Boolean(nearGear) ||
+          Boolean(nearRing) ||
           (pt === 'gravity' && this.player.onGround) ||
           (nearGate && this.gateEnergized)
       );
 
       // Clear on-screen objective instructions
       if (pt === 'laser' && !this.laserSolved) {
-        this.dom.solenoidInstruction.textContent =
-          'Slide mirrors into glowing slots & press E to aim laser at receiver.';
+        this.dom.solenoidInstruction.textContent = this.ringPuzzle
+          ? 'Solve 3 Ring Relays (F / E), slide & align 4 Mirrors into the Receiver.'
+          : 'Use Mirror Control (F) or walk & press E to aim laser at receiver.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'laser_avoid' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Avoid active laser beams and press E at the Override Terminal.';
+          'Use Gear Control (F) at Drives I & II to bridge & open Override Terminal (E).';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'moving_platforms' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Ride moving brass lifts across the chasm to gather all 3 Sky Crystals.';
+          'Activate Energy Shield (F) to cross barriers & plasma beams for 3 Sky Crystals.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'crystals_charge' && !this.puzzleSolved) {
         const allNodes = this.activeEnergyNodeCount >= this.energyNodes.length;
         this.dom.solenoidInstruction.textContent =
           this.collectedCount >= this.activeLevel.crystalTarget && allNodes
             ? 'All Energy Ready! Press E at the Central Core Pedestal.'
-            : 'Collect 4 crystals & activate 2 Energy Nodes (E or F Pulse).';
+            : 'Use Crystal Burst (F) to collect 4 Crystals & ignite 3 Nodes, defeat Guardian!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'memory_sequence' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
           this.memoryState && this.memoryState.isPlayingSeq
             ? `Watch Round ${this.memoryState.roundIndex + 1} of ${this.memoryState.rounds.length}...`
-            : 'Repeat Rune Sequence (E). Use F for Echo Hint or E at CUE.';
+            : 'Repeat Rune Sequence (E). Cast Memory Vision (F) for Clues & Spectral Bridge!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'maze' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Pull Upper Gate Switch (E), use Phase Dash (F) past Cyan Barrier & claim 2 Keys.';
+          'Pull Upper Gate Switch (E), Phase Shift (F) through both Cyan Barriers & claim 3 Keys.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'gravity' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Press G/E on ground or at Polarity Pylons, or F for 1 mid-air Shift!';
+          'Press Gravity Control (F / G) or Pylons (E) to invert gravity & gather 4 Cores!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'castle_finale' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Use F (Aegis Surge) vs Sentinel, activate Citadel Solenoid (E), align Mirror & claim 3 Seals!';
+          'Cast Master Power (F) for Phase/Vision/Crystal/EMP, align Mirror & Solenoid (E)!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (this.solenoidDevice && !this.solenoidDevice.active && !this.puzzleSolved) {
-        this.dom.solenoidInstruction.textContent = 'Press E to activate the Solenoid.';
+        this.dom.solenoidInstruction.textContent =
+          this.crystals.some((c) => c.hidden && !c.collected)
+            ? 'Cast Crystal Power (F) near veiled crystals to awaken all 5, then Solenoid (E)!'
+            : 'Press E to activate the Solenoid.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else {
         this.dom.solenoidInstruction.classList.add('hidden');
@@ -6436,6 +7171,10 @@
         )
       ) {
         this.showPrompt('AMBER ENERGY BARRIER — PRESS [F] / [SHIFT] TO SHIELD PASS');
+      } else if (nearGear) {
+        this.showPrompt(`${nearGear.label} — PRESS [F] GEAR CONTROL OR [E] TO ENGAGE`);
+      } else if (nearRing) {
+        this.showPrompt(`${nearRing.label} RING RELAY — PRESS [F] RING CONTROL OR [E] TO ROTATE`);
       } else if (nearMazeLever) {
         this.showPrompt('GATE SWITCH — PRESS [E] TO RAISE LABYRINTH PORTCULLIS');
       } else if (nearPylon) {
@@ -6547,6 +7286,23 @@
       for (const mp of this.movingPlatforms) {
         this.cavern.renderMovingPlatform(ctx, mp);
       }
+      for (const gb of this.gearBridges) {
+        this.cavern.renderGearBridge(ctx, gb);
+      }
+      const nearGearUnit = this.state === GAME_STATES.PLAYING ? this.findNearbyGearUnit(72) : null;
+      for (const gu of this.gearUnits) {
+        this.cavern.renderGearUnit(ctx, gu, nearGearUnit === gu);
+      }
+      if (this.gearGate) {
+        this.cavern.renderMazeGate(ctx, this.gearGate, false);
+      }
+      if (this.ringPuzzle) {
+        const nearRelay = this.state === GAME_STATES.PLAYING ? this.findNearbyRingRelay(72) : null;
+        this.cavern.renderRingPuzzle(ctx, this.ringPuzzle, nearRelay);
+      }
+      for (const vp of this.visionPlatforms) {
+        this.cavern.renderVisionPlatform(ctx, vp, this.memoryVisionTimer > 0);
+      }
       if (this.overrideTerminal) {
         this.cavern.renderOverrideTerminal(
           ctx,
@@ -6587,6 +7343,9 @@
             nearPillar === p,
             this.memoryState.wrongPillarId === p.id
           );
+        }
+        if (this.memoryVisionTimer > 0) {
+          this.cavern.renderVisionClues(ctx, this.memoryState);
         }
       }
       for (const pb of this.phaseBarriers) {
@@ -6631,7 +7390,8 @@
         this.cavern.renderLaserEmitter(ctx, this.laserEmitter);
       }
       if (this.laserReceiver) {
-        this.cavern.renderTargetReceiver(ctx, this.laserReceiver, this.laserReceiver.activated);
+        const ringLocked = Boolean(this.activeLevel.puzzleType === 'laser' && this.ringPuzzle && !this.ringPuzzle.solved);
+        this.cavern.renderTargetReceiver(ctx, this.laserReceiver, this.laserReceiver.activated, ringLocked);
       }
       for (const m of this.mirrors) {
         const near =

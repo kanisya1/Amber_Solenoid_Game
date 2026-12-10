@@ -44,6 +44,7 @@
         <button id="btn-ability" class="icon-btn ability-hud-btn hidden" type="button" aria-label="Special Ability (F or Shift)" title="Activate Chamber Ability (F / Shift)">
           <span aria-hidden="true">✦</span>
           <span class="btn-text" id="btn-ability-text">ABILITY (F)</span>
+          <span class="ability-meter" id="ability-meter" aria-hidden="true"></span>
         </button>
         <button id="btn-interact" class="icon-btn interact-hud-btn" type="button" aria-label="Interact or Activate Solenoid (E)" title="Interact / Toggle Solenoid (E)">
           <span aria-hidden="true">⚡</span>
@@ -197,6 +198,7 @@
               <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> <kbd>▶</kbd> <span>Walk &amp; push magnetic blocks</span></li>
               <li><kbd>Space</kbd> (or <kbd>W</kbd> / <kbd>▲</kbd>) <span>Jump across ledges &amp; blocks</span></li>
               <li><kbd>E</kbd> / <kbd>G</kbd> or <kbd>Enter</kbd> <span>Interact, rotate mirrors, play runes, or flip gravity</span></li>
+              <li><kbd>F</kbd> / <kbd>Shift</kbd> <span>Trigger unique chamber power (Crystal, Mirror, Gear, Shield, Vision, Phase)</span></li>
               <li><kbd>R</kbd> <span>Reset current chamber</span></li>
               <li><kbd>P</kbd> or <kbd>Esc</kbd> <span>Pause / resume game</span></li>
             </ul>
@@ -208,6 +210,7 @@
               <li><span class="touch-chip">◀ ▶</span> <span>Walk &amp; push magnetic blocks</span></li>
               <li><span class="touch-chip">▲</span> <span>Jump with responsive buffering</span></li>
               <li><span class="touch-chip">⚡</span> <span>Activate solenoid switch, rotate mirror, or enter gate</span></li>
+              <li><span class="touch-chip">✦</span> <span>Cast unique chamber ability (cooldown indicator shown)</span></li>
               <li><span class="touch-chip">EXIT</span> <span>Safely save progress &amp; return to Main Menu</span></li>
             </ul>
           </div>
@@ -458,7 +461,10 @@
         <button id="touch-right" class="touch-btn" type="button" data-action="right" aria-label="Move Right">▶</button>
       </div>
       <div class="touch-cluster touch-right">
-        <button id="touch-ability" class="touch-btn touch-ability hidden" type="button" data-action="ability" aria-label="Chamber Special Ability">✦</button>
+        <button id="touch-ability" class="touch-btn touch-ability hidden" type="button" data-action="ability" aria-label="Chamber Special Ability">
+          <span>✦</span>
+          <span class="touch-ability-meter" id="touch-ability-meter" aria-hidden="true"></span>
+        </button>
         <button id="touch-interact" class="touch-btn touch-action" type="button" data-action="interact" aria-label="Resonate and Interact">⚡</button>
         <button id="touch-jump" class="touch-btn touch-jump" type="button" data-action="jump" aria-label="Jump">▲</button>
       </div>
