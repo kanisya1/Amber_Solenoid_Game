@@ -422,7 +422,7 @@
         { id: 'N3', label: 'NODE C', x: 105, y: 425, w: 32, h: 42 }
       ],
       sentinels: [
-        { id: 'CG6', type: 'guardian', label: 'Guardian', x: 485, y: 510, w: 40, h: 50, minX: 435, maxX: 565, speed: 68, dir: 1, maxHp: 3, hp: 3 },
+        { id: 'CG6', type: 'guardian', label: 'AMBER GUARDIAN', x: 485, y: 510, w: 64, h: 70, minX: 435, maxX: 565, speed: 68, dir: 1, maxHp: 3, hp: 3 },
         { id: 'G6', type: 'guard', label: 'Guard', x: 960, homeX: 960, y: 620, w: 32, h: 42, minX: 830, maxX: 1030, speed: 60, chaseSpeed: 98, detectRange: 150, dir: -1 }
       ],
       blocks: [{ id: 'B1', x: 705, y: 620, w: 44, h: 44 }],
@@ -1103,6 +1103,8 @@
       this.completedLevels = new Set();
       this.bestTimes = {};
       this.collectedCrystals = {};
+      this.defeatedBosses = new Set();
+      this.defeatedBosses = new Set();
       this.load();
     }
 
@@ -1149,6 +1151,12 @@
               }
             }
           }
+          if (Array.isArray(parsed.defeatedBosses)) {
+            for (const id of parsed.defeatedBosses) {
+              const num = Number(id);
+              if (num >= 1 && num <= LEVEL_CONFIGS.length) this.defeatedBosses.add(num);
+            }
+          }
         }
       } catch (_) {
         // Fallback to default Level 1 unlocked
@@ -1164,7 +1172,8 @@
             unlocked: Array.from(this.unlockedLevels).sort((a, b) => a - b),
             completed: Array.from(this.completedLevels).sort((a, b) => a - b),
             bestTimes: this.bestTimes,
-            collectedCrystals: this.collectedCrystals
+            collectedCrystals: this.collectedCrystals,
+            defeatedBosses: Array.from(this.defeatedBosses).sort((a, b) => a - b)
           })
         );
       } catch (_) {}
@@ -1192,6 +1201,14 @@
       }
     }
 
+    markBossDefeated(levelId) {
+      if (!Number.isFinite(levelId)) return;
+      this.defeatedBosses.add(levelId);
+      const next = LEVEL_CONFIGS.find((l) => l.id === levelId + 1);
+      if (next && next.implemented) this.unlockedLevels.add(next.id);
+      this.save();
+    }
+
     markCompleted(levelId, elapsedSeconds = null, crystalsCollected = 0) {
       this.completedLevels.add(levelId);
       if (typeof elapsedSeconds === 'number' && Number.isFinite(elapsedSeconds) && elapsedSeconds >= 0) {
@@ -1215,6 +1232,7 @@
       this.completedLevels = new Set();
       this.bestTimes = {};
       this.collectedCrystals = {};
+      this.defeatedBosses = new Set();
       this.save();
     }
   }
@@ -3019,7 +3037,22 @@
     }
 
     renderSentinel(ctx, bot) {
-      if (bot.defeated) return;
+      if (bot.defeated) {
+        const timer = bot.defeatTimer || 0;
+        if (timer <= 0) return;
+        const collapse = 1 - clamp(timer / 1.35, 0, 1);
+        ctx.save();
+        ctx.translate(bot.x + bot.w / 2, bot.y - bot.h / 2);
+        ctx.rotate(collapse * 0.65);
+        ctx.scale(1 - collapse * 0.35, 1 - collapse * 0.55);
+        ctx.fillStyle = '#f59e0b';
+        ctx.globalAlpha = 1 - collapse * 0.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26 - collapse * 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
       const cx = bot.x + bot.w / 2;
       const cy = bot.y;
       const kind = bot.type || 'patrol';
@@ -3085,19 +3118,21 @@
 
       // Crystal Guardian health bar & label
       if (kind === 'guardian' && bot.maxHp > 0) {
-        const barW = 40;
-        const barH = 5;
+        const barW = 118;
+        const barH = 8;
         const bx = cx - barW / 2;
-        const by = bot.y - bot.h - 16;
+        const by = bot.y - bot.h - 24;
         ctx.save();
         ctx.fillStyle = 'rgba(12, 8, 6, 0.88)';
         ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = bot.shielded ? '#d97706' : '#38bdf8';
         ctx.fillRect(bx, by, barW * clamp(bot.hp / bot.maxHp, 0, 1), barH);
         ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(bot.label || 'GUARDIAN', cx, by - 4);
+        ctx.fillText(`${bot.label || 'GUARDIAN'} • STAGE ${bot.stage || 3}`, cx, by - 7);
+        ctx.fillStyle = bot.shielded ? '#fde68a' : '#67e8f9';
+        ctx.fillText(bot.shielded ? 'SHIELD ACTIVE' : 'CORE EXPOSED', cx, by + barH + 10);
         ctx.restore();
       } else if (kind === 'guard' && bot.alerted && !stunned) {
         ctx.save();
@@ -4847,7 +4882,18 @@
         stunTimer: 0,
         hitTimer: 0,
         alerted: false,
-        defeated: false
+        defeated: false,
+        defeatTimer: 0,
+        shielded: s.type === 'guardian',
+        shieldTimer: 0,
+        pinLockTimer: 0,
+        attackTimer: s.type === 'guardian' ? 2.4 : 0,
+        warningTimer: 0,
+        activeAttack: null,
+        activeTimer: 0,
+        warningPattern: null,
+        lastPattern: -1,
+        stage: 3
       }));
       this.hazardClock = 0;
 
@@ -5313,9 +5359,15 @@
         this.dom.hudCrystals.textContent = `Sky Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
       } else if (pt === 'crystals_charge') {
         const charged = this.energyPedestal && this.energyPedestal.charged;
+        const guardian = this.sentinels.find((bot) => bot.type === 'guardian');
+        const bossStatus = guardian
+          ? guardian.defeated
+            ? ' • Guardian: Defeated'
+            : ` • Guardian: ${guardian.shielded ? 'Shielded' : 'Exposed'}`
+          : '';
         this.dom.hudCrystals.textContent = charged
           ? 'Core: Charged'
-          : `Energy: ${this.collectedCount}/${this.activeLevel.crystalTarget} • Nodes: ${nodesDone}/${this.energyNodes.length}`;
+          : `Energy: ${this.collectedCount}/${this.activeLevel.crystalTarget} • Nodes: ${nodesDone}/${this.energyNodes.length}${bossStatus}`;
       } else if (pt === 'memory_sequence') {
         const ms = this.memoryState;
         const cur = ms ? Math.min(ms.roundIndex + (ms.solved ? 0 : 1), ms.rounds.length) : 1;
@@ -5679,9 +5731,17 @@
 
     damageGuardian(bot, dmg = 1) {
       if (!bot || bot.defeated || bot.hitTimer > 0) return false;
+      if (bot.shielded && bot.pinLockTimer <= 0) {
+        this.showTemporaryBanner('Guardian Shielded! Use Crystal Burst or pin it with the magnetic block!', 1.8);
+        bot.stunTimer = 0.18;
+        return false;
+      }
       bot.hp = Math.max(0, bot.hp - dmg);
       bot.hitTimer = 0.32;
       bot.stunTimer = 0.55;
+      bot.shielded = true;
+      bot.shieldTimer = 0;
+      bot.pinLockTimer = 0;
       this.collectionEffects.push({
         x: bot.x + bot.w / 2,
         y: bot.y - bot.h / 2,
@@ -5691,13 +5751,20 @@
       });
       if (bot.hp <= 0) {
         bot.defeated = true;
+        bot.defeatTimer = 1.35;
+        bot.shielded = false;
         this.sound.playCoreCharge();
-        this.showTemporaryBanner(`${bot.label || 'Crystal Guardian'} Defeated!`, 2.0);
+        const defeatLabel = this.activeLevel.puzzleType === 'crystals_charge'
+          ? 'Amber Guardian Defeated!'
+          : `${bot.label || 'Crystal Guardian'} Defeated!`;
+        this.showTemporaryBanner(defeatLabel, 2.0);
         if (this.activeLevel.puzzleType === 'castle_finale') {
           this.checkCastleFinaleUnlock(true);
         } else if (this.activeLevel.puzzleType === 'maze') {
           this.checkMazeUnlock(true);
         } else if (this.activeLevel.puzzleType === 'crystals_charge') {
+          this.progression.markBossDefeated(this.activeLevel.id);
+          this.buildLevelRegistry();
           const nodesReady = this.activeEnergyNodeCount >= this.energyNodes.length;
           if (this.collectedCount >= this.activeLevel.crystalTarget && nodesReady) {
             this.showTemporaryBanner('Guardian Down! Charge the Central Core Pedestal (E)!', 2.2);
@@ -5708,6 +5775,109 @@
         this.showTemporaryBanner(`${bot.label || 'Crystal Guardian'} Hit! HP: ${bot.hp}/${bot.maxHp}`, 1.4);
       }
       return true;
+    }
+
+    updateGuardianBossAttacks(dt) {
+      if (this.activeLevel.puzzleType !== 'crystals_charge') return;
+      for (const bot of this.sentinels) {
+        if (bot.type !== 'guardian') continue;
+        if (bot.defeated) {
+          bot.defeatTimer = Math.max(0, (bot.defeatTimer || 0) - dt);
+          continue;
+        }
+
+        const ratio = clamp(bot.hp / bot.maxHp, 0, 1);
+        bot.stage = ratio > 0.66 ? 1 : ratio > 0.33 ? 2 : 3;
+
+        if (bot.warningTimer > 0) {
+          bot.warningTimer = Math.max(0, bot.warningTimer - dt);
+          if (bot.warningTimer === 0) {
+            bot.activeAttack = bot.warningPattern;
+            bot.activeTimer = bot.activeAttack === 1 ? 0.72 : 0.9;
+          }
+          continue;
+        }
+
+        if (bot.activeAttack !== null) {
+          bot.activeTimer = Math.max(0, bot.activeTimer - dt);
+          const cx = bot.x + bot.w / 2;
+          const px = this.player.centerX;
+          const py = this.player.centerY;
+
+          if (bot.activeAttack === 0) {
+            const onPulseLine = Math.abs(py - (bot.y - bot.h / 2)) < 70 &&
+              Math.abs(px - cx) < 230;
+            if (onPulseLine && bot.activeTimer > 0.18) this.triggerHazardReset('Amber Pulse! Returned to Start');
+          } else if (bot.activeAttack === 1) {
+            const zone1 = cx - 145;
+            const zone2 = cx + 145;
+            if (bot.activeTimer > 0.18 &&
+              (Math.abs(px - zone1) < 75 || Math.abs(px - zone2) < 75) &&
+              py > bot.y - bot.h - 20) {
+              this.triggerHazardReset('Amber Slam! Returned to Start');
+            }
+          } else if (bot.activeAttack === 2) {
+            if (Math.abs(px - cx) < 300) {
+              this.player.x += Math.sign(cx - px) * 95 * dt;
+              if (Math.abs(px - cx) < 85) this.triggerHazardReset('Magnetic Lock! Returned to Start');
+            }
+          }
+
+          if (bot.activeTimer === 0) {
+            bot.activeAttack = null;
+            bot.attackTimer = bot.stage === 1 ? 2.6 : bot.stage === 2 ? 2.05 : 1.55;
+          }
+          continue;
+        }
+
+        bot.attackTimer = Math.max(0, bot.attackTimer - dt);
+        if (bot.attackTimer === 0) {
+          let pattern = (bot.lastPattern + 1 + Math.floor(Math.random() * 2)) % 3;
+          if (pattern === bot.lastPattern) pattern = (pattern + 1) % 3;
+          bot.lastPattern = pattern;
+          bot.warningPattern = pattern;
+          bot.warningTimer = bot.stage === 3 ? 0.75 : bot.stage === 2 ? 0.9 : 1.05;
+          this.showTemporaryBanner(
+            pattern === 0 ? 'Guardian: Amber Pulse!' : pattern === 1 ? 'Guardian: Amber Slam!' : 'Guardian: Magnetic Lock!',
+            bot.warningTimer
+          );
+        }
+      }
+    }
+
+    renderGuardianBossWarnings(ctx) {
+      if (this.activeLevel.puzzleType !== 'crystals_charge') return;
+      for (const bot of this.sentinels) {
+        if (bot.type !== 'guardian' || bot.defeated) continue;
+        const cx = bot.x + bot.w / 2;
+        if (bot.warningTimer > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 3;
+          if (bot.warningPattern === 0) {
+            ctx.fillRect(cx - 230, bot.y - bot.h / 2 - 28, 460, 56);
+            ctx.strokeRect(cx - 230, bot.y - bot.h / 2 - 28, 460, 56);
+          } else if (bot.warningPattern === 1) {
+            for (const x of [cx - 145, cx + 145]) {
+              ctx.fillRect(x - 75, bot.y - 90, 150, 90);
+              ctx.strokeRect(x - 75, bot.y - 90, 150, 90);
+            }
+          } else {
+            ctx.beginPath();
+            ctx.arc(cx, bot.y - bot.h / 2, 300, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+            ctx.fill();
+            ctx.strokeStyle = '#67e8f9';
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#fff7d6';
+          ctx.font = 'bold 13px "Cascadia Mono", Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('WARNING', cx, bot.y - bot.h - 26);
+          ctx.restore();
+        }
+      }
     }
 
     collectCrystalItem(c) {
@@ -6031,10 +6201,35 @@
 
       // 3E. Enemies: Patrol, Guard, and Crystal Guardian
       const extraSolids = this.getActiveExtraSolids();
+      this.updateGuardianBossAttacks(dt);
       for (const bot of this.sentinels) {
         if (bot.defeated) continue;
         if (bot.hitTimer > 0) {
           bot.hitTimer = Math.max(0, bot.hitTimer - dt);
+        }
+        if (bot.type === 'guardian') {
+          if (bot.shieldTimer > 0) {
+            bot.shieldTimer = Math.max(0, bot.shieldTimer - dt);
+          }
+          if (bot.pinLockTimer > 0) {
+            bot.pinLockTimer = Math.max(0, bot.pinLockTimer - dt);
+            if (bot.pinLockTimer === 0) bot.shielded = true;
+          }
+          if (bot.shieldTimer === 0 && bot.pinLockTimer === 0) bot.shielded = true;
+
+          if (this.activeLevel.puzzleType === 'crystals_charge') {
+            const bossBox = { x: bot.x - 8, y: bot.y - bot.h - 8, w: bot.w + 16, h: bot.h + 16 };
+            for (const b of this.blocks) {
+              if (rectsOverlap(b, bossBox)) {
+                bot.shielded = false;
+                bot.pinLockTimer = 2.8;
+                bot.shieldTimer = 0;
+                bot.stunTimer = 0.5;
+                this.showTemporaryBanner('Magnetic Pin-Lock Engaged! Guardian exposed!', 1.2);
+                break;
+              }
+            }
+          }
         }
         if (bot.stunTimer > 0) {
           bot.stunTimer = Math.max(0, bot.stunTimer - dt);
@@ -6683,7 +6878,17 @@
           const dist = Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2));
           if (dist <= radius + 15) {
             if (bot.type === 'guardian') {
-              if (this.damageGuardian(bot, 1)) struckGuardian = true;
+              bot.shielded = false;
+              bot.pinLockTimer = 2.6;
+              bot.shieldTimer = 0;
+              bot.stunTimer = 0.35;
+              for (const b of this.blocks) {
+                const bossCx = bot.x + bot.w / 2;
+                const blockCx = b.x + b.w / 2;
+                b.x += Math.sign(bossCx - blockCx) * Math.min(48, Math.abs(bossCx - blockCx));
+              }
+              this.showTemporaryBanner('Guardian Shield Disrupted! Strike now or magnetic-pin its core!', 1.8);
+              struckGuardian = true;
             } else {
               bot.stunTimer = 1.8;
             }
@@ -7150,7 +7355,7 @@
         this.dom.solenoidInstruction.textContent =
           this.collectedCount >= this.activeLevel.crystalTarget && allNodes
             ? 'All Energy Ready! Press E at the Central Core Pedestal.'
-            : 'Use Crystal Burst (F) to collect 4 Crystals & ignite 3 Nodes, defeat Guardian!';
+            : 'Crystal Burst (F) disrupts the Guardian. Pin it with the block, then strike to defeat it!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'memory_sequence' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
@@ -7434,6 +7639,7 @@
       for (const beam of this.hazardLasers) {
         this.cavern.renderHazardLaser(ctx, beam);
       }
+      this.renderGuardianBossWarnings(ctx);
       for (const bot of this.sentinels) {
         this.cavern.renderSentinel(ctx, bot);
       }
