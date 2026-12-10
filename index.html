@@ -34,6 +34,14 @@
           <span class="stat-label">TIME</span>
           <span class="stat-value mono" id="hud-timer">00:00</span>
         </div>
+        <div class="hud-pill stat-pill" title="Remaining Hearts">
+          <span class="stat-label">HEARTS</span>
+          <span class="stat-value mono" id="hud-hearts">♥♥♥</span>
+        </div>
+        <div class="hud-pill stat-pill" title="Amber Coin Balance">
+          <span class="stat-label">COINS</span>
+          <span class="stat-value mono" id="hud-coins">0</span>
+        </div>
         <div class="hud-pill stat-pill" title="Best Completion Time">
           <span class="stat-label">BEST</span>
           <span class="stat-value mono" id="hud-best-time">--:--</span>
@@ -114,9 +122,9 @@
             <span>HOW TO PLAY</span>
           </button>
           <div class="title-actions-row">
-            <button id="btn-adventure-hub" class="btn btn-ghost menu-btn" type="button">
+            <button id="btn-shop" class="btn btn-ghost menu-btn" type="button">
               <span class="btn-ornament" aria-hidden="true">◆</span>
-              <span>ADVENTURE HUB</span>
+              <span>AMBER SHOP</span>
             </button>
             <button id="btn-settings" class="btn btn-ghost menu-btn" type="button">
               <span class="btn-ornament" aria-hidden="true">⚙</span>
@@ -226,19 +234,20 @@
       </div>
     </section>
 
-    <!-- Adventure Hub: Secret Zones, Rewards, Missions & Champions -->
-    <section id="screen-adventure-hub" class="overlay-screen hidden" aria-label="Adventure Hub">
-      <div class="ornate-panel adventure-hub-panel">
+    <!-- Daily Reward & Outfit Shop -->
+    <section id="screen-shop" class="overlay-screen hidden" aria-label="Amber Shop">
+      <div class="ornate-panel settings-panel">
         <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
         <div class="panel-corner bl"></div><div class="panel-corner br"></div>
         <div class="panel-header">
-          <div>
-            <div class="eyebrow">EXPEDITION SERVICES // AMBER NETWORK</div>
-            <h2 class="panel-title">ADVENTURE HUB</h2>
-          </div>
-          <button id="btn-adventure-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
+          <div><div class="eyebrow">AMBER EXCHANGE</div><h2 class="panel-title">SHOP &amp; DAILY REWARDS</h2></div>
+          <button id="btn-shop-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
         </div>
-        <div id="adventure-hub-content" class="adventure-hub-content"></div>
+        <div class="setting-row">
+          <div class="setting-info"><h3>AMBER COINS</h3><p id="shop-coins">0 coins</p></div>
+        </div>
+        <div id="daily-reward-box" class="setting-row"></div>
+        <div id="outfit-shop-grid" class="settings-list"></div>
       </div>
     </section>
 

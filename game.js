@@ -41,7 +41,7 @@
     HOW_TO_PLAY: 'HOW_TO_PLAY',
     SETTINGS: 'SETTINGS',
     CREDITS: 'CREDITS',
-    ADVENTURE_HUB: 'ADVENTURE_HUB',
+    SHOP: 'SHOP',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
     EXIT_CONFIRM: 'EXIT_CONFIRM',
@@ -80,6 +80,10 @@
         { id: 'E1', type: 'patrol', label: 'Patrol', x: 250, y: 620, w: 32, h: 42, minX: 195, maxX: 430, speed: 80, dir: 1 }
       ],
       blocks: [{ id: 'B1', x: 640, y: 620, w: 44, h: 44 }],
+      worldCoins: [
+        { id: 'L1C1', x: 290, y: 525, value: 10 },
+        { id: 'L1C2', x: 820, y: 525, value: 10 }
+      ],
       platforms: [
         { x: 0, y: 620, w: 460, h: 100, style: 'bedrock' },
         { x: 450, y: 648, w: 110, h: 72, style: 'trench' },
@@ -133,6 +137,7 @@
       depthMeters: 185,
       puzzleType: 'laser',
       crystalTarget: 0,
+      environment: { type: 'rain', cycle: 7, wetTime: 3.8, mechanismId: 'rain-receiver' },
       solenoidCount: 2,
       parTimeSeconds: 55,
       accentColor: '#fbbf24',
@@ -215,6 +220,7 @@
         { id: 'GB_MID', x: 595, y: 455, w: 195, h: 24, extended: false, progress: 0 }
       ],
       gearGate: { id: 'GG_OVERRIDE', x: 905, y: 445, w: 22, h: 120 },
+      movingWall: { id: 'MW3', x: 720, y: 620, w: 24, h: 175, open: false },
       hazardLasers: [
         { id: 'L1', x1: 310, y1: 485, x2: 310, y2: 620, cycle: 2.6, onTime: 1.35, phase: 0 },
         { id: 'L2', x1: 390, y1: 585, x2: 590, y2: 585, cycle: 0, onTime: 1, phase: 0 },
@@ -273,6 +279,7 @@
         'Solve the 3 Concentric Rings using Ring Manipulation (F) at each Relay, time the gates & aim all 4 mirrors into the receiver.',
       implemented: true,
       abilityName: 'RING CTRL (F)',
+      environment: { type: 'day_night', cycle: 12, nightTime: 5.5 },
       spawn: { x: 95, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1060, y: 620, w: 28, h: 112 },
@@ -341,6 +348,13 @@
       theme: 'chasm',
       puzzleType: 'moving_platforms',
       crystalTarget: 3,
+      environment: {
+        type: 'rising_water',
+        minY: 590,
+        maxY: 500,
+        speed: 22,
+        floatingObject: { x: 300, y: 525, w: 96, h: 18 }
+      },
       solenoidCount: 3,
       parTimeSeconds: 85,
       accentColor: '#eab308',
@@ -365,6 +379,10 @@
         { id: 'MP3', x: 630, y: 375, w: 120, h: 22, axis: 'x', min: 615, max: 760, speed: 105, dir: 1 },
         { id: 'MP4', x: 890, y: 465, w: 115, h: 22, axis: 'y', min: 385, max: 550, speed: 90, dir: 1 }
       ],
+      elevators: [
+        { id: 'EL1', x: 360, y: 535, w: 96, h: 24, yMin: 360, yMax: 535, floor: 1 }
+      ],
+      underwaterZone: { x: 430, y: 560, w: 360, h: 140 },
       hazards: [
         { x: 180, y: 685, w: 875, h: 35, label: 'Fell into Amber Chasm!' }
       ],
@@ -427,6 +445,7 @@
         { id: 'G6', type: 'guard', label: 'Guard', x: 960, homeX: 960, y: 620, w: 32, h: 42, minX: 830, maxX: 1030, speed: 60, chaseSpeed: 98, detectRange: 150, dir: -1 }
       ],
       blocks: [{ id: 'B1', x: 705, y: 620, w: 44, h: 44 }],
+      energyCore: { id: 'EC6', x: 220, y: 528, w: 28, h: 28, placed: false },
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 145, y: 528, w: 140, h: 26, style: 'ledge', pillar: false },
@@ -502,6 +521,7 @@
         { id: 'VP2', x: 115, y: 535, w: 115, h: 22, visionOnly: true },
         { id: 'VP3', x: 750, y: 375, w: 130, h: 22, visionOnly: true }
       ],
+      hiddenPassage: { id: 'HP7', x: 860, y: 620, w: 34, h: 120, revealed: false },
       hazards: [
         { x: 875, y: 685, w: 120, h: 35, label: 'Memory Abyss! Cast Vision (F) to Bridge!' }
       ],
@@ -580,6 +600,7 @@
       mazeLevers: [
         { id: 'ML1', label: 'GATE', x: 640, y: 285, w: 32, h: 42 }
       ],
+      cloneMechanism: { id: 'CL8', x: 690, y: 620, w: 34, h: 42, targetX: 805, targetY: 620, duration: 6 },
       mazeGate: { id: 'MG1', x: 805, y: 455, w: 24, h: 146 },
       sentinels: [
         { id: 'E8_top', type: 'patrol', label: 'Patrol', x: 490, y: 285, w: 30, h: 40, minX: 430, maxX: 605, speed: 85, dir: 1 },
@@ -629,6 +650,8 @@
       theme: 'gravity',
       puzzleType: 'gravity',
       crystalTarget: 4,
+      environment: { type: 'wind', direction: 1, strength: 95, switchId: 'wind-switch' },
+      environmentSwitch: { id: 'wind-switch', x: 450, y: 620, w: 30, h: 42 },
       solenoidCount: 5,
       parTimeSeconds: 115,
       accentColor: '#fb923c',
@@ -647,6 +670,10 @@
         { id: 'GP2', x: 585, y: 100, w: 32, h: 44, inverted: true }
       ],
       polarityBridge: { id: 'PBR1', x: 820, y: 620, w: 150, h: 24 },
+      magneticPolarityZones: [
+        { id: 'POS9', polarity: 1, x: 300, y: 620, w: 120, h: 24 },
+        { id: 'NEG9', polarity: -1, x: 820, y: 620, w: 120, h: 24 }
+      ],
       hazards: [
         { x: 360, y: 685, w: 200, h: 35, label: 'Polarity Abyss!' },
         { x: 820, y: 685, w: 150, h: 35, label: 'Polarity Abyss!' },
@@ -699,6 +726,7 @@
       theme: 'castle',
       puzzleType: 'castle_finale',
       crystalTarget: 3,
+      environment: { type: 'earthquake', cycle: 8, warning: 1.2, platformIds: ['MP1'] },
       solenoidCount: 6,
       parTimeSeconds: 140,
       accentColor: '#ffe066',
@@ -710,6 +738,11 @@
       gate: { x: 1185, y: 620 },
       door: { x: 1085, y: 620, w: 28, h: 112 },
       castleGate: { id: 'CG1', x: 1005, y: 620, w: 24, h: 156 },
+      pressurePlates: [
+        { id: 'PP1', x: 350, y: 620, w: 34, h: 12, order: 0, active: false },
+        { id: 'PP2', x: 520, y: 620, w: 34, h: 12, order: 1, active: false },
+        { id: 'PP3', x: 730, y: 620, w: 34, h: 12, order: 2, active: false }
+      ],
       phaseBarriers: [
         { id: 'PB10', x: 485, y: 620, w: 18, h: 125 }
       ],
@@ -1118,6 +1151,22 @@
       this.coins = 0;
       this.ownedUpgrades = new Set();
       this.ownedOutfits = new Set();
+      this.ownedHairstyles = new Set();
+      this.ownedAccessories = new Set();
+      this.equippedHairstyle = null;
+      this.equippedAccessory = null;
+      this.ownedHairstyles = new Set();
+      this.ownedAccessories = new Set();
+      this.starRatings = {};
+      this.checkpoints = {};
+      this.collectedWorldCoins = new Set();
+      this.dailyHistory = {};
+      this.ownedHairstyles = new Set();
+      this.ownedAccessories = new Set();
+      this.starRatings = {};
+      this.checkpoints = {};
+      this.collectedWorldCoins = new Set();
+      this.dailyHistory = {};
       this.ancientKeys = new Set();
       this.completedMissions = new Set();
       this.miniGameWins = {};
@@ -1125,6 +1174,18 @@
       this.lastDailyClaim = '';
       this.loginStreak = 0;
       this.trophyStreak = false;
+      this.rewardedLevels = new Set();
+      this.rewardedBosses = new Set();
+      this.rewardedTargetTimes = new Set();
+      this.equippedOutfit = 'outfit-default';
+      this.equippedHairstyle = null;
+      this.equippedAccessory = null;
+      this.rewardedTargetTimes = new Set();
+      this.equippedOutfit = 'outfit-default';
+      this.rewardedLevels = new Set();
+      this.rewardedBosses = new Set();
+      this.rewardedLevels = new Set();
+      this.rewardedBosses = new Set();
       this.load();
     }
 
@@ -1180,6 +1241,12 @@
           this.coins = Math.max(0, Number(parsed.coins) || 0);
           this.ownedUpgrades = new Set(Array.isArray(parsed.ownedUpgrades) ? parsed.ownedUpgrades : []);
           this.ownedOutfits = new Set(Array.isArray(parsed.ownedOutfits) ? parsed.ownedOutfits : []);
+          this.ownedHairstyles = new Set(Array.isArray(parsed.ownedHairstyles) ? parsed.ownedHairstyles : []);
+          this.ownedAccessories = new Set(Array.isArray(parsed.ownedAccessories) ? parsed.ownedAccessories : []);
+          this.starRatings = parsed.starRatings && typeof parsed.starRatings === 'object' ? parsed.starRatings : {};
+          this.checkpoints = parsed.checkpoints && typeof parsed.checkpoints === 'object' ? parsed.checkpoints : {};
+          this.collectedWorldCoins = new Set(Array.isArray(parsed.collectedWorldCoins) ? parsed.collectedWorldCoins : []);
+          this.dailyHistory = parsed.dailyHistory && typeof parsed.dailyHistory === 'object' ? parsed.dailyHistory : {};
           this.ancientKeys = new Set(Array.isArray(parsed.ancientKeys) ? parsed.ancientKeys : []);
           this.completedMissions = new Set(Array.isArray(parsed.completedMissions) ? parsed.completedMissions : []);
           this.miniGameWins = parsed.miniGameWins && typeof parsed.miniGameWins === 'object' ? parsed.miniGameWins : {};
@@ -1187,6 +1254,12 @@
           this.lastDailyClaim = typeof parsed.lastDailyClaim === 'string' ? parsed.lastDailyClaim : '';
           this.loginStreak = Math.max(0, Number(parsed.loginStreak) || 0);
           this.trophyStreak = Boolean(parsed.trophyStreak);
+          this.rewardedLevels = new Set(Array.isArray(parsed.rewardedLevels) ? parsed.rewardedLevels : []);
+          this.rewardedBosses = new Set(Array.isArray(parsed.rewardedBosses) ? parsed.rewardedBosses : []);
+          this.rewardedTargetTimes = new Set(Array.isArray(parsed.rewardedTargetTimes) ? parsed.rewardedTargetTimes : []);
+          this.equippedOutfit = typeof parsed.equippedOutfit === 'string' ? parsed.equippedOutfit : 'outfit-default';
+          this.equippedHairstyle = typeof parsed.equippedHairstyle === 'string' ? parsed.equippedHairstyle : null;
+          this.equippedAccessory = typeof parsed.equippedAccessory === 'string' ? parsed.equippedAccessory : null;
         }
       } catch (_) {
         // Fallback to default Level 1 unlocked
@@ -1207,13 +1280,25 @@
             coins: this.coins,
             ownedUpgrades: Array.from(this.ownedUpgrades),
             ownedOutfits: Array.from(this.ownedOutfits),
+            ownedHairstyles: Array.from(this.ownedHairstyles),
+            ownedAccessories: Array.from(this.ownedAccessories),
+            starRatings: this.starRatings,
+            checkpoints: this.checkpoints,
+            collectedWorldCoins: Array.from(this.collectedWorldCoins),
+            dailyHistory: this.dailyHistory,
             ancientKeys: Array.from(this.ancientKeys),
             completedMissions: Array.from(this.completedMissions),
             miniGameWins: this.miniGameWins,
             timerRankings: this.timerRankings,
             lastDailyClaim: this.lastDailyClaim,
             loginStreak: this.loginStreak,
-            trophyStreak: this.trophyStreak
+            trophyStreak: this.trophyStreak,
+            rewardedLevels: Array.from(this.rewardedLevels),
+            rewardedBosses: Array.from(this.rewardedBosses),
+            rewardedTargetTimes: Array.from(this.rewardedTargetTimes),
+            equippedOutfit: this.equippedOutfit,
+            equippedHairstyle: this.equippedHairstyle,
+            equippedAccessory: this.equippedAccessory
           })
         );
       } catch (_) {}
@@ -1244,6 +1329,10 @@
     markBossDefeated(levelId) {
       if (!Number.isFinite(levelId)) return;
       this.defeatedBosses.add(levelId);
+      if (!this.rewardedBosses.has(levelId)) {
+        this.rewardedBosses.add(levelId);
+        this.coins += levelId === 6 ? 150 : levelId === 8 ? 175 : levelId === 10 ? 250 : 100;
+      }
       const next = LEVEL_CONFIGS.find((l) => l.id === levelId + 1);
       if (next && next.implemented) this.unlockedLevels.add(next.id);
       this.save();
@@ -1264,6 +1353,9 @@
 
     markCompleted(levelId, elapsedSeconds = null, crystalsCollected = 0) {
       this.completedLevels.add(levelId);
+      if (!this.rewardedLevels.has(levelId)) {
+        this.rewardedLevels.add(levelId);
+      }
       if (typeof elapsedSeconds === 'number' && Number.isFinite(elapsedSeconds) && elapsedSeconds >= 0) {
         const currentBest = this.getBestTime(levelId);
         if (currentBest === null || elapsedSeconds < currentBest) {
@@ -1460,7 +1552,25 @@
 
       // 1. Deep Subterranean Cavern Backdrop (themed statically per level)
       const bgGrad = ctx.createRadialGradient(W * 0.52, H * 0.36, 40, W * 0.5, H * 0.5, W * 0.78);
-      if (level.theme === 'castle') {
+      const environmentPalettes = [
+        ['#1f3a24', '#102318', '#07120a', '#030604'],
+        ['#5a2d86', '#32145a', '#170a28', '#07030d'],
+        ['#4a4a48', '#292927', '#151515', '#070707'],
+        ['#d7eff7', '#91bfcf', '#4f788e', '#1a2d3a'],
+        ['#d6a35d', '#8b5a29', '#50341c', '#1a120b'],
+        ['#5a2520', '#351712', '#1d0d0b', '#080403'],
+        ['#6f2615', '#40150f', '#1d0b08', '#070201'],
+        ['#1d5e64', '#123c42', '#09272d', '#040e12'],
+        ['#312a55', '#1d1938', '#0d0b20', '#04040b'],
+        ['#6b4a10', '#402a0b', '#1d1507', '#070501']
+      ];
+      const palette = environmentPalettes[level.id - 1] || environmentPalettes[0];
+      if (level.id >= 1) {
+        bgGrad.addColorStop(0, palette[0]);
+        bgGrad.addColorStop(0.45, palette[1]);
+        bgGrad.addColorStop(0.85, palette[2]);
+        bgGrad.addColorStop(1, palette[3]);
+      } else if (level.theme === 'castle') {
         bgGrad.addColorStop(0, '#2a1d24');
         bgGrad.addColorStop(0.45, '#171117');
         bgGrad.addColorStop(0.85, '#0d090d');
@@ -3633,6 +3743,7 @@
     constructor(spawn) {
       this.w = 26;
       this.h = 44;
+      this.outfitId = 'outfit-default';
       this.reset(spawn);
     }
 
@@ -3654,6 +3765,7 @@
       this.dashSpeed = 860;
       this.shieldTimer = 0;
       this.airShiftReady = true;
+      this.extraJumpReady = true;
     }
 
     startDash(dir, duration = 0.16, speed = 860) {
@@ -3702,7 +3814,8 @@
 
         if (moveDir !== 0) {
           this.vx += moveDir * accel * dt;
-          this.vx = clamp(this.vx, -CONFIG.MOVE_SPEED, CONFIG.MOVE_SPEED);
+          const moveLimit = CONFIG.MOVE_SPEED * (this.speedMultiplier || 1);
+          this.vx = clamp(this.vx, -moveLimit, moveLimit);
         } else {
           const drop = friction * dt;
           if (Math.abs(this.vx) <= drop) {
@@ -3730,6 +3843,11 @@
           this.onGround = false;
           this.ridingPlatform = null;
           this.coyoteTimer = 0;
+          this.jumpBufferTimer = 0;
+          sound.playJump();
+        } else if (this.jumpBufferTimer > 0 && this.extraJumpPower && this.extraJumpReady) {
+          this.vy = CONFIG.JUMP_VELOCITY * this.gravityDir * 0.92;
+          this.extraJumpReady = false;
           this.jumpBufferTimer = 0;
           sound.playJump();
         }
@@ -3860,6 +3978,7 @@
               if (!wasOnGround && this.vy > 220) sound.playLand();
               this.onGround = true;
               this.airShiftReady = true;
+              this.extraJumpReady = true;
               if (s.isMoving) this.ridingPlatform = s;
             }
             this.vy = 0;
@@ -4011,8 +4130,23 @@
 
       // Explorer tunic / coat torso
       const coatGrad = ctx.createLinearGradient(-8, -31, 9, -12);
-      coatGrad.addColorStop(0, '#a6743f');
-      coatGrad.addColorStop(1, '#5d3b1c');
+      const outfit = this.outfitId || 'outfit-default';
+      if (outfit === 'outfit-emerald') {
+        coatGrad.addColorStop(0, '#52d18a');
+        coatGrad.addColorStop(1, '#166534');
+      } else if (outfit === 'outfit-crimson') {
+        coatGrad.addColorStop(0, '#fb7185');
+        coatGrad.addColorStop(1, '#7f1d1d');
+      } else if (outfit === 'outfit-royal') {
+        coatGrad.addColorStop(0, '#c4b5fd');
+        coatGrad.addColorStop(1, '#5b21b6');
+      } else if (outfit === 'outfit-amber') {
+        coatGrad.addColorStop(0, '#ffd166');
+        coatGrad.addColorStop(1, '#b45309');
+      } else {
+        coatGrad.addColorStop(0, '#a6743f');
+        coatGrad.addColorStop(1, '#5d3b1c');
+      }
       ctx.fillStyle = coatGrad;
       ctx.strokeStyle = '#211309';
       ctx.lineWidth = 1.5;
@@ -4046,6 +4180,21 @@
       ctx.beginPath();
       ctx.roundRect(-5, -39, 12, 9, 3);
       ctx.fill();
+
+      if (this.hairId === 'hair-silver') {
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillRect(-6, -43, 14, 4);
+      } else if (this.hairId === 'hair-amber') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-6, -43, 14, 4);
+      }
+      if (this.accessoryId === 'accessory-crown') {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.moveTo(-5, -43); ctx.lineTo(-2, -48); ctx.lineTo(1, -43); ctx.lineTo(4, -49); ctx.lineTo(7, -43); ctx.closePath(); ctx.fill();
+      } else if (this.accessoryId === 'accessory-lantern') {
+        ctx.fillStyle = '#67e8f9';
+        ctx.beginPath(); ctx.arc(-10, -34, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
 
       // Explorer hooded cap with forward brim
       ctx.fillStyle = '#4a3222';
@@ -4102,10 +4251,25 @@
       this.selectedLevelId = 1;
 
       this.crystals = [];
+      this.worldCoins = [];
+      this.powerUps = [];
+      this.caveExit = null;
+      this.elevators = [];
+      this.underwaterZone = null;
+      this.droneState = null;
       this.collectionEffects = [];
       this.blocks = [];
       this.mirrors = [];
       this.movingPlatforms = [];
+      this.energyCore = null;
+      this.hiddenPassage = null;
+      this.cloneMechanism = null;
+      this.cloneCharacter = null;
+      this.magneticPolarityZones = [];
+      this.playerPolarity = 1;
+      this.movingWall = null;
+      this.pressurePlates = [];
+      this.pressurePlateStep = 0;
       this.hazardLasers = [];
       this.hazards = [];
       this.overrideTerminal = null;
@@ -4145,6 +4309,15 @@
       this.powerSwitch = null;
       this.stateBeforeExitConfirm = GAME_STATES.PLAYING;
       this.puzzleSolved = false;
+      this.hearts = 3;
+      this.damageProtection = 0;
+      this.checkpointSpawn = null;
+      this.shieldPowerTimer = 0;
+      this.speedPowerTimer = 0;
+      this.extraJumpPowerTimer = 0;
+      this.environmentState = null;
+      this.countdownRemaining = null;
+      this.environmentSwitch = null;
       this.elapsedSeconds = 0;
       this.timerIntervalId = null;
       this.lastFrameTime = performance.now();
@@ -4183,6 +4356,7 @@
             this.state === GAME_STATES.HOW_TO_PLAY ||
             this.state === GAME_STATES.SETTINGS ||
             this.state === GAME_STATES.CREDITS
+            || this.state === GAME_STATES.SHOP
           ) {
             this.sound.playClick();
             this.setState(GAME_STATES.TITLE);
@@ -4200,6 +4374,8 @@
         hudCrystals: document.getElementById('hud-crystals'),
         hudTimer: document.getElementById('hud-timer'),
         hudBestTime: document.getElementById('hud-best-time'),
+        hudHearts: document.getElementById('hud-hearts'),
+        hudCoins: document.getElementById('hud-coins'),
         titleProgressBadge: document.getElementById('title-progress-badge'),
         pauseChamberLabel: document.getElementById('pause-chamber-label'),
         solenoidInstruction: document.getElementById('solenoid-instruction'),
@@ -4222,8 +4398,7 @@
         screenHowToPlay: document.getElementById('screen-how-to-play'),
         screenSettings: document.getElementById('screen-settings'),
         screenCredits: document.getElementById('screen-credits'),
-        screenAdventureHub: document.getElementById('screen-adventure-hub'),
-        adventureHubContent: document.getElementById('adventure-hub-content'),
+        screenShop: document.getElementById('screen-shop'),
         screenPause: document.getElementById('screen-pause'),
         screenExitConfirm: document.getElementById('screen-exit-confirm'),
         btnExitConfirm: document.getElementById('btn-exit-confirm'),
@@ -4311,20 +4486,28 @@
         this.setState(GAME_STATES.CREDITS);
       });
 
-      const btnAdventureHub = document.getElementById('btn-adventure-hub');
-      btnAdventureHub.addEventListener('click', () => {
-        this.triggerButtonFeedback(btnAdventureHub);
-        this.renderAdventureHub();
-        this.setState(GAME_STATES.ADVENTURE_HUB);
-      });
+      const btnShop = document.getElementById('btn-shop');
+      if (btnShop) {
+        btnShop.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnShop);
+          this.renderShop();
+          this.setState(GAME_STATES.SHOP);
+        });
+      }
+      const btnShopBack = document.getElementById('btn-shop-back');
+      if (btnShopBack) {
+        btnShopBack.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnShopBack);
+          this.setState(GAME_STATES.TITLE);
+        });
+      }
 
       // Back to Main Menu Buttons
       const backBindings = [
         ['btn-levels-back', GAME_STATES.TITLE],
         ['btn-how-to-play-back', GAME_STATES.TITLE],
         ['btn-settings-back', GAME_STATES.TITLE],
-        ['btn-credits-back', GAME_STATES.TITLE],
-        ['btn-adventure-back', GAME_STATES.TITLE]
+        ['btn-credits-back', GAME_STATES.TITLE]
       ];
       for (const [id, targetState] of backBindings) {
         const el = document.getElementById(id);
@@ -4636,6 +4819,7 @@
       for (const lvl of LEVEL_CONFIGS) {
         const unlocked = this.progression.isUnlocked(lvl.id);
         const completed = this.progression.isCompleted(lvl.id);
+        const stars = Number(this.progression.starRatings[lvl.id] || 0);
         const diffClass = `diff-${lvl.difficulty.toLowerCase()}`;
 
         const card = document.createElement('button');
@@ -4655,6 +4839,7 @@
           <span class="level-card-name">${lvl.name}</span>
           <div class="level-card-bottom">
             <span class="difficulty-badge ${diffClass}">${lvl.difficulty}</span>
+            <span class="level-state-label">${stars ? '★'.repeat(stars) : '☆☆☆'}</span>
             <span class="level-state-label">${completed ? 'CLEARED' : unlocked ? 'OPEN' : 'LOCKED'}</span>
           </div>
         `;
@@ -4838,11 +5023,46 @@
 
     loadChamber(levelConfig) {
       this.activeLevel = levelConfig;
+      this.environmentState = {
+        type: levelConfig.environment ? levelConfig.environment.type : null,
+        clock: 0,
+        active: false,
+        windDirection: levelConfig.environment && levelConfig.environment.direction ? levelConfig.environment.direction : 1,
+        waterY: levelConfig.environment && levelConfig.environment.maxY ? levelConfig.environment.maxY : 560,
+        floatingObject: levelConfig.environment && levelConfig.environment.floatingObject ? { ...levelConfig.environment.floatingObject } : null,
+        warning: false,
+        quake: false
+      };
+      this.countdownRemaining = levelConfig.targetCompletionSeconds || levelConfig.parTimeSeconds || null;
+      this.environmentSwitch = levelConfig.environmentSwitch ? { ...levelConfig.environmentSwitch, active: false } : null;
       this.cavern.bakeChamberStatic(levelConfig);
       this.crystals = levelConfig.crystals.map((c) => ({
         ...c,
         collected: false
       }));
+      this.worldCoins = (levelConfig.worldCoins || []).map((c) => ({ ...c, collected: false }));
+      if (this.worldCoins.length === 0) {
+        const xs = [260, 640, 980];
+        this.worldCoins = xs.map((x, i) => ({
+          id: `L${levelConfig.id}-C${i + 1}`,
+          x,
+          y: levelConfig.crystals[0] ? levelConfig.crystals[0].y || 520 : 520,
+          value: 10,
+          collected: false
+        }));
+      }
+      for (const coin of this.worldCoins) {
+        coin.collected = this.progression.collectedWorldCoins.has(`${levelConfig.id}:${coin.id}`);
+      }
+      this.powerUps = [
+        { id: `PU${levelConfig.id}-shield`, type: 'shield', x: 520, y: 620, active: false, duration: 8 },
+        { id: `PU${levelConfig.id}-speed`, type: 'speed', x: 720, y: 620, active: false, duration: 7 },
+        { id: `PU${levelConfig.id}-jump`, type: 'jump', x: 920, y: 620, active: false, duration: 10 }
+      ];
+      this.caveExit = levelConfig.caveExit ? { ...levelConfig.caveExit, open: false } : null;
+      this.elevators = (levelConfig.elevators || []).map((e) => ({ ...e, active: false, vy: 0 }));
+      this.underwaterZone = levelConfig.underwaterZone ? { ...levelConfig.underwaterZone } : null;
+      this.droneState = { cooldown: 0, active: 0, x: levelConfig.spawn.x - 30, y: levelConfig.spawn.y - 80 };
       this.collectionEffects = [];
       this.crystalToastTimer = 0;
       this.blocks = (levelConfig.blocks || []).map((b) => ({
@@ -4860,6 +5080,15 @@
         dy: 0,
         isMoving: true
       }));
+      this.energyCore = levelConfig.energyCore ? { ...levelConfig.energyCore, held: false, placed: false } : null;
+      this.hiddenPassage = levelConfig.hiddenPassage ? { ...levelConfig.hiddenPassage, revealed: false } : null;
+      this.cloneMechanism = levelConfig.cloneMechanism ? { ...levelConfig.cloneMechanism, active: false } : null;
+      this.cloneCharacter = null;
+      this.magneticPolarityZones = (levelConfig.magneticPolarityZones || []).map((z) => ({ ...z }));
+      this.playerPolarity = 1;
+      this.movingWall = levelConfig.movingWall ? { ...levelConfig.movingWall, open: false } : null;
+      this.pressurePlates = (levelConfig.pressurePlates || []).map((p) => ({ ...p, active: false }));
+      this.pressurePlateStep = 0;
       this.hazardLasers = (levelConfig.hazardLasers || []).map((b) => ({
         ...b,
         active: b.cycle === 0,
@@ -5020,6 +5249,17 @@
         : null;
       this.puzzleSolved = false;
       this.player.reset(levelConfig.spawn);
+      this.hearts = 3;
+      this.damageProtection = 0;
+      this.checkpointSpawn = levelConfig.spawn;
+      this.shieldPowerTimer = 0;
+      this.speedPowerTimer = 0;
+      this.extraJumpPowerTimer = 0;
+      this.player.outfitId = this.progression.equippedOutfit || 'outfit-default';
+      this.player.hairId = this.progression.equippedHairstyle || null;
+      this.player.accessoryId = this.progression.equippedAccessory || null;
+      this.robotStuckTimer = 0;
+      this.robotLastHintX = this.player.centerX;
       this.resetTimer();
       this.dom.puzzleBanner.textContent = '';
       this.dom.puzzleBanner.classList.add('hidden');
@@ -5145,7 +5385,10 @@
 
     updateTimerDisplay() {
       if (this.dom && this.dom.hudTimer) {
-        this.dom.hudTimer.textContent = formatTime(this.elapsedSeconds);
+        this.dom.hudTimer.textContent =
+          this.countdownRemaining !== null
+            ? `${formatTime(this.elapsedSeconds)} / ${formatTime(Math.ceil(this.countdownRemaining))}`
+            : formatTime(this.elapsedSeconds);
       }
     }
 
@@ -5181,141 +5424,83 @@
       }
     }
 
-    renderAdventureHub() {
+    renderShop() {
       const p = this.progression;
-      const today = new Date();
-      const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      const bossTrophies = Array.from(p.defeatedBosses).length;
-      const completed = p.completedLevels.size;
-      const achievements = completed + p.ancientKeys.size + p.completedMissions.size;
-      let streakDay = p.loginStreak % 7;
-      streakDay = streakDay === 0 && p.trophyStreak ? 7 : streakDay;
-
-      const shopItem = (id, label, cost) => {
-        const owned = p.ownedUpgrades.has(id) || p.ownedOutfits.has(id);
-        return `<button class="hub-action" data-action="buy" data-id="${id}" data-cost="${cost}" ${owned ? 'disabled' : ''}>${owned ? 'OWNED' : `${label} • ${cost} coins`}</button>`;
-      };
-      const mission = (id, label, reward, done) =>
-        `<button class="hub-action" data-action="mission" data-id="${id}" data-reward="${reward}" ${done ? 'disabled' : ''}>${done ? 'CLAIMED' : `${label} • ${reward} coins`}</button>`;
-
-      const calendar = Array.from({ length: 7 }, (_, i) => {
-        const day = i + 1;
-        const claimed = streakDay >= day && p.lastDailyClaim !== '';
-        const bonus = day === 7 ? 'Trophy + 250 coins' : `${50 + day * 25} coins`;
-        return `<div class="daily-day ${claimed ? 'claimed' : ''}"><strong>DAY ${day}</strong><span>${bonus}</span></div>`;
+      const coins = document.getElementById('shop-coins');
+      if (coins) coins.textContent = `${p.coins} Amber Coins`;
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const claimed = p.dailyHistory[today];
+      const daily = document.getElementById('daily-reward-box');
+      if (daily) {
+        const day = (p.loginStreak % 7) + (claimed ? 0 : 1);
+        const tomorrow = new Date(now);
+        tomorrow.setHours(24, 0, 0, 0);
+        const minutes = Math.max(0, Math.ceil((tomorrow - now) / 60000));
+        daily.innerHTML = `
+          <div class="setting-info"><h3>DAILY REWARD</h3>
+          <p>${claimed ? `Claimed today • Next in ${Math.floor(minutes / 60)}h ${minutes % 60}m` : `Day ${(p.loginStreak % 7) + 1} reward ready`}</p></div>
+          <button id="btn-daily-claim" class="btn btn-primary btn-sm" ${claimed ? 'disabled' : ''}>${claimed ? 'CLAIMED' : 'CLAIM REWARD'}</button>`;
+        const claim = document.getElementById('btn-daily-claim');
+        if (claim) claim.addEventListener('click', () => this.claimDailyReward());
+      }
+      const grid = document.getElementById('outfit-shop-grid');
+      if (!grid) return;
+      const items = [
+        ['outfit-amber', 'Amber Explorer Dress', 225],
+        ['outfit-emerald', 'Emerald Forest Coat', 280],
+        ['outfit-crimson', 'Crimson Mechanist Dress', 320],
+        ['outfit-royal', 'Royal Amber Outfit', 400],
+        ['hair-silver', 'Silver Hairstyle', 180],
+        ['hair-amber', 'Amber Hairstyle', 180],
+        ['accessory-lantern', 'Lantern Accessory', 140],
+        ['accessory-crown', 'Crystal Crown', 260]
+      ];
+      grid.innerHTML = items.map(([id, label, price]) => {
+        const owned = p.ownedOutfits.has(id) || p.ownedHairstyles.has(id) || p.ownedAccessories.has(id);
+        const equipped = p.equippedOutfit === id || p.equippedHairstyle === id || p.equippedAccessory === id;
+        return `<div class="setting-row"><div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
+          <button class="btn btn-secondary btn-sm" data-shop-item="${id}" data-price="${price}" ${owned ? '' : ''}>${owned ? (equipped ? 'EQUIPPED' : 'EQUIP') : 'BUY'}</button></div>`;
       }).join('');
-
-      this.dom.adventureHubContent.innerHTML = `
-        <div class="hub-wallet"><span>AMBER COINS</span><strong>${p.coins}</strong></div>
-        <div class="adventure-hub-grid">
-          <article class="hub-card"><h3>1. Underground Crystal Cave</h3><p id="cave-status">Secret crystal puzzle: ${p.ancientKeys.size ? 'Treasure active' : 'Find the hidden amber relic'}</p><button class="hub-action" data-action="cave">Solve Crystal Puzzle</button></article>
-          <article class="hub-card"><h3>2. Mechanical Elevators</h3><p id="elevator-status">Floor 1 / 3</p><div class="hub-inline"><button class="hub-action" data-action="elevator" data-floor="1">F1</button><button class="hub-action" data-action="elevator" data-floor="2">F2</button><button class="hub-action" data-action="elevator" data-floor="3">F3</button></div></article>
-          <article class="hub-card"><h3>3. Amber Shop</h3><p>Power-ups and outfits</p>${shopItem('shield', 'Aegis Shield', 150)}${shopItem('outfit-amber', 'Amber Explorer Outfit', 225)}</article>
-          <article class="hub-card"><h3>4. Drone Companion</h3><p id="drone-status">${p.ownedUpgrades.has('drone') ? 'Drone online' : 'Drone not purchased'}</p><button class="hub-action" data-action="drone" ${p.ownedUpgrades.has('drone') ? '' : 'disabled'}>Scan Hidden Switches</button><button class="hub-action" data-action="buy" data-id="drone" data-cost="120" ${p.ownedUpgrades.has('drone') ? 'disabled' : ''}>Activate Drone • 120 coins</button></article>
-          <article class="hub-card"><h3>5. Underwater Puzzle Zone</h3><p id="water-status">Buoyancy: neutral</p><button class="hub-action" data-action="water">Toggle Floating Object</button></article>
-          <article class="hub-card"><h3>6. Ancient Key Collection</h3><p id="key-status">${p.ancientKeys.size}/3 keys collected</p><button class="hub-action" data-action="key" data-key="K1">Recover Key I</button><button class="hub-action" data-action="key" data-key="K2">Recover Key II</button><button class="hub-action" data-action="key" data-key="K3">Recover Key III</button></article>
-          <article class="hub-card"><h3>7. Mission Board</h3><p>Optional objectives</p>${mission('crystals', 'Collect 10 chamber crystals', 100, p.completedMissions.has('crystals'))}${mission('bosses', 'Defeat 3 bosses', 175, p.completedMissions.has('bosses'))}</article>
-          <article class="hub-card"><h3>8. Magnetic Bridge Puzzle</h3><p id="bridge-status">Bridge retracted</p><button class="hub-action" data-action="bridge">Switch Magnetic Bridge</button></article>
-          <article class="hub-card"><h3>9. Bonus Mini-Games</h3><p>Memory, matching and pattern challenges</p><button class="hub-action" data-action="minigame" data-game="memory">Memory</button><button class="hub-action" data-action="minigame" data-game="matching">Matching</button><button class="hub-action" data-action="minigame" data-game="pattern">Pattern</button></article>
-          <article class="hub-card"><h3>10. Hall of Champions</h3><p>Levels cleared: ${completed}/10 • Boss victories: ${bossTrophies} • Achievements: ${achievements}</p><p>Streak trophy: ${p.trophyStreak ? 'EARNED' : 'Locked'} • Total rewards: ${p.coins} coins</p></article>
-          <article class="hub-card"><h3>11. Timer Challenge</h3><p id="timer-status">${p.timerRankings[1] ? `Level 1 rank: ${p.timerRankings[1]}` : 'Target ranks: Bronze / Silver / Gold'}</p><button class="hub-action" data-action="timer">Start 60s Challenge</button></article>
-          <article class="hub-card daily-card"><h3>12. Daily Rewards</h3><div class="daily-grid">${calendar}</div><button class="hub-action" data-action="daily" ${p.lastDailyClaim === todayKey ? 'disabled' : ''}>${p.lastDailyClaim === todayKey ? 'CLAIMED TODAY' : 'Claim Today'}</button></article>
-          <article class="hub-card"><h3>13. 7-Day Login Streak Trophy</h3><p>${p.trophyStreak ? 'Special streak trophy earned!' : `Current streak: ${p.loginStreak}/7`}</p></article>
-        </div>`;
-
-      this.dom.adventureHubContent.querySelectorAll('[data-action]').forEach((button) => {
-        button.addEventListener('click', () => this.handleAdventureHubAction(button));
+      grid.querySelectorAll('[data-shop-item]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = button.dataset.shopItem;
+          const price = Number(button.dataset.price);
+          const owned = p.ownedOutfits.has(id) || p.ownedHairstyles.has(id) || p.ownedAccessories.has(id);
+          if (owned) {
+            if (id.startsWith('hair-')) p.equippedHairstyle = id;
+            else if (id.startsWith('accessory-')) p.equippedAccessory = id;
+            else p.equippedOutfit = id;
+            p.save();
+          } else if (p.spendCoins(price)) {
+            if (id.startsWith('hair-')) p.ownedHairstyles.add(id);
+            else if (id.startsWith('accessory-')) p.ownedAccessories.add(id);
+            else p.ownedOutfits.add(id);
+            p.save();
+          }
+          if (this.player) this.player.outfitId = p.equippedOutfit || 'outfit-default';
+          this.renderShop();
+        });
       });
     }
 
-    handleAdventureHubAction(button) {
-      const action = button.dataset.action;
+    claimDailyReward() {
       const p = this.progression;
-      const refresh = () => this.renderAdventureHub();
-      if (action === 'buy') {
-        const cost = Number(button.dataset.cost);
-        const id = button.dataset.id;
-        if (!p.spendCoins(cost)) return;
-        if (id === 'outfit-amber') p.ownedOutfits.add(id);
-        else p.ownedUpgrades.add(id);
-        p.save();
-        refresh();
-      } else if (action === 'cave') {
-        p.ancientKeys.add('CAVE');
-        p.addCoins(75);
-        refresh();
-      } else if (action === 'elevator') {
-        const status = document.getElementById('elevator-status');
-        if (status) status.textContent = `Floor ${button.dataset.floor} / 3 — Elevator arrived`;
-      } else if (action === 'drone') {
-        const status = document.getElementById('drone-status');
-        if (status) status.textContent = 'Drone scan: 3 switches nearby • hidden cave signal found';
-      } else if (action === 'water') {
-        const status = document.getElementById('water-status');
-        if (status) status.textContent = status.textContent.includes('floating') ? 'Buoyancy: neutral' : 'Buoyancy: floating object raised';
-      } else if (action === 'key') {
-        p.ancientKeys.add(button.dataset.key);
-        p.save();
-        refresh();
-      } else if (action === 'mission') {
-        const missionId = button.dataset.id;
-        const totalCrystals = Object.values(p.collectedCrystals).reduce((sum, n) => sum + Number(n || 0), 0);
-        const bossCount = p.defeatedBosses.size;
-        const eligible = missionId === 'crystals' ? totalCrystals >= 10 : bossCount >= 3;
-        if (!eligible) {
-          button.textContent = missionId === 'crystals'
-            ? `Objective: collect 10 crystals (have ${totalCrystals})`
-            : `Objective: defeat 3 bosses (have ${bossCount})`;
-          return;
-        }
-        p.completedMissions.add(missionId);
-        p.addCoins(Number(button.dataset.reward));
-        refresh();
-      } else if (action === 'bridge') {
-        const status = document.getElementById('bridge-status');
-        if (status) status.textContent = status.textContent.includes('retracted') ? 'Bridge extended across the amber gap' : 'Bridge retracted';
-      } else if (action === 'minigame') {
-        const game = button.dataset.game;
-        p.miniGameWins[game] = (p.miniGameWins[game] || 0) + 1;
-        p.addCoins(25);
-        p.save();
-        refresh();
-      } else if (action === 'timer') {
-        const status = document.getElementById('timer-status');
-        if (status) status.textContent = 'Challenge started: 60 seconds';
-        let remaining = 60;
-        clearInterval(this.timerChallengeInterval);
-        this.timerChallengeInterval = setInterval(() => {
-          remaining -= 1;
-          const live = document.getElementById('timer-status');
-          if (live) live.textContent = `Challenge: ${remaining}s • Rank in progress`;
-          if (remaining <= 0) {
-            clearInterval(this.timerChallengeInterval);
-            p.timerRankings.challenge = 'Gold';
-            p.addCoins(50);
-            if (live) live.textContent = 'Challenge complete: Gold • 50 coins';
-            p.save();
-          }
-        }, 1000);
-      } else if (action === 'daily') {
-        const today = new Date();
-        const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        if (p.lastDailyClaim === todayKey) return;
-        const yesterday = new Date(today);
-        yesterday.setDate(today.getDate() - 1);
-        const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-        p.loginStreak = p.lastDailyClaim === yesterdayKey ? p.loginStreak + 1 : 1;
-        p.lastDailyClaim = todayKey;
-        const day = p.loginStreak % 7 || 7;
-        p.addCoins(50 + day * 25);
-        if (p.loginStreak >= 7) {
-          p.trophyStreak = true;
-          p.addCoins(250);
-        }
-        p.save();
-        refresh();
-      }
-      this.triggerButtonFeedback(button);
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      if (p.dailyHistory[today]) return;
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+      p.loginStreak = p.dailyHistory[yesterdayKey] ? p.loginStreak + 1 : 1;
+      p.loginStreak = Math.min(7, p.loginStreak);
+      p.dailyHistory[today] = p.loginStreak;
+      const rewards = [50, 75, 100, 125, 150, 200, 350];
+      p.addCoins(rewards[p.loginStreak - 1]);
+      if (p.loginStreak === 7) p.trophyStreak = true;
+      p.save();
+      this.showRewardNotice(`Day ${p.loginStreak} reward: ${rewards[p.loginStreak - 1]} coins`);
+      this.renderShop();
     }
 
     setState(newState) {
@@ -5326,7 +5511,7 @@
       this.dom.screenHowToPlay.classList.toggle('hidden', newState !== GAME_STATES.HOW_TO_PLAY);
       this.dom.screenSettings.classList.toggle('hidden', newState !== GAME_STATES.SETTINGS);
       this.dom.screenCredits.classList.toggle('hidden', newState !== GAME_STATES.CREDITS);
-      this.dom.screenAdventureHub.classList.toggle('hidden', newState !== GAME_STATES.ADVENTURE_HUB);
+      if (this.dom.screenShop) this.dom.screenShop.classList.toggle('hidden', newState !== GAME_STATES.SHOP);
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
       this.dom.screenExitConfirm.classList.toggle('hidden', newState !== GAME_STATES.EXIT_CONFIRM);
       this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
@@ -5496,6 +5681,18 @@
           solids.push({ x: vp.x, y: vp.y, w: vp.w, h: vp.h, isVision: true });
         }
       }
+      if (this.hiddenPassage && !this.hiddenPassage.revealed) {
+        const h = this.hiddenPassage;
+        solids.push({ x: h.x, y: h.y - h.h, w: h.w, h: h.h });
+      }
+      if (this.movingWall && !this.movingWall.open) {
+        const w = this.movingWall;
+        solids.push({ x: w.x, y: w.y - w.h, w: w.w, h: w.h });
+      }
+      if (this.environmentState && this.environmentState.floatingObject) {
+        const fo = this.environmentState.floatingObject;
+        solids.push({ x: fo.x, y: fo.y, w: fo.w, h: fo.h, isMoving: true });
+      }
       return solids;
     }
 
@@ -5511,7 +5708,17 @@
 
     triggerHazardReset(message) {
       this.sound.playHazardHit();
-      this.player.reset(this.activeLevel.spawn);
+      if (this.damageProtection > 0) return;
+      this.hearts = Math.max(0, this.hearts - 1);
+      this.damageProtection = 1.25;
+      if (this.hearts <= 0) {
+        this.player.reset(this.checkpointSpawn || this.activeLevel.spawn);
+        this.hearts = 3;
+        this.showTemporaryBanner('Game Over — Checkpoint Restart', 2.2);
+      } else {
+        this.player.reset(this.checkpointSpawn || this.activeLevel.spawn);
+        this.showTemporaryBanner(`${message} • ${this.hearts} hearts`, 1.8);
+      }
       this.abilityCooldown = 0;
       this.player.shieldTimer = 0.65;
       if (!this.puzzleSolved) {
@@ -5640,6 +5847,8 @@
       }
       const best = this.progression.getBestTime(this.activeLevel.id);
       this.dom.hudBestTime.textContent = `Best: ${best !== null ? formatTime(best) : '--:--'}`;
+      if (this.dom.hudHearts) this.dom.hudHearts.textContent = '♥'.repeat(this.hearts) + '♡'.repeat(3 - this.hearts);
+      if (this.dom.hudCoins) this.dom.hudCoins.textContent = String(this.progression.coins);
       this.updateTimerDisplay();
     }
 
@@ -5728,6 +5937,69 @@
         this.door && !this.door.isPassable
           ? { x: this.door.x, y: this.door.y - this.door.h, w: this.door.w, h: this.door.h }
           : null;
+
+      // Portable energy core follows the player until it is placed in the Level 6 pedestal.
+      if (this.energyCore && this.energyCore.held) {
+        this.energyCore.x = this.player.centerX - 14;
+        this.energyCore.y = this.player.y - 24;
+      }
+
+      // Temporary clone routes toward the clone mechanism target and activates its switch once.
+      if (this.cloneCharacter) {
+        this.cloneCharacter.timer -= dt;
+        const dx = this.cloneCharacter.targetX - this.cloneCharacter.x;
+        if (Math.abs(dx) > 4) this.cloneCharacter.x += Math.sign(dx) * 120 * dt;
+        if (this.cloneMechanism && Math.abs(dx) <= 8 && !this.cloneMechanism.active) {
+          this.cloneMechanism.active = true;
+          this.showTemporaryBanner('Clone activated the distant switch!', 1.8);
+          if (this.mazeGate) this.mazeGate.isOpen = true;
+        }
+        if (this.cloneCharacter.timer <= 0) this.cloneCharacter = null;
+      }
+
+      // Magnetic polarity moves nearby blocks toward zones matching or opposing player polarity.
+      for (const zone of this.magneticPolarityZones) {
+        for (const block of this.blocks) {
+          const cx = block.x + block.w / 2;
+          const cy = block.y + block.h / 2;
+          const zx = zone.x + zone.w / 2;
+          const zy = zone.y - zone.h / 2;
+          if (Math.hypot(cx - zx, cy - zy) < 150 && zone.polarity === this.playerPolarity) {
+            block.x = clamp(block.x + Math.sign(zx - cx) * 28 * dt, 26, 1254 - block.w);
+          }
+        }
+      }
+
+      // Moving wall opens only after the gear/override mechanism reaches Level 3.
+      if (this.movingWall) {
+        if (this.gearGate && this.gearGate.isOpen) this.movingWall.open = true;
+      }
+
+      // Pressure plates accept 0, 1, 2 in sequence; incorrect activation resets the lock.
+      if (this.pressurePlates.length > 0) {
+        let changed = false;
+        for (const plate of this.pressurePlates) {
+          const box = { x: plate.x, y: plate.y - plate.h, w: plate.w, h: plate.h };
+          const pressed = rectsOverlap(this.player, box);
+          if (pressed && !plate.active) {
+            if (plate.order === this.pressurePlateStep) {
+              plate.active = true;
+              this.pressurePlateStep += 1;
+              if (this.pressurePlateStep >= this.pressurePlates.length) {
+                this.pressurePlateStep = this.pressurePlates.length;
+                if (this.castleGate) this.castleGate.isOpen = true;
+                this.showTemporaryBanner('Pressure combination solved! Citadel lock released.', 2);
+              }
+            } else {
+              for (const p of this.pressurePlates) p.active = false;
+              this.pressurePlateStep = 0;
+              this.showTemporaryBanner('Pressure plates reset — begin at I', 1.4);
+            }
+            changed = true;
+            break;
+          }
+        }
+      }
 
       for (let bounce = 0; bounce < 10; bounce++) {
         let bestT = Infinity;
@@ -6294,6 +6566,51 @@
         }
       }
 
+      // Coins exist in the chamber world and are only awarded on actual collection.
+      for (const coin of this.worldCoins) {
+        if (coin.collected) continue;
+        const box = { x: coin.x - 10, y: coin.y - 20, w: 20, h: 20 };
+        if (rectsOverlap(this.player, box)) {
+          coin.collected = true;
+          const coinKey = `${this.activeLevel.id}:${coin.id}`;
+          if (!this.progression.collectedWorldCoins.has(coinKey)) {
+            this.progression.collectedWorldCoins.add(coinKey);
+            this.progression.addCoins(coin.value || 10);
+            this.showRewardNotice(`+${coin.value || 10} Amber Coins — coin collected`);
+          }
+          this.progression.save();
+          this.collectionEffects.push({ x: coin.x, y: coin.y, elapsed: 0, duration: 0.45 });
+        }
+      }
+
+      // Mechanical elevators move on activated controls and carry the player.
+      for (const elevator of this.elevators) {
+        const target = elevator.active ? elevator.yMin : elevator.yMax;
+        const diff = target - elevator.y;
+        if (Math.abs(diff) > 1) {
+          elevator.vy = clamp(diff * 2.4, -110, 110);
+          const oldY = elevator.y;
+          elevator.y += elevator.vy * dt;
+          if ((elevator.vy > 0 && elevator.y > target) || (elevator.vy < 0 && elevator.y < target)) elevator.y = target;
+          elevator.dy = elevator.y - oldY;
+          const onLift = rectsOverlap(this.player, elevator) &&
+            Math.abs(this.player.feetY - elevator.y) < 12;
+          if (onLift) this.player.y += elevator.dy;
+        } else {
+          elevator.vy = 0;
+          elevator.dy = 0;
+        }
+      }
+
+      // Underwater zones reduce gravity-driven speed and jump response.
+      if (this.underwaterZone) {
+        const underwater = rectsOverlap(this.player, this.underwaterZone);
+        if (underwater) {
+          this.player.vy *= 1 - Math.min(0.75, dt * 1.8);
+          this.player.vx *= 1 - Math.min(0.35, dt * 2.2);
+        }
+      }
+
       // 3B. Moving Platforms update
       for (const mp of this.movingPlatforms) {
         const prevX = mp.x;
@@ -6577,6 +6894,32 @@
       // Advance short one-shot collection ring effects, ability waves, cooldown & toast timer
       if (this.abilityCooldown > 0) {
         this.abilityCooldown = Math.max(0, this.abilityCooldown - dt);
+      }
+      if (this.damageProtection > 0) this.damageProtection = Math.max(0, this.damageProtection - dt);
+      this.shieldPowerTimer = Math.max(0, this.shieldPowerTimer - dt);
+      this.speedPowerTimer = Math.max(0, this.speedPowerTimer - dt);
+      this.extraJumpPowerTimer = Math.max(0, this.extraJumpPowerTimer - dt);
+      for (const power of this.powerUps || []) {
+        if (power.active) continue;
+        const box = { x: power.x - 12, y: power.y - 34, w: 24, h: 24 };
+        if (rectsOverlap(this.player, box)) {
+          power.active = true;
+          if (power.type === 'shield') {
+            this.shieldPowerTimer = power.duration;
+            this.player.shieldTimer = power.duration;
+          } else if (power.type === 'speed') {
+            this.speedPowerTimer = power.duration;
+          } else {
+            this.extraJumpPowerTimer = power.duration;
+          }
+          this.showTemporaryBanner(`${power.type.toUpperCase()} POWER-UP ACTIVE`, 1.6);
+        }
+      }
+      if (this.droneState) {
+        this.droneState.cooldown = Math.max(0, this.droneState.cooldown - dt);
+        this.droneState.active = Math.max(0, this.droneState.active - dt);
+        this.droneState.x += (this.player.centerX - 38 - this.droneState.x) * Math.min(1, dt * 4);
+        this.droneState.y += (this.player.y - 62 - this.droneState.y) * Math.min(1, dt * 4);
       }
       for (let i = this.abilityEffects.length - 1; i >= 0; i--) {
         this.abilityEffects[i].elapsed += dt;
@@ -6879,6 +7222,14 @@
 
     handleAbilityAction() {
       if (this.state !== GAME_STATES.PLAYING || !this.activeLevel) return;
+      if (this.progression.ownedUpgrades.has('drone')) {
+        if (!this.droneState) this.droneState = { cooldown: 0, active: 0 };
+        if (this.droneState.cooldown <= 0) {
+          this.droneState.cooldown = 8;
+          this.droneState.active = 3;
+          this.showTemporaryBanner('Robot Scan: nearby switches, exit, and hidden objects revealed (3s)', 2.0);
+        }
+      }
       const levelId = this.activeLevel.id;
       const pt = this.activeLevel.puzzleType;
       const castCooldown = (sec) => {
@@ -7061,7 +7412,8 @@
       if (levelId === 5) {
         castCooldown(3.3);
         this.shieldMaxDuration = 2.4;
-        this.player.shieldTimer = 2.4;
+        this.shieldMaxDuration += this.progression.ownedUpgrades.has('shield') ? 1.2 : 0;
+        this.player.shieldTimer = this.shieldMaxDuration;
         this.sound.playAbilityDash();
         this.abilityEffects.push({
           x: this.player.centerX,
@@ -7237,6 +7589,72 @@
 
     handleInteractAction() {
       if (this.state !== GAME_STATES.PLAYING) return;
+
+      // Phase 17-style puzzle interactions: portable core, clone switch, polarity, hidden passage and moving wall.
+      if (this.energyCore) {
+        const cx = this.energyCore.x + this.energyCore.w / 2;
+        const cy = this.energyCore.y - this.energyCore.h / 2;
+        if (!this.energyCore.held && !this.energyCore.placed && Math.hypot(this.player.centerX - cx, this.player.centerY - cy) <= 72) {
+          this.energyCore.held = true;
+          this.showTemporaryBanner('Portable Energy Core picked up — carry it to the pedestal!', 2);
+          return;
+        }
+        if (this.energyCore.held && this.isNearEnergyPedestal()) {
+          this.energyCore.held = false;
+          this.energyCore.placed = true;
+          this.showTemporaryBanner('Energy Core placed — reactor power restored!', 2);
+          this.energyPedestal.charged = true;
+          return;
+        }
+      }
+      if (this.cloneMechanism) {
+        const c = this.cloneMechanism;
+        if (Math.hypot(this.player.centerX - (c.x + c.w / 2), this.player.centerY - (c.y - c.h / 2)) <= 72) {
+          this.cloneCharacter = { x: this.player.centerX, y: this.player.y, timer: c.duration, targetX: c.targetX, targetY: c.targetY };
+          this.showTemporaryBanner('Temporary clone created — it is activating the distant switch!', 2);
+          return;
+        }
+      }
+      if (this.magneticPolarityZones.length > 0) {
+        const nearZone = this.magneticPolarityZones.some((zone) =>
+          Math.hypot(this.player.centerX - (zone.x + zone.w / 2), this.player.centerY - (zone.y - zone.h / 2)) <= 90
+        );
+        if (nearZone) {
+          this.playerPolarity *= -1;
+          this.showTemporaryBanner(this.playerPolarity > 0 ? 'Magnetic Polarity: Positive +' : 'Magnetic Polarity: Negative -', 1.4);
+          return;
+        }
+      }
+      if (this.hiddenPassage) {
+        const h = this.hiddenPassage;
+        if (this.memoryState && this.memoryState.solved && Math.abs(this.player.centerX - h.x) <= 90) {
+          h.revealed = true;
+          this.showTemporaryBanner('Hidden Passage revealed beyond the resonance wall!', 2);
+          return;
+        }
+      }
+
+      // World-feature interactions: cave mechanism, elevator controls, shop and mission board.
+      if (this.environmentSwitch) {
+        const sw = this.environmentSwitch;
+        const near = Math.hypot(this.player.centerX - (sw.x + sw.w / 2), this.player.centerY - (sw.y - sw.h / 2)) <= 72;
+        if (near) {
+          sw.active = !sw.active;
+          this.environmentState.windDirection = sw.active ? -1 : 1;
+          this.showTemporaryBanner(sw.active ? 'Wind reversed: ← Gale active' : 'Wind restored: → Gale active', 1.5);
+          return;
+        }
+      }
+      for (const elevator of this.elevators) {
+        const near = Math.abs(this.player.centerX - (elevator.x + elevator.w / 2)) < 72 &&
+          Math.abs(this.player.feetY - elevator.y) < 80;
+        if (near) {
+          elevator.active = !elevator.active;
+          elevator.floor = elevator.active ? 2 : 1;
+          this.showTemporaryBanner(elevator.active ? 'Elevator rising!' : 'Elevator descending!', 1.2);
+          return;
+        }
+      }
 
       // 0. Enter open exit gate first if standing right in it
       const gate = this.activeLevel.gate;
@@ -7492,6 +7910,53 @@
       }
     }
 
+    updateEnvironmentSystems(dt) {
+      const env = this.environmentState;
+      if (!env || !this.activeLevel.environment) return;
+      const config = this.activeLevel.environment;
+      env.clock += dt;
+      env.active = true;
+
+      if (config.type === 'rain') {
+        const wet = env.clock % config.cycle < config.wetTime;
+        env.rainActive = wet;
+        for (const beam of this.hazardLasers) {
+          if (beam.rainSensitive) beam.disabled = wet;
+        }
+      } else if (config.type === 'rising_water') {
+        env.waterY = config.maxY + (config.minY - config.maxY) * (0.5 - 0.5 * Math.cos(env.clock * config.speed / 18));
+        env.active = true;
+        if (env.floatingObject) {
+          env.floatingObject.y = env.waterY - 55 + Math.sin(env.clock * 1.4) * 8;
+        }
+      } else if (config.type === 'wind') {
+        env.windDirection = config.direction || 1;
+        this.player.vx += env.windDirection * config.strength * dt;
+        for (const block of this.blocks) {
+          block.x = clamp(block.x + env.windDirection * config.strength * dt * 0.12, 26, CONFIG.LOGICAL_WIDTH - block.w - 26);
+        }
+      } else if (config.type === 'day_night') {
+        const cycle = env.clock % config.cycle;
+        env.night = cycle >= config.cycle - config.nightTime;
+        for (const gate of this.timedGates) {
+          gate.isOpen = env.night;
+          gate.openProgress = env.night ? 1 : 0;
+        }
+      } else if (config.type === 'earthquake') {
+        const cycle = env.clock % config.cycle;
+        env.warning = cycle >= config.cycle - config.warning;
+        env.quake = cycle < 1.0;
+        if (env.quake) {
+          this.player.vx += (Math.sin(env.clock * 28) * 20) * dt;
+        }
+        for (const platform of this.movingPlatforms) {
+          if (config.platformIds && config.platformIds.includes(platform.id) && env.quake) {
+            platform.y = clamp(platform.y + Math.sin(env.clock * 30) * 3 * dt, platform.min || 220, platform.max || 560);
+          }
+        }
+      }
+    }
+
     updateGameplay(dt) {
       if (this.input.justPressed.pause) {
         this.togglePause();
@@ -7503,6 +7968,29 @@
         return;
       }
 
+      if (this.countdownRemaining !== null) {
+        this.countdownRemaining = Math.max(0, this.countdownRemaining - dt);
+      }
+      this.updateEnvironmentSystems(dt);
+
+      if (this.progression.ownedUpgrades.has('drone')) {
+        if (Math.abs(this.player.centerX - (this.robotLastHintX || this.player.centerX)) < 6) {
+          this.robotStuckTimer = (this.robotStuckTimer || 0) + dt;
+        } else {
+          this.robotStuckTimer = 0;
+          this.robotLastHintX = this.player.centerX;
+        }
+        if (this.robotStuckTimer > 7) {
+          this.robotStuckTimer = 0;
+          const hint = this.environmentState
+            ? `${this.environmentState.type?.replace('_', ' ').toUpperCase()}: activate the nearby mechanism or controlled route`
+            : 'Look for the nearest glowing switch or accessible exit';
+          this.showTemporaryBanner(`Robot Hint: ${hint}`, 2.4);
+        }
+      }
+
+      this.player.speedMultiplier = this.speedPowerTimer > 0 ? 1.45 : 1;
+      this.player.extraJumpPower = this.extraJumpPowerTimer > 0;
       this.player.update(
         dt,
         this.input,
@@ -7514,6 +8002,16 @@
         this.movingPlatforms.filter((mp) => !mp.controlled || mp.enabled),
         this.getActiveExtraSolids()
       );
+      const checkpointX = Math.floor(this.player.centerX / 320) * 320;
+      if (checkpointX >= 320 && checkpointX <= 960) {
+        const cp = { x: checkpointX, y: this.activeLevel.spawn.y };
+        if (this.checkpointSpawn.x !== cp.x) {
+          this.checkpointSpawn = cp;
+          this.progression.checkpoints[this.activeLevel.id] = cp;
+          this.progression.save();
+          this.showTemporaryBanner('Checkpoint Activated!', 1.2);
+        }
+      }
       this.updateBlocksAndPuzzles(dt);
 
       if (this.input.justPressed.gravityFlip) {
@@ -7675,6 +8173,10 @@
         )
       ) {
         this.showPrompt('AMBER ENERGY BARRIER — PRESS [F] / [SHIFT] TO SHIELD PASS');
+      } else if (this.environmentSwitch && Math.hypot(this.player.centerX - (this.environmentSwitch.x + this.environmentSwitch.w / 2), this.player.centerY - (this.environmentSwitch.y - this.environmentSwitch.h / 2)) <= 72) {
+        this.showPrompt('WIND SWITCH — PRESS [E] TO REVERSE WIND DIRECTION');
+      } else if (this.elevators.some((e) => Math.abs(this.player.centerX - (e.x + e.w / 2)) < 72 && Math.abs(this.player.feetY - e.y) < 80)) {
+        this.showPrompt('ELEVATOR — PRESS [E] TO CHANGE FLOORS');
       } else if (nearGear) {
         this.showPrompt(`${nearGear.label} — PRESS [F] GEAR CONTROL OR [E] TO ENGAGE`);
       } else if (nearRing) {
@@ -7705,8 +8207,27 @@
       const isFinalLevel = levelId >= LEVEL_CONFIGS.length;
       const runSeconds = this.elapsedSeconds;
 
+      const firstCompletion = !this.progression.rewardedLevels.has(levelId);
       this.progression.markCompleted(levelId, runSeconds, this.collectedCount);
-      this.progression.addCoins(25 + this.collectedCount * 5);
+      const target = this.activeLevel.targetCompletionSeconds || this.activeLevel.parTimeSeconds || 90;
+      const coinRatio = this.worldCoins.length ? this.worldCoins.filter((c) => c.collected).length / this.worldCoins.length : 1;
+      let stars = 1;
+      if (runSeconds <= target && this.hearts >= 2 && coinRatio >= 0.5) stars = 2;
+      if (runSeconds <= target * 0.75 && this.hearts === 3 && coinRatio >= 0.75) stars = 3;
+      const previousStars = Number(this.progression.starRatings[levelId] || 0);
+      this.progression.starRatings[levelId] = Math.max(previousStars, stars);
+      this.progression.save();
+      if (firstCompletion) {
+        this.progression.addCoins(25 + this.collectedCount * 5);
+        this.showTemporaryBanner(`Reward earned: ${25 + this.collectedCount * 5} Amber Coins`, 2.2);
+      }
+      if (runSeconds <= (this.activeLevel.targetCompletionSeconds || this.activeLevel.parTimeSeconds || 90)) {
+        if (!this.progression.rewardedTargetTimes.has(levelId)) {
+          this.progression.rewardedTargetTimes.add(levelId);
+          this.progression.addCoins(50);
+          this.showRewardNotice('Target time achieved: +50 Amber Coins');
+        }
+      }
       const par = this.activeLevel.parTimeSeconds || 90;
       const rank = runSeconds <= par * 0.75 ? 'Gold' : runSeconds <= par ? 'Silver' : 'Bronze';
       this.progression.timerRankings[levelId] = rank;
@@ -7892,6 +8413,49 @@
       for (const beam of this.hazardLasers) {
         this.cavern.renderHazardLaser(ctx, beam);
       }
+      if (this.environmentState) {
+        const env = this.environmentState;
+        const cfg = this.activeLevel.environment;
+        ctx.save();
+        if (cfg && cfg.type === 'rain' && env.rainActive) {
+          ctx.strokeStyle = 'rgba(103, 232, 249, 0.34)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i < 28; i++) {
+            const x = (i * 47 + env.clock * 90) % 1280;
+            const y = (i * 83 + env.clock * 260) % 720;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 18); ctx.stroke();
+          }
+        } else if (cfg && cfg.type === 'rising_water') {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.20)';
+          ctx.fillRect(0, env.waterY, 1280, 720 - env.waterY);
+          if (env.floatingObject) {
+            ctx.fillStyle = '#d6a25e';
+            ctx.fillRect(env.floatingObject.x, env.floatingObject.y, env.floatingObject.w, env.floatingObject.h);
+          }
+        } else if (cfg && cfg.type === 'wind') {
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.28)';
+          ctx.font = 'bold 12px Consolas';
+          ctx.fillText(env.windDirection > 0 ? 'WIND →' : 'WIND ←', 610, 68);
+        } else if (cfg && cfg.type === 'day_night') {
+          if (env.night) {
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.28)';
+            ctx.fillRect(0, 0, 1280, 720);
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 12px Consolas';
+            ctx.fillText('NIGHT — HIDDEN RELAY ACTIVE', 500, 70);
+          }
+        } else if (cfg && cfg.type === 'earthquake') {
+          if (env.warning) {
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.20)';
+            ctx.fillRect(0, 0, 1280, 720);
+            ctx.fillStyle = '#fecaca';
+            ctx.font = 'bold 14px Consolas';
+            ctx.textAlign = 'center';
+            ctx.fillText('EARTHQUAKE WARNING', 640, 90);
+          }
+        }
+        ctx.restore();
+      }
       this.renderGuardianBossWarnings(ctx);
       for (const bot of this.sentinels) {
         this.cavern.renderSentinel(ctx, bot);
@@ -7948,6 +8512,103 @@
       }
       for (const wave of this.abilityEffects) {
         this.cavern.renderAbilityWave(ctx, wave);
+      }
+
+      // Phase 18 world collectibles and mechanisms
+      for (const coin of this.worldCoins) {
+        if (coin.collected) continue;
+        ctx.save();
+        ctx.fillStyle = '#ffd166';
+        ctx.strokeStyle = '#fff7d6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y - 10, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (const elevator of this.elevators) {
+        ctx.save();
+        ctx.fillStyle = '#d6a25e';
+        ctx.fillRect(elevator.x, elevator.y, elevator.w, elevator.h);
+        ctx.restore();
+      }
+      if (this.underwaterZone) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.fillRect(this.underwaterZone.x, this.underwaterZone.y, this.underwaterZone.w, this.underwaterZone.h);
+        ctx.restore();
+      }
+      if (this.droneState && this.progression.ownedUpgrades.has('drone')) {
+        ctx.save();
+        ctx.fillStyle = this.droneState.active > 0 ? '#67e8f9' : '#d6a25e';
+        ctx.beginPath();
+        ctx.arc(this.droneState.x, this.droneState.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(this.droneState.x - 14, this.droneState.y - 2, 28, 4);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 8px Consolas';
+        ctx.fillText('ROBOT', this.droneState.x - 14, this.droneState.y - 12);
+        ctx.restore();
+      }
+
+      // Phase 17 generic puzzle objects
+      if (this.energyCore && (!this.energyCore.held || this.playerPolarity)) {
+        ctx.save();
+        ctx.fillStyle = '#67e8f9';
+        ctx.beginPath();
+        ctx.arc(this.energyCore.x + 14, this.energyCore.held ? this.player.y - 24 : this.energyCore.y - 14, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (this.cloneMechanism) {
+        ctx.save();
+        ctx.fillStyle = this.cloneMechanism.active ? '#52d18a' : '#d6a25e';
+        ctx.fillRect(this.cloneMechanism.x, this.cloneMechanism.y - this.cloneMechanism.h, this.cloneMechanism.w, this.cloneMechanism.h);
+        ctx.restore();
+      }
+      if (this.cloneCharacter) {
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = '#67e8f9';
+        ctx.beginPath();
+        ctx.arc(this.cloneCharacter.x, this.cloneCharacter.y - 22, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      for (const zone of this.magneticPolarityZones) {
+        ctx.save();
+        ctx.fillStyle = zone.polarity > 0 ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.18)';
+        ctx.fillRect(zone.x, zone.y - zone.h, zone.w, zone.h);
+        ctx.restore();
+      }
+      if (this.movingWall && !this.movingWall.open) {
+        ctx.save();
+        ctx.fillStyle = '#7a5228';
+        ctx.fillRect(this.movingWall.x, this.movingWall.y - this.movingWall.h, this.movingWall.w, this.movingWall.h);
+        ctx.restore();
+      }
+      if (this.hiddenPassage && !this.hiddenPassage.revealed) {
+        ctx.save();
+        ctx.fillStyle = '#4a3829';
+        ctx.fillRect(this.hiddenPassage.x, this.hiddenPassage.y - this.hiddenPassage.h, this.hiddenPassage.w, this.hiddenPassage.h);
+        ctx.restore();
+      }
+      for (const plate of this.pressurePlates) {
+        ctx.save();
+        ctx.fillStyle = plate.active ? '#52d18a' : '#d97706';
+        ctx.fillRect(plate.x, plate.y - plate.h, plate.w, plate.h);
+        ctx.restore();
+      }
+
+      for (const power of this.powerUps || []) {
+        if (power.active) continue;
+        ctx.save();
+        ctx.fillStyle = power.type === 'shield' ? '#67e8f9' : power.type === 'speed' ? '#facc15' : '#52d18a';
+        ctx.beginPath();
+        ctx.arc(power.x, power.y - 22, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       // 7. Pushable magnetic blocks
