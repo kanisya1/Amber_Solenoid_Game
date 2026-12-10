@@ -42,6 +42,10 @@
           <span class="stat-label">COINS</span>
           <span class="stat-value mono" id="hud-coins">0</span>
         </div>
+        <div class="hud-pill stat-pill" title="Active Power-Up">
+          <span class="stat-label">BOOST</span>
+          <span class="stat-value mono" id="hud-powerups">NONE</span>
+        </div>
         <div class="hud-pill stat-pill" title="Best Completion Time">
           <span class="stat-label">BEST</span>
           <span class="stat-value mono" id="hud-best-time">--:--</span>
@@ -122,6 +126,14 @@
             <span>HOW TO PLAY</span>
           </button>
           <div class="title-actions-row">
+          <button id="btn-special-modes" class="btn btn-ghost menu-btn" type="button">
+            <span class="btn-ornament" aria-hidden="true">◆</span>
+            <span>SPECIAL MODES</span>
+          </button>
+          <button id="btn-character-select" class="btn btn-ghost menu-btn" type="button">
+            <span class="btn-ornament" aria-hidden="true">◈</span>
+            <span>CHARACTER SELECTION</span>
+          </button>
             <button id="btn-shop" class="btn btn-ghost menu-btn" type="button">
               <span class="btn-ornament" aria-hidden="true">◆</span>
               <span>AMBER SHOP</span>
@@ -129,6 +141,10 @@
             <button id="btn-dashboard" class="btn btn-ghost menu-btn" type="button">
               <span class="btn-ornament" aria-hidden="true">◈</span>
               <span>PLAYER DASHBOARD</span>
+            </button>
+            <button id="btn-achievements" class="btn btn-ghost menu-btn" type="button">
+              <span class="btn-ornament" aria-hidden="true">★</span>
+              <span>ACHIEVEMENTS</span>
             </button>
             <button id="btn-settings" class="btn btn-ghost menu-btn" type="button">
               <span class="btn-ornament" aria-hidden="true">⚙</span>
@@ -239,6 +255,44 @@
         <div class="briefing-note">
           <strong>OBJECTIVE:</strong> Master 10 unique chambers—from Crystal Energy Collection, Laser Avoidance, Mirror Reflection &amp; Moving Lifts to Memory Runes, Stone Mazes, Gravity Inversion, and the Ancient Castle Citadel Finale!
         </div>
+      </div>
+    </section>
+
+    <!-- Special Game Modes -->
+    <section id="screen-special-modes" class="overlay-screen hidden" aria-label="Special Game Modes">
+      <div class="ornate-panel levels-panel">
+        <div class="panel-header">
+          <div><div class="eyebrow">EXTRA OPERATIONS</div><h2 class="panel-title">SPECIAL GAME MODES</h2></div>
+          <button id="btn-special-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
+        </div>
+        <div class="settings-list">
+          <button id="mode-time" class="btn btn-primary menu-btn" type="button">TIME CHALLENGE</button>
+          <button id="mode-survival" class="btn btn-secondary menu-btn" type="button">SURVIVAL CHALLENGE</button>
+          <button id="mode-treasure" class="btn btn-secondary menu-btn" type="button">TREASURE HUNT</button>
+          <button id="mode-boss-rush" class="btn btn-danger menu-btn" type="button">BOSS RUSH</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Character Selection -->
+    <section id="screen-character-select" class="overlay-screen hidden" aria-label="Character Selection">
+      <div class="ornate-panel settings-panel">
+        <div class="panel-header">
+          <div><div class="eyebrow">CUSTOM OPERATOR</div><h2 class="panel-title">CHARACTER SELECTION</h2></div>
+          <button id="btn-character-select-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
+        </div>
+        <div id="character-select-grid" class="settings-list"></div>
+      </div>
+    </section>
+
+    <!-- Achievements -->
+    <section id="screen-achievements" class="overlay-screen hidden" aria-label="Achievements">
+      <div class="ornate-panel settings-panel">
+        <div class="panel-header">
+          <div><div class="eyebrow">OPERATOR RECORDS</div><h2 class="panel-title">ACHIEVEMENTS</h2></div>
+          <button id="btn-achievements-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
+        </div>
+        <div id="achievement-list" class="settings-list"></div>
       </div>
     </section>
 
@@ -457,6 +511,20 @@
         <div class="modal-actions-row">
           <button id="btn-exit-cancel" class="btn btn-ghost" type="button">Cancel</button>
           <button id="btn-exit-confirm" class="btn btn-primary" type="button">Yes, Return</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level 6 Route Selection -->
+    <section id="route-selection-overlay" class="route-selection-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="route-selection-title">
+      <div class="route-selection-panel">
+        <div class="eyebrow">ROUTE CONTROL // CHAMBER 06</div>
+        <h2 id="route-selection-title">SELECT A ROUTE</h2>
+        <p>Choose one route. Route C is isolated from the robot patrol area.</p>
+        <div class="route-choice-grid" role="radiogroup" aria-label="Level 6 route">
+          <button class="route-choice" type="button" data-route="A" aria-label="Select Route A"><strong>ROUTE A</strong><span>Lift Bridge</span></button>
+          <button class="route-choice" type="button" data-route="B" aria-label="Select Route B"><strong>ROUTE B</strong><span>Node Relay</span></button>
+          <button class="route-choice" type="button" data-route="C" aria-label="Select Route C"><strong>ROUTE C</strong><span>Guardian Shortcut</span></button>
         </div>
       </div>
     </section>

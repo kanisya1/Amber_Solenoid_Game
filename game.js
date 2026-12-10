@@ -43,6 +43,9 @@
     CREDITS: 'CREDITS',
     SHOP: 'SHOP',
     DASHBOARD: 'DASHBOARD',
+    SPECIAL_MODES: 'SPECIAL_MODES',
+    ACHIEVEMENTS: 'ACHIEVEMENTS',
+    CHARACTER_SELECT: 'CHARACTER_SELECT',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
     EXIT_CONFIRM: 'EXIT_CONFIRM',
@@ -1289,6 +1292,14 @@
       this.collectedCrystals = {};
       this.ownedCharacters = new Set(['original']);
       this.equippedCharacter = 'original';
+      this.modeRecords = {};
+      this.modeRewards = new Set();
+      this.optionalChallenges = {};
+      this.secretCollectibles = new Set();
+      this.modeRecords = {};
+      this.modeRewards = new Set();
+      this.optionalChallenges = {};
+      this.secretCollectibles = new Set();
       this.defeatedBosses = new Set();
       this.achievements = new Set();
       this.coins = 0;
@@ -1403,6 +1414,10 @@
             this.ownedCharacters.has(parsed.equippedCharacter)
               ? parsed.equippedCharacter
               : 'original';
+          this.modeRecords = parsed.modeRecords && typeof parsed.modeRecords === 'object' ? parsed.modeRecords : {};
+          this.modeRewards = new Set(Array.isArray(parsed.modeRewards) ? parsed.modeRewards : []);
+          this.optionalChallenges = parsed.optionalChallenges && typeof parsed.optionalChallenges === 'object' ? parsed.optionalChallenges : {};
+          this.secretCollectibles = new Set(Array.isArray(parsed.secretCollectibles) ? parsed.secretCollectibles : []);
           this.starRatings = parsed.starRatings && typeof parsed.starRatings === 'object' ? parsed.starRatings : {};
           this.checkpoints = parsed.checkpoints && typeof parsed.checkpoints === 'object' ? parsed.checkpoints : {};
           this.collectedWorldCoins = new Set(Array.isArray(parsed.collectedWorldCoins) ? parsed.collectedWorldCoins : []);
@@ -1462,6 +1477,10 @@
             equippedAccessory: this.equippedAccessory,
             ownedCharacters: Array.from(this.ownedCharacters),
             equippedCharacter: this.equippedCharacter,
+            modeRecords: this.modeRecords,
+            modeRewards: Array.from(this.modeRewards),
+            optionalChallenges: this.optionalChallenges,
+            secretCollectibles: Array.from(this.secretCollectibles),
             achievements: Array.from(this.achievements)
           })
         );
@@ -1522,6 +1541,10 @@
 
     markCompleted(levelId, elapsedSeconds = null, crystalsCollected = 0) {
       this.completedLevels.add(levelId);
+      if (this.completedLevels.size >= 5 && !this.achievements.has('normal-5')) {
+        this.achievements.add('normal-5');
+        this.coins += 100;
+      }
       if (levelId === 10 && !this.achievements.has('all-normal')) {
         this.achievements.add('all-normal');
         this.coins += 300;
@@ -4576,11 +4599,29 @@
       this.shieldPowerTimer = 0;
       this.speedPowerTimer = 0;
       this.extraJumpPowerTimer = 0;
+      this.timeoutTriggered = false;
+      this.level6RouteSelected = null;
+      this.routeSelectionOpen = false;
+      this.countdownRemaining = this.specialMode
+        ? null
+        : (levelConfig.targetCompletionSeconds || levelConfig.parTimeSeconds || null);
+      this.level6RouteSelected = null;
+      this.routeSelectionOpen = false;
+      this.timeoutTriggered = false;
       this.environmentState = null;
       this.countdownRemaining = null;
       this.environmentSwitch = null;
       this.elapsedSeconds = 0;
       this.timerIntervalId = null;
+      this.specialMode = null;
+      this.specialModeState = null;
+      this.shieldPowerTimer = 0;
+      this.speedPowerTimer = 0;
+      this.extraJumpPowerTimer = 0;
+      this.timeoutTriggered = false;
+      this.level6RouteSelected = null;
+      this.routeSelectionOpen = false;
+      this.countdownRemaining = null;
       this.lastFrameTime = performance.now();
       this.rafId = null;
       this.timerChallengeInterval = null;
@@ -4619,6 +4660,9 @@
             this.state === GAME_STATES.CREDITS
             || this.state === GAME_STATES.SHOP
             || this.state === GAME_STATES.DASHBOARD
+            || this.state === GAME_STATES.SPECIAL_MODES
+            || this.state === GAME_STATES.ACHIEVEMENTS
+            || this.state === GAME_STATES.CHARACTER_SELECT
             || this.state === GAME_STATES.SHOP
           ) {
             this.sound.playClick();
@@ -4639,6 +4683,8 @@
         hudBestTime: document.getElementById('hud-best-time'),
         hudHearts: document.getElementById('hud-hearts'),
         hudCoins: document.getElementById('hud-coins'),
+        routeOverlay: document.getElementById('route-selection-overlay'),
+        hudPowerups: document.getElementById('hud-powerups'),
         titleProgressBadge: document.getElementById('title-progress-badge'),
         pauseChamberLabel: document.getElementById('pause-chamber-label'),
         solenoidInstruction: document.getElementById('solenoid-instruction'),
@@ -4663,6 +4709,9 @@
         screenCredits: document.getElementById('screen-credits'),
         screenShop: document.getElementById('screen-shop'),
         screenDashboard: document.getElementById('screen-dashboard'),
+        screenSpecialModes: document.getElementById('screen-special-modes'),
+        screenAchievements: document.getElementById('screen-achievements'),
+        screenCharacterSelect: document.getElementById('screen-character-select'),
         screenPause: document.getElementById('screen-pause'),
         screenExitConfirm: document.getElementById('screen-exit-confirm'),
         btnExitConfirm: document.getElementById('btn-exit-confirm'),
@@ -4788,6 +4837,59 @@
           window.close();
         });
       }
+
+      const btnSpecialModes = document.getElementById('btn-special-modes');
+      if (btnSpecialModes) {
+        btnSpecialModes.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnSpecialModes);
+          this.setState(GAME_STATES.SPECIAL_MODES);
+        });
+      }
+      for (const [id, mode] of [
+        ['mode-time','time'],
+        ['mode-survival','survival'],
+        ['mode-treasure','treasure'],
+        ['mode-boss-rush','boss-rush']
+      ]) {
+        const button = document.getElementById(id);
+        if (button) button.addEventListener('click', () => {
+          this.triggerButtonFeedback(button);
+          this.startSpecialMode(mode);
+        });
+      }
+      const specialBack = document.getElementById('btn-special-back');
+      if (specialBack) specialBack.addEventListener('click', () => {
+        this.triggerButtonFeedback(specialBack);
+        this.setState(GAME_STATES.TITLE);
+      });
+
+      const btnAchievements = document.getElementById('btn-achievements');
+      if (btnAchievements) {
+        btnAchievements.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnAchievements);
+          this.renderAchievements();
+          this.setState(GAME_STATES.ACHIEVEMENTS);
+        });
+      }
+      const achievementsBack = document.getElementById('btn-achievements-back');
+      if (achievementsBack) achievementsBack.addEventListener('click', () => {
+        this.triggerButtonFeedback(achievementsBack);
+        this.setState(GAME_STATES.TITLE);
+      });
+
+      const btnCharacterSelect = document.getElementById('btn-character-select');
+      if (btnCharacterSelect) {
+        btnCharacterSelect.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnCharacterSelect);
+          this.renderCharacterSelection();
+          this.setState(GAME_STATES.CHARACTER_SELECT);
+        });
+      }
+      const characterBack = document.getElementById('btn-character-select-back');
+      if (characterBack) characterBack.addEventListener('click', () => {
+        this.triggerButtonFeedback(characterBack);
+        this.setState(GAME_STATES.TITLE);
+      });
 
       // Back to Main Menu Buttons
       const backBindings = [
@@ -4951,7 +5053,8 @@
       const btnPauseRestart = document.getElementById('btn-pause-restart');
       btnPauseRestart.addEventListener('click', () => {
         this.triggerButtonFeedback(btnPauseRestart);
-        this.startChamber(this.activeLevel.id);
+        if (this.specialMode) this.startSpecialMode(this.specialMode);
+        else this.startChamber(this.activeLevel.id);
       });
 
       const btnPauseLevels = document.getElementById('btn-pause-levels');
@@ -4972,7 +5075,8 @@
       const btnReplay = document.getElementById('btn-replay');
       btnReplay.addEventListener('click', () => {
         this.triggerButtonFeedback(btnReplay);
-        this.startChamber(this.activeLevel.id);
+        if (this.specialMode) this.startSpecialMode(this.specialMode);
+        else this.startChamber(this.activeLevel.id);
       });
 
       this.dom.btnNextLevel.addEventListener('click', () => {
@@ -4985,7 +5089,8 @@
 
       this.dom.btnPlayAgain.addEventListener('click', () => {
         this.triggerButtonFeedback(this.dom.btnPlayAgain);
-        this.startChamber(1);
+        if (this.specialMode) this.startSpecialMode(this.specialMode);
+        else this.startChamber(1);
       });
 
       const btnCompleteLevels = document.getElementById('btn-complete-levels');
@@ -5616,6 +5721,8 @@
       this.solenoidDevice = null;
       this.powerSwitch = null;
       this.puzzleSolved = false;
+      this.specialMode = null;
+      this.specialModeState = null;
       this.player.gravityDir = 1;
       this.elapsedSeconds = 0;
       this.dom.puzzleBanner.textContent = '';
@@ -5691,6 +5798,167 @@
       this.setState(GAME_STATES.PLAYING);
     }
 
+    startSpecialMode(mode) {
+      this.specialMode = mode;
+      const common = {
+        id: 100,
+        code: 'EXTRA',
+        name: mode === 'time' ? 'Time Challenge' : mode === 'survival' ? 'Survival Challenge' : mode === 'treasure' ? 'Treasure Hunt' : 'Boss Rush',
+        puzzleType: 'special',
+        crystalTarget: mode === 'time' ? 3 : 0,
+        implemented: true,
+        abilityName: 'MODE ABILITY (F)',
+        spawn: { x: 120, y: 620 },
+        gate: { x: 1180, y: 620 },
+        door: { x: 1080, y: 620, w: 28, h: 112 },
+        platforms: [
+          { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+          { x: 280, y: 500, w: 150, h: 24, style: 'ledge', pillar: true },
+          { x: 560, y: 430, w: 150, h: 24, style: 'ledge', pillar: true },
+          { x: 840, y: 500, w: 150, h: 24, style: 'ledge', pillar: true }
+        ],
+        blocks: [],
+        crystals: mode === 'time' ? [
+          { id: 'TIME1', x: 340, y: 500, scale: 1 },
+          { id: 'TIME2', x: 635, y: 430, scale: 1 },
+          { id: 'TIME3', x: 915, y: 500, scale: 1 }
+        ] : [],
+        worldCoins: mode === 'treasure' ? [
+          { id: 'TR1', x: 180, y: 520, value: 25 },
+          { id: 'TR2', x: 350, y: 480, value: 25 },
+          { id: 'TR3', x: 620, y: 410, value: 25 },
+          { id: 'TR4', x: 900, y: 480, value: 25 },
+          { id: 'TR5', x: 1050, y: 520, value: 25 },
+          { id: 'TR6', x: 1125, y: 420, value: 25 }
+        ] : [],
+        sentinels: [],
+        gears: [],
+        solenoids: [],
+        pistons: [],
+        lanterns: [],
+        conduits: [],
+        hazards: [],
+        parTimeSeconds: mode === 'time' ? 60 : mode === 'survival' ? 60 : mode === 'treasure' ? 90 : 180
+      };
+      if (mode === 'survival') {
+        common.sentinels = [
+          { id: 'SUR1', type: 'guard', label: 'Hunter', x: 520, homeX: 520, y: 620, w: 34, h: 44, minX: 280, maxX: 900, speed: 75, chaseSpeed: 115, detectRange: 180, dir: 1 },
+          { id: 'SUR2', type: 'patrol', label: 'Drone', x: 820, y: 620, w: 32, h: 42, minX: 650, maxX: 1080, speed: 95, dir: -1 }
+        ];
+      }
+      if (mode === 'boss-rush') {
+        const first = LEVEL_CONFIGS.find((l) => l.id === 11);
+        common.sentinels = first.sentinels.map((bot) => ({ ...bot }));
+        common.puzzleType = 'special-boss-rush';
+      }
+      this.specialModeState = {
+        remaining: mode === 'time' ? 60 : mode === 'survival' ? 60 : mode === 'treasure' ? 90 : 180,
+        survived: 0,
+        bossIndex: 11,
+        complete: false
+      };
+      this.loadChamber(common);
+      this.setState(GAME_STATES.PLAYING);
+    }
+
+    updateSpecialMode(dt) {
+      if (!this.specialMode || !this.specialModeState || this.specialModeState.complete) return;
+      const state = this.specialModeState;
+      if (this.specialMode !== 'survival') {
+        state.remaining = Math.max(0, state.remaining - dt);
+        this.countdownRemaining = state.remaining;
+        if (state.remaining <= 0) {
+          state.remaining = 0;
+            this.stopTimer();
+            this.dom.completeEyebrow.textContent = 'SPECIAL MODE';
+            this.dom.completeTitle.textContent = 'Time Expired';
+            this.dom.completeCopy.textContent = 'The challenge ended. Retry when ready.';
+            this.dom.completeTime.textContent = formatTime(this.elapsedSeconds);
+            this.dom.completeBestTime.textContent = '--:--';
+            this.dom.completeCrystals.textContent = 'No reward — objective not completed';
+            this.dom.completeCode.textContent = this.specialMode.toUpperCase();
+            this.dom.btnNextLevel.classList.add('hidden');
+            this.dom.btnPlayAgain.classList.remove('hidden');
+            state.complete = true;
+            this.setState(GAME_STATES.CHAMBER_COMPLETE);
+          return;
+        }
+      } else {
+        state.survived += dt;
+        if (state.survived >= 60) {
+          this.specialModeState.complete = true;
+          this.completeSpecialMode(true);
+          return;
+        }
+      }
+      if (this.specialMode === 'time' && this.collectedCount >= this.activeLevel.crystalTarget) {
+        this.specialModeState.complete = true;
+        this.completeSpecialMode(true);
+      } else if (this.specialMode === 'treasure' &&
+        this.worldCoins.length > 0 &&
+        this.worldCoins.every((coin) => coin.collected)) {
+        this.specialModeState.complete = true;
+        this.completeSpecialMode(true);
+      } else if (this.specialMode === 'boss-rush') {
+        const alive = this.sentinels.filter((bot) => bot.type === 'guardian' && !bot.defeated);
+        if (alive.length === 0) {
+          if (state.bossIndex >= 13) {
+            this.specialModeState.complete = true;
+            this.completeSpecialMode(true);
+          } else {
+            state.bossIndex += 1;
+            const next = LEVEL_CONFIGS.find((l) => l.id === state.bossIndex);
+            if (next) {
+              this.sentinels = next.sentinels.map((bot) => ({
+                ...bot,
+                homeX: bot.homeX || bot.x,
+                hp: bot.hp,
+                maxHp: bot.maxHp,
+                defeated: false,
+                hitTimer: 0,
+                stunTimer: 0,
+                shielded: false,
+                pinLockTimer: 0
+              }));
+              this.showTemporaryBanner(`Boss Rush: ${next.name} incoming!`, 2.2);
+            }
+          }
+        }
+      }
+    }
+
+    completeSpecialMode(success) {
+      if (!success) return;
+      this.stopTimer();
+      const mode = this.specialMode;
+      const recordKey = mode;
+      const state = this.specialModeState;
+      const timeUsed = mode === 'survival' ? 60 : (this.activeLevel.parTimeSeconds || 90) - state.remaining;
+      const current = this.progression.modeRecords[recordKey];
+      const record = current || { bestTime: null, completions: 0 };
+      record.completions = (record.completions || 0) + 1;
+      if (mode !== 'survival' && (record.bestTime === null || timeUsed < record.bestTime)) record.bestTime = timeUsed;
+      if (mode === 'survival' && (!record.bestTime || state.survived > record.bestTime)) record.bestTime = state.survived;
+      this.progression.modeRecords[recordKey] = record;
+      if (!this.progression.modeRewards.has(recordKey)) {
+        this.progression.modeRewards.add(recordKey);
+        this.progression.addCoins(mode === 'boss-rush' ? 500 : mode === 'treasure' ? 300 : 150);
+        this.showRewardNotice(`${mode === 'boss-rush' ? 'Boss Rush' : mode} reward: coins earned`);
+      }
+      this.progression.save();
+      this.dom.completeEyebrow.textContent = 'SPECIAL MODE COMPLETE';
+      this.dom.completeTitle.textContent = mode === 'boss-rush' ? 'Boss Rush Cleared!' : 'Challenge Complete!';
+      this.dom.completeCopy.textContent = mode === 'survival' ? 'You survived the full encounter.' : 'The special objective was completed.';
+      this.dom.completeTime.textContent = formatTime(Math.max(0, timeUsed));
+      this.dom.completeBestTime.textContent = record.bestTime !== null ? formatTime(record.bestTime) : '--:--';
+      this.dom.completeCrystals.textContent = 'Challenge Reward Saved';
+      this.dom.completeCode.textContent = mode.toUpperCase();
+      this.dom.btnNextLevel.classList.add('hidden');
+      this.dom.btnPlayAgain.classList.remove('hidden');
+      this.puzzleSolved = true;
+      this.setState(GAME_STATES.CHAMBER_COMPLETE);
+    }
+
     startLoop() {
       if (this.rafId !== null) return;
       this.lastFrameTime = performance.now();
@@ -5722,7 +5990,79 @@
         <div class="setting-row"><div class="setting-info"><h3>STAR ACHIEVEMENTS</h3><p>${stars} stars earned</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>BOSS ACHIEVEMENTS</h3><p>${Array.from(p.achievements).join(', ') || 'None yet'}</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>CHARACTER</h3><p>${p.equippedCharacter || 'original'}</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>DAILY STREAK</h3><p>${p.loginStreak}/7 days • ${p.trophyStreak ? 'Streak Trophy Earned' : 'Streak Trophy Locked'}</p></div></div>`;
+        <div class="setting-row"><div class="setting-info"><h3>DAILY STREAK</h3><p>${p.loginStreak}/7 days • ${p.trophyStreak ? 'Streak Trophy Earned' : 'Streak Trophy Locked'}</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>CHARACTER COLLECTION</h3><p>${p.ownedCharacters.size}/9 unlocked</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>SPECIAL MODES</h3><p>${Object.keys(p.modeRecords).length}/4 modes played</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>OPTIONAL CHALLENGES</h3><p>${Object.keys(p.optionalChallenges).length} completed</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>SECRET COLLECTIBLES</h3><p>${p.secretCollectibles.size} discovered</p></div></div>`;
+    }
+
+    renderAchievements() {
+      const p = this.progression;
+      const list = document.getElementById('achievement-list');
+      if (!list) return;
+      const achievements = [
+        ['normal-5', 'Trailblazer', 'Complete 5 normal levels'],
+        ['all-normal', 'Cavern Master', 'Complete all 10 normal levels'],
+        ['boss-11', 'Titan Breaker', 'Defeat Shadow Titan'],
+        ['boss-12', 'Inferno Survivor', 'Defeat Inferno Machine'],
+        ['boss-13', 'Amber Champion', 'Defeat Amber Overlord'],
+        ['coin-collector', 'Coin Collector', 'Collect 100 amber coins'],
+        ['secret-finder', 'Secret Finder', 'Discover 5 secret collectibles']
+      ];
+      list.innerHTML = achievements.map(([id, title, description]) => {
+        const unlocked = p.achievements.has(id) ||
+          (id === 'normal-5' && p.completedLevels.size >= 5) ||
+          (id === 'coin-collector' && p.coins >= 100) ||
+          (id === 'secret-finder' && p.secretCollectibles.size >= 5);
+        return `<div class="setting-row"><div class="setting-info"><h3>${unlocked ? '✓ ' : '◇ '}${title}</h3><p>${description} • ${unlocked ? 'UNLOCKED' : 'LOCKED'}</p></div></div>`;
+      }).join('');
+    }
+
+    renderCharacterSelection() {
+      const p = this.progression;
+      const grid = document.getElementById('character-select-grid');
+      if (!grid) return;
+      const characters = [
+        ['original','Original Hero',0],
+        ['soldier','Soldier',180],
+        ['police','Police Officer',220],
+        ['ninja','Ninja',260],
+        ['explorer','Explorer',200],
+        ['knight','Royal Knight',300],
+        ['ranger','Space Ranger',340],
+        ['adventurer','Adventurer',240],
+        ['amber-warrior','Special Amber Warrior',450]
+      ];
+      grid.innerHTML = characters.map(([id,label,price]) => {
+        const owned = p.ownedCharacters.has(id);
+        const equipped = p.equippedCharacter === id;
+        return `<div class="setting-row character-shop-row" data-character-preview="${id}">
+          <canvas class="character-preview" width="72" height="72" aria-label="${label} preview"></canvas>
+          <div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
+          <button class="btn btn-secondary btn-sm" data-character-select="${id}" data-price="${price}" ${owned && equipped ? 'disabled' : ''}>${owned ? 'EQUIP' : 'BUY'}</button>
+        </div>`;
+      }).join('');
+      grid.querySelectorAll('[data-character-select]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = button.dataset.characterSelect;
+          const price = Number(button.dataset.price);
+          if (p.ownedCharacters.has(id)) {
+            p.equippedCharacter = id;
+            p.save();
+          } else if (p.spendCoins(price)) {
+            p.ownedCharacters.add(id);
+            p.equippedCharacter = id;
+            p.save();
+          }
+          if (this.player) this.player.characterStyle = p.equippedCharacter;
+          this.renderCharacterSelection();
+        });
+      });
+      grid.querySelectorAll('[data-character-preview]').forEach((row) => {
+        const canvas = row.querySelector('canvas');
+        if (canvas) this.drawCharacterPreview(canvas, row.dataset.characterPreview);
+      });
     }
 
     stopLoop() {
@@ -5888,6 +6228,9 @@
       this.dom.screenCredits.classList.toggle('hidden', newState !== GAME_STATES.CREDITS);
       if (this.dom.screenShop) this.dom.screenShop.classList.toggle('hidden', newState !== GAME_STATES.SHOP);
       if (this.dom.screenDashboard) this.dom.screenDashboard.classList.toggle('hidden', newState !== GAME_STATES.DASHBOARD);
+      this.dom.screenSpecialModes.classList.toggle('hidden', newState !== GAME_STATES.SPECIAL_MODES);
+      this.dom.screenAchievements.classList.toggle('hidden', newState !== GAME_STATES.ACHIEVEMENTS);
+      this.dom.screenCharacterSelect.classList.toggle('hidden', newState !== GAME_STATES.CHARACTER_SELECT);
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
       this.dom.screenExitConfirm.classList.toggle('hidden', newState !== GAME_STATES.EXIT_CONFIRM);
       this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
@@ -6142,14 +6485,29 @@
             ? 'Pull Gate, Disable Barriers & Defeat Golem'
             : 'Claim 3 Keys & Defeat Crystal Golem',
         gravity: `Polarity Pylons & ${this.activeLevel.crystalTarget} Cores`,
-        castle_finale: '3 Seals, Mirror & Solenoid'
+        castle_finale: '3 Seals, Mirror & Solenoid',
+        special: this.specialMode === 'time' ? 'Collect 3 crystals before time expires' :
+          this.specialMode === 'survival' ? 'Survive the enemy encounter' :
+          this.specialMode === 'treasure' ? 'Collect all 6 hidden treasures' : 'Complete the special objective',
+        'special-boss-rush': 'Defeat all three bosses in sequence'
       };
       if (this.dom.hudObjective) {
         this.dom.hudObjective.textContent = this.puzzleSolved
           ? 'Enter Exit Gate!'
           : objectiveTextMap[pt] || 'Unlock Exit Door';
       }
-      if (pt === 'laser') {
+      if (this.specialMode) {
+        if (this.specialMode === 'survival') {
+          this.dom.hudCrystals.textContent = `Survived: ${Math.floor(this.specialModeState.survived || 0)} / 60s`;
+        } else if (this.specialMode === 'treasure') {
+          const found = this.worldCoins.filter((coin) => coin.collected).length;
+          this.dom.hudCrystals.textContent = `Treasures: ${found}/${this.worldCoins.length}`;
+        } else if (this.specialMode === 'boss-rush') {
+          this.dom.hudCrystals.textContent = `Boss: ${this.specialModeState.bossIndex}/13`;
+        } else {
+          this.dom.hudCrystals.textContent = `Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
+        }
+      } else if (pt === 'laser') {
         if (this.ringPuzzle) {
           const rDone = this.ringPuzzle.rings.filter((r) => Math.round(r.angleDeg) % 360 === 0).length;
           this.dom.hudCrystals.textContent = this.laserSolved
@@ -6979,6 +7337,7 @@
           const coinKey = `${this.activeLevel.id}:${coin.id}`;
           if (!this.progression.collectedWorldCoins.has(coinKey)) {
             this.progression.collectedWorldCoins.add(coinKey);
+            if (coin.hidden || coin.id.includes('SECRET')) this.progression.secretCollectibles.add(coinKey);
             this.progression.addCoins(coin.value || 10);
             this.showRewardNotice(`+${coin.value || 10} Amber Coins — coin collected`);
           }
@@ -8084,7 +8443,8 @@
         CONFIG.GATE_INTERACT_RADIUS;
       if (nearGate && this.gateEnergized) {
         this.sound.playGateActivate();
-        this.completeChamber();
+        if (this.specialMode) this.completeSpecialMode(true);
+        else this.completeChamber();
         return;
       }
 
@@ -8404,7 +8764,7 @@
         if (this.robotStuckTimer > 7) {
           this.robotStuckTimer = 0;
           const hint = this.environmentState
-            ? `${this.environmentState.type?.replace('_', ' ').toUpperCase()}: activate the nearby mechanism or controlled route`
+            ? `${(this.environmentState.type || 'CHALLENGE').replace('_', ' ').toUpperCase()}: activate the nearby mechanism or controlled route`
             : 'Look for the nearest glowing switch or accessible exit';
           this.showTemporaryBanner(`Robot Hint: ${hint}`, 2.4);
         }
@@ -8434,6 +8794,10 @@
         }
       }
       this.updateBlocksAndPuzzles(dt);
+
+      if (this.specialMode) {
+        this.updateSpecialMode(dt);
+      }
 
       if (this.input.justPressed.gravityFlip) {
         if (this.flipPlayerGravity(false)) {
@@ -8471,7 +8835,8 @@
         Math.abs(this.player.feetY - gate.y) <= 28
       ) {
         this.sound.playGateActivate();
-        this.completeChamber();
+        if (this.specialMode) this.completeSpecialMode(true);
+        else this.completeChamber();
         return;
       }
 
