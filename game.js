@@ -165,6 +165,11 @@
         ]
       },
       blocks: [],
+      worldCoins: [
+        { id: 'L2C1', x: 315, y: 432, value: 15 },
+        { id: 'L2C2', x: 595, y: 480, value: 15 },
+        { id: 'L2-SECRET', x: 145, y: 525, value: 30, hidden: true }
+      ],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 90, y: 525, w: 115, h: 26, style: 'ledge', pillar: false },
@@ -311,6 +316,11 @@
         ]
       },
       blocks: [],
+      worldCoins: [
+        { id: 'L4C1', x: 225, y: 520, value: 15 },
+        { id: 'L4-SECRET', x: 1030, y: 420, value: 35, hidden: true },
+        { id: 'L4C3', x: 1090, y: 520, value: 15 }
+      ],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 165, y: 520, w: 125, h: 26, style: 'ledge', pillar: false },
@@ -453,6 +463,11 @@
         { id: 'G6', type: 'guard', label: 'Guard', x: 960, homeX: 960, y: 620, w: 32, h: 42, minX: 830, maxX: 1030, speed: 46, chaseSpeed: 74, detectRange: 125, dir: -1 }
       ],
       blocks: [{ id: 'B1', x: 705, y: 620, w: 44, h: 44 }],
+      worldCoins: [
+        { id: 'L6C1', x: 255, y: 528, value: 15 },
+        { id: 'L6C2', x: 530, y: 510, value: 15 },
+        { id: 'L6-SECRET', x: 940, y: 410, value: 35, hidden: true }
+      ],
       energyCore: { id: 'EC6', x: 220, y: 528, w: 28, h: 28, placed: false },
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
@@ -620,6 +635,11 @@
         { id: 'CG8', type: 'guardian', label: 'Crystal Golem', x: 680, y: 620, w: 46, h: 52, minX: 625, maxX: 995, speed: 48, dir: 1, maxHp: 3, hp: 3 }
       ],
       blocks: [],
+      worldCoins: [
+        { id: 'L8C1', x: 265, y: 455, value: 15 },
+        { id: 'L8-SECRET', x: 510, y: 285, value: 40, hidden: true },
+        { id: 'L8C3', x: 890, y: 455, value: 20 }
+      ],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 95, y: 535, w: 95, h: 24, style: 'ledge', pillar: false },
@@ -697,6 +717,10 @@
       blocks: [
         { id: 'GB1', x: 765, y: 620, w: 42, h: 42, gravityLinked: true },
         { id: 'GB2', x: 185, y: 620, w: 40, h: 40, gravityLinked: true }
+      ],
+      worldCoins: [
+        { id: 'L9C1', x: 355, y: 100, value: 20 },
+        { id: 'L9-SECRET', x: 840, y: 100, value: 45, hidden: true }
       ],
       platforms: [
         { x: 0, y: 620, w: 360, h: 100, style: 'bedrock' },
@@ -781,6 +805,15 @@
         ]
       },
       blocks: [{ id: 'B1', x: 560, y: 620, w: 44, h: 44 }],
+      powerUps: [
+        { id: 'PU10-jump', type: 'jump', x: 225, y: 525, duration: 10 },
+        { id: 'PU10-shield', type: 'shield', x: 675, y: 375, duration: 8 }
+      ],
+      worldCoins: [
+        { id: 'L10C1', x: 245, y: 525, value: 20 },
+        { id: 'L10-SECRET', x: 650, y: 375, value: 50, hidden: true },
+        { id: 'L10C3', x: 960, y: 440, value: 25 }
+      ],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 175, y: 525, w: 120, h: 26, style: 'ledge', pillar: false },
@@ -837,6 +870,14 @@
       sentinels: [
         { id: 'SHADOW_TITAN', type: 'guardian', label: 'SHADOW TITAN', x: 930, y: 620, w: 82, h: 96, minX: 760, maxX: 1060, speed: 55, dir: -1, maxHp: 9, hp: 9 }
       ],
+      powerUps: [
+        { id: 'PU11-jump', type: 'jump', x: 390, y: 500, duration: 10, respawn: 14 },
+        { id: 'PU11-shield', type: 'shield', x: 820, y: 500, duration: 8, respawn: 14 }
+      ],
+      worldCoins: [
+        { id: 'L11C1', x: 365, y: 500, value: 25 },
+        { id: 'L11C2', x: 795, y: 500, value: 25 }
+      ],
       hazards: [{ x: 430, y: 685, w: 250, h: 35, label: 'Shadow Void!' }],
       blocks: [],
       crystals: [],
@@ -880,6 +921,14 @@
         { id: 'IF1', x1: 450, y1: 620, x2: 450, y2: 300, cycle: 3.2, onTime: 1.2, phase: 0 },
         { id: 'IF2', x1: 650, y1: 620, x2: 650, y2: 300, cycle: 3.2, onTime: 1.2, phase: 1.6 }
       ],
+      powerUps: [
+        { id: 'PU12-speed', type: 'speed', x: 340, y: 510, duration: 9, respawn: 14 },
+        { id: 'PU12-shield', type: 'shield', x: 880, y: 510, duration: 8, respawn: 14 }
+      ],
+      worldCoins: [
+        { id: 'L12C1', x: 385, y: 510, value: 30 },
+        { id: 'L12C2', x: 850, y: 510, value: 30 }
+      ],
       hazards: [{ x: 390, y: 685, w: 430, h: 35, label: 'Molten Floor!' }],
       blocks: [],
       crystals: [],
@@ -919,6 +968,15 @@
       ],
       ringPuzzle: null,
       gearUnits: [],
+      powerUps: [
+        { id: 'PU13-jump', type: 'jump', x: 550, y: 430, duration: 10, respawn: 14 },
+        { id: 'PU13-shield', type: 'shield', x: 1000, y: 430, duration: 8, respawn: 14 }
+      ],
+      worldCoins: [
+        { id: 'L13C1', x: 320, y: 500, value: 35 },
+        { id: 'L13C2', x: 550, y: 430, value: 35 },
+        { id: 'L13-SECRET', x: 1000, y: 430, value: 60, hidden: true }
+      ],
       hazards: [{ x: 350, y: 685, w: 500, h: 35, label: 'Amber Flames!' }],
       movingPlatforms: [
         { id: 'OVERLORD_LIFT', x: 360, y: 560, w: 100, h: 22, axis: 'y', min: 430, max: 560, speed: 75, dir: 1 }
@@ -1617,6 +1675,25 @@
       this.claimedShieldRewards = new Set();
       this.ownedUpgrades = new Set();
       this.ownedOutfits = new Set();
+      this.ownedHairstyles = new Set();
+      this.ownedAccessories = new Set();
+      this.ownedCharacters = new Set(['original']);
+      this.equippedCharacter = 'original';
+      this.equippedOutfit = 'outfit-default';
+      this.equippedHairstyle = null;
+      this.equippedAccessory = null;
+      this.modeRecords = {};
+      this.modeRewards = new Set();
+      this.optionalChallenges = {};
+      this.secretCollectibles = new Set();
+      this.starRatings = {};
+      this.checkpoints = {};
+      this.collectedWorldCoins = new Set();
+      this.dailyHistory = {};
+      this.achievements = new Set();
+      this.rewardedLevels = new Set();
+      this.rewardedBosses = new Set();
+      this.rewardedTargetTimes = new Set();
       this.ancientKeys = new Set();
       this.completedMissions = new Set();
       this.miniGameWins = {};
@@ -1624,8 +1701,6 @@
       this.lastDailyClaim = '';
       this.loginStreak = 0;
       this.trophyStreak = false;
-      this.shieldCharges = 0;
-      this.claimedShieldRewards = new Set();
       this.save();
     }
   }
@@ -4713,7 +4788,8 @@
       this.powerSwitch = null;
       this.stateBeforeExitConfirm = GAME_STATES.PLAYING;
       this.puzzleSolved = false;
-      this.hearts = 3;
+      this.hearts = this.progression.ownedUpgrades.has('heart') ? 4 : 3;
+      this.maxHearts = this.hearts;
       this.damageProtection = 0;
       this.shieldInventory = 0;
       this.shieldActiveTimer = 0;
@@ -4899,6 +4975,11 @@
       const btnPlay = document.getElementById('btn-play');
       btnPlay.addEventListener('click', () => {
         this.triggerButtonFeedback(btnPlay);
+        const nextLevel =
+          LEVEL_CONFIGS.find((l) => l.implemented && this.progression.isUnlocked(l.id) && !this.progression.isCompleted(l.id)) ||
+          LEVEL_CONFIGS.slice().reverse().find((l) => l.implemented && this.progression.isUnlocked(l.id)) ||
+          LEVEL_CONFIGS[0];
+        if (nextLevel) this.selectLevelCard(nextLevel.id);
         this.setState(GAME_STATES.LEVEL_SELECT);
       });
 
@@ -5444,7 +5525,10 @@
         memory_sequence: 'CHALLENGE: MEMORY RUNE',
         maze: 'CHALLENGE: LABYRINTH',
         gravity: 'CHALLENGE: GRAVITY FLIP',
-        castle_finale: 'CHALLENGE: CITADEL FINALE'
+        castle_finale: 'CHALLENGE: CITADEL FINALE',
+        boss_shadow: 'BOSS ARENA: SHADOW TITAN',
+        boss_inferno: 'BOSS ARENA: INFERNO MACHINE',
+        boss_overlord: 'FINAL BOSS: AMBER OVERLORD'
       };
       const best = this.progression.getBestTime(cfg.id);
       this.dom.inspMeta.innerHTML = [
@@ -5828,7 +5912,8 @@
       if (levelConfig.id === 11) this.showTemporaryBanner('CHAPTER I: The Shadow Titan guards the Eclipse Depths!', 3);
       if (levelConfig.id === 12) this.showTemporaryBanner('CHAPTER II: The Inferno Machine awaits in the crucible!', 3);
       if (levelConfig.id === 13) this.showTemporaryBanner('FINAL CHAPTER: Defeat the Amber Overlord and restore the Fortress!', 3.5);
-      this.hearts = 3;
+      this.hearts = this.progression.ownedUpgrades.has('heart') ? 4 : 3;
+      this.maxHearts = this.hearts;
       this.damageProtection = 0;
       this.checkpointSpawn = levelConfig.spawn;
       this.shieldPowerTimer = 0;
@@ -6351,47 +6436,6 @@
         const canvas = row.querySelector('canvas');
         if (canvas) this.drawCharacterPreview(canvas, row.dataset.characterPreview);
       });
-      const claimStarterBtn = document.getElementById('btn-claim-shield-reward');
-      if (claimStarterBtn) {
-        claimStarterBtn.addEventListener('click', () => {
-          if (p.claimShieldReward('starter-shield', 2)) {
-            this.triggerButtonFeedback(claimStarterBtn);
-            this.showRewardNotice('Claimed +2 Free Protection Shields!');
-            this.renderShop();
-            this.updateHUD();
-          } else {
-            this.triggerButtonFeedback(claimStarterBtn, true);
-          }
-        });
-      }
-      const claimKitBtn = document.getElementById('btn-claim-survival-kit');
-      if (claimKitBtn) {
-        claimKitBtn.addEventListener('click', () => {
-          if (p.claimShieldReward('survival-boost-kit', 2)) {
-            this.triggerButtonFeedback(claimKitBtn);
-            this.showRewardNotice('Claimed +2 Level 6–7 Survival Shields!');
-            this.renderShop();
-            this.updateHUD();
-          } else {
-            this.triggerButtonFeedback(claimKitBtn, true);
-          }
-        });
-      }
-      grid.querySelectorAll('[data-shield-pack]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const count = Number(btn.dataset.shieldPack || 1);
-          const price = Number(btn.dataset.price || 60);
-          if (p.purchaseShield(count, price)) {
-            this.triggerButtonFeedback(btn);
-            this.showRewardNotice(`Purchased +${count} Protection Shield(s)!`);
-            this.renderShop();
-            this.updateHUD();
-          } else {
-            this.triggerButtonFeedback(btn, true);
-            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
-          }
-        });
-      });
     }
 
     stopLoop() {
@@ -6442,6 +6486,21 @@
         <div class="setting-row"><div class="setting-info"><h3>3x SHIELD BUNDLE</h3><p>150 coins • Stock up for tough chambers</p></div>
           <button class="btn btn-secondary btn-sm" data-shield-pack="3" data-price="150">BUY (150)</button></div>
       `;
+      const upgradeItems = [
+        ['drone', 'Recon Robot Companion', 'Scans secrets & assists pickup', 180],
+        ['shield', 'Aegis Shield Capacitor', '+2.0s Shield Duration in all chambers', 140],
+        ['boots', 'Kinetic Thruster Boots', '+12% Movement Speed across chambers', 150],
+        ['magnet', 'Amber Core Magnet', 'Attracts nearby coins & crystals', 130],
+        ['heart', 'Vitality Solenoid Core', '+1 Max Heart per chamber (4 total)', 200]
+      ];
+      const upgradesHtml = `
+        <div class="setting-row"><div class="setting-info"><h3>SOLENOID WORKSHOP UPGRADES</h3><p>Permanent gear active across every chamber &amp; boss</p></div></div>
+        ${upgradeItems.map(([id, label, desc, price]) => {
+          const owned = p.ownedUpgrades.has(id);
+          return `<div class="setting-row"><div class="setting-info"><h3>${label}</h3><p>${owned ? `ACTIVE • ${desc}` : `${price} coins • ${desc}`}</p></div>
+            <button class="btn btn-secondary btn-sm" data-upgrade-item="${id}" data-price="${price}" ${owned ? 'disabled' : ''}>${owned ? 'ACTIVE' : 'BUY'}</button></div>`;
+        }).join('')}
+      `;
       const items = [
         ['outfit-amber', 'Amber Explorer Dress', 225],
         ['outfit-emerald', 'Emerald Forest Coat', 280],
@@ -6452,7 +6511,7 @@
         ['accessory-lantern', 'Lantern Accessory', 140],
         ['accessory-crown', 'Crystal Crown', 260]
       ];
-      grid.innerHTML = shieldSectionHtml + items.map(([id, label, price]) => {
+      grid.innerHTML = shieldSectionHtml + upgradesHtml + items.map(([id, label, price]) => {
         const owned = p.ownedOutfits.has(id) || p.ownedHairstyles.has(id) || p.ownedAccessories.has(id);
         const equipped = p.equippedOutfit === id || p.equippedHairstyle === id || p.equippedAccessory === id;
         return `<div class="setting-row"><div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
@@ -6577,6 +6636,28 @@
           if (p.purchaseShield(count, price)) {
             this.triggerButtonFeedback(btn);
             this.showRewardNotice(`Purchased +${count} Protection Shield(s)!`);
+            this.renderShop();
+            this.updateHUD();
+          } else {
+            this.triggerButtonFeedback(btn, true);
+            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
+          }
+        });
+      });
+      grid.querySelectorAll('[data-upgrade-item]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.upgradeItem;
+          const price = Number(btn.dataset.price || 150);
+          if (p.ownedUpgrades.has(id)) return;
+          if (p.spendCoins(price)) {
+            p.ownedUpgrades.add(id);
+            p.save();
+            this.triggerButtonFeedback(btn);
+            this.showRewardNotice(`Installed Upgrade: ${id.toUpperCase()}!`);
+            if (id === 'heart' && this.state === GAME_STATES.PLAYING) {
+              this.maxHearts = 4;
+              this.hearts = Math.min(4, this.hearts + 1);
+            }
             this.renderShop();
             this.updateHUD();
           } else {
@@ -6877,9 +6958,10 @@
       }
       this.progression.shieldCharges -= 1;
       this.progression.save();
-      this.survivalShieldTimer = 8.0;
-      this.shieldPowerTimer = Math.max(this.shieldPowerTimer, 8.0);
-      this.player.shieldTimer = Math.max(this.player.shieldTimer, 8.0);
+      const duration = this.progression.ownedUpgrades.has('shield') ? 10.0 : 8.0;
+      this.survivalShieldTimer = duration;
+      this.shieldPowerTimer = Math.max(this.shieldPowerTimer, duration);
+      this.player.shieldTimer = Math.max(this.player.shieldTimer, duration);
       this.sound.playShieldActivate();
       this.abilityEffects.push({
         x: this.player.centerX,
@@ -6889,7 +6971,7 @@
         maxRadius: 85,
         color: '#38bdf8'
       });
-      this.showTemporaryBanner(`Protection Shield Activated (8.0s)! Left: ${this.progression.shieldCharges}`, 1.8);
+      this.showTemporaryBanner(`Protection Shield Activated (${duration.toFixed(1)}s)! Left: ${this.progression.shieldCharges}`, 1.8);
       this.updateHUD();
       return true;
     }
@@ -6904,6 +6986,7 @@
       }
       this.sound.playHazardHit();
       this.damageProtection = 1.25;
+      const maxH = this.maxHearts || 3;
       if (this.player.shieldTimer <= 0 && this.survivalShieldTimer <= 0) {
         this.hearts = Math.max(0, this.hearts - 1);
       }
@@ -6911,12 +6994,12 @@
       this.abilityCooldown = 0;
       this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.75);
       if (this.hearts <= 0) {
-        this.hearts = 3;
+        this.hearts = maxH;
         this.showTemporaryBanner('Out of Hearts — Checkpoint Restart!', 2.2);
       } else if (!this.puzzleSolved) {
-        this.showTemporaryBanner(`${message} (${this.hearts}/3 ♥)`, 1.8);
+        this.showTemporaryBanner(`${message} (${this.hearts}/${maxH} ♥)`, 1.8);
       } else {
-        this.showPrompt(`${message} (${this.hearts}/3 ♥)`);
+        this.showPrompt(`${message} (${this.hearts}/${maxH} ♥)`);
       }
     }
 
@@ -6945,6 +7028,9 @@
             : 'Claim 3 Keys & Defeat Crystal Golem',
         gravity: `Polarity Pylons & ${this.activeLevel.crystalTarget} Cores`,
         castle_finale: '3 Seals, Mirror & Solenoid',
+        boss_shadow: 'Defeat the Shadow Titan (F to Expose, Stomp)',
+        boss_inferno: 'Coolant Turbines & Defeat Inferno Machine',
+        boss_overlord: 'Defeat the Amber Overlord!',
         special: this.specialMode === 'time' ? 'Collect 3 crystals before time expires' :
           this.specialMode === 'survival' ? 'Survive the enemy encounter' :
           this.specialMode === 'treasure' ? 'Collect all 6 hidden treasures' : 'Complete the special objective',
@@ -7015,6 +7101,14 @@
       } else if (pt === 'castle_finale') {
         const solTxt = this.solenoidDevice && this.solenoidDevice.active ? '1/1' : '0/1';
         this.dom.hudCrystals.textContent = `Seals: ${this.collectedCount}/${this.activeLevel.crystalTarget} • Beam: ${this.laserSolved ? '1/1' : '0/1'} • Sol: ${solTxt}`;
+      } else if (pt === 'boss_shadow' || pt === 'boss_inferno' || pt === 'boss_overlord') {
+        const boss = this.sentinels.find((bot) => bot.type === 'guardian');
+        if (boss && !boss.defeated) {
+          const coolants = pt === 'boss_inferno' ? ` • Coolants: ${this.gearUnits.filter((g) => g.engaged).length}/${this.gearUnits.length}` : '';
+          this.dom.hudCrystals.textContent = `Boss HP: ${boss.hp}/${boss.maxHp} (Phase ${boss.stage || 1}/3)${coolants}`;
+        } else {
+          this.dom.hudCrystals.textContent = 'Boss Defeated — Enter Exit Gate!';
+        }
       } else {
         this.dom.hudCrystals.textContent = `Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
       }
@@ -7054,7 +7148,8 @@
       }
       const best = this.progression.getBestTime(this.activeLevel.id);
       this.dom.hudBestTime.textContent = `Best: ${best !== null ? formatTime(best) : '--:--'}`;
-      if (this.dom.hudHearts) this.dom.hudHearts.textContent = '♥'.repeat(this.hearts) + '♡'.repeat(3 - this.hearts);
+      const maxH = this.maxHearts || 3;
+      if (this.dom.hudHearts) this.dom.hudHearts.textContent = '♥'.repeat(this.hearts) + '♡'.repeat(Math.max(0, maxH - this.hearts));
       if (this.dom.hudCoins) this.dom.hudCoins.textContent = String(this.progression.coins);
       const charges = this.progression.shieldCharges || 0;
       const activeSec = this.survivalShieldTimer;
@@ -7510,7 +7605,7 @@
 
     updateGuardianBossAttacks(dt) {
       const pt = this.activeLevel.puzzleType;
-      if (pt !== 'crystals_charge' && pt !== 'boss_shadow' && pt !== 'boss_inferno' && pt !== 'boss_overlord') return;
+      if (pt !== 'crystals_charge' && pt !== 'boss_shadow' && pt !== 'boss_inferno' && pt !== 'boss_overlord' && pt !== 'special-boss-rush') return;
       for (const bot of this.sentinels) {
         if (bot.type !== 'guardian') continue;
         if (bot.defeated) {
@@ -7585,7 +7680,7 @@
 
     renderGuardianBossWarnings(ctx) {
       const pt = this.activeLevel.puzzleType;
-      if (pt !== 'crystals_charge' && pt !== 'boss_shadow' && pt !== 'boss_inferno' && pt !== 'boss_overlord') return;
+      if (pt !== 'crystals_charge' && pt !== 'boss_shadow' && pt !== 'boss_inferno' && pt !== 'boss_overlord' && pt !== 'special-boss-rush') return;
       for (const bot of this.sentinels) {
         if (bot.type !== 'guardian' || bot.defeated) continue;
         const cx = bot.x + bot.w / 2;
@@ -7808,9 +7903,19 @@
         pt === 'crystals_charge' ||
         pt === 'gravity' ||
         pt === 'castle_finale';
+      // Touch & optional Amber Core Magnet attraction for unhidden crystals
+      const hasMagnet = this.progression.ownedUpgrades.has('magnet');
+      const hasDrone = this.progression.ownedUpgrades.has('drone');
       if (usesCrystals) {
         for (const c of this.crystals) {
           if (c.collected) continue;
+          if (!c.hidden && hasMagnet) {
+            const cy = c.inverted ? c.y + 20 : c.y - 20;
+            const d = Math.hypot(this.player.centerX - c.x, this.player.centerY - cy);
+            if (d <= 95 && d > 2) {
+              c.x += Math.sign(this.player.centerX - c.x) * 165 * dt;
+            }
+          }
           const crystalBox = c.inverted
             ? { x: c.x - 18 * c.scale, y: c.y, w: 36 * c.scale, h: 46 * c.scale }
             : { x: c.x - 18 * c.scale, y: c.y - 46 * c.scale, w: 36 * c.scale, h: 46 * c.scale };
@@ -7823,15 +7928,27 @@
       // Coins exist in the chamber world and are only awarded on actual collection.
       for (const coin of this.worldCoins) {
         if (coin.collected) continue;
+        if (hasMagnet) {
+          const dCoin = Math.hypot(this.player.centerX - coin.x, this.player.centerY - (coin.y - 10));
+          if (dCoin <= 95 && dCoin > 2) {
+            coin.x += Math.sign(this.player.centerX - coin.x) * 185 * dt;
+            coin.y += Math.sign(this.player.feetY - coin.y) * 120 * dt;
+          }
+        }
+        const dronePickup = hasDrone && Math.hypot(this.player.centerX - coin.x, this.player.centerY - (coin.y - 10)) <= 62;
         const box = { x: coin.x - 10, y: coin.y - 20, w: 20, h: 20 };
-        if (rectsOverlap(this.player, box)) {
+        if (dronePickup || rectsOverlap(this.player, box)) {
           coin.collected = true;
           const coinKey = `${this.activeLevel.id}:${coin.id}`;
           if (!this.progression.collectedWorldCoins.has(coinKey)) {
             this.progression.collectedWorldCoins.add(coinKey);
             if (coin.hidden || coin.id.includes('SECRET')) this.progression.secretCollectibles.add(coinKey);
             this.progression.addCoins(coin.value || 10);
-            this.showRewardNotice(`+${coin.value || 10} Amber Coins — coin collected`);
+            this.showRewardNotice(
+              coin.hidden || coin.id.includes('SECRET')
+                ? `Secret Relic! +${coin.value || 10} Amber Coins`
+                : `+${coin.value || 10} Amber Coins — coin collected`
+            );
           }
           this.progression.save();
           this.collectionEffects.push({ x: coin.x, y: coin.y, elapsed: 0, duration: 0.45 });
@@ -8166,14 +8283,25 @@
       this.speedPowerTimer = Math.max(0, this.speedPowerTimer - dt);
       this.extraJumpPowerTimer = Math.max(0, this.extraJumpPowerTimer - dt);
       for (const power of this.powerUps || []) {
-        if (power.active) continue;
+        if (power.active) {
+          if (power.respawn && power.respawn > 0) {
+            power.respawnTimer = (power.respawnTimer || 0) - dt;
+            if (power.respawnTimer <= 0) {
+              power.active = false;
+              power.respawnTimer = 0;
+            }
+          }
+          continue;
+        }
         const box = { x: power.x - 12, y: power.y - 34, w: 24, h: 24 };
         if (rectsOverlap(this.player, box)) {
           power.active = true;
+          if (power.respawn && power.respawn > 0) power.respawnTimer = power.respawn;
           if (power.type === 'shield') {
-            this.shieldPowerTimer = power.duration;
-            this.survivalShieldTimer = Math.max(this.survivalShieldTimer, power.duration);
-            this.player.shieldTimer = Math.max(this.player.shieldTimer, power.duration);
+            const dur = power.duration + (this.progression.ownedUpgrades.has('shield') ? 2.0 : 0);
+            this.shieldPowerTimer = dur;
+            this.survivalShieldTimer = Math.max(this.survivalShieldTimer, dur);
+            this.player.shieldTimer = Math.max(this.player.shieldTimer, dur);
             this.sound.playShieldActivate();
           } else if (power.type === 'speed') {
             this.speedPowerTimer = power.duration;
@@ -8183,6 +8311,14 @@
             this.sound.playNodeActivate();
           }
           this.showTemporaryBanner(`${power.type.toUpperCase()} POWER-UP ACTIVE (${power.duration}s)`, 1.6);
+        }
+      }
+      for (const gu of this.gearUnits || []) {
+        if (gu.cooldownTimer && gu.cooldownTimer > 0) {
+          gu.cooldownTimer = Math.max(0, gu.cooldownTimer - dt);
+          if (gu.cooldownTimer === 0 && (gu.id === 'INFERNO_G1' || gu.id === 'INFERNO_G2')) {
+            gu.engaged = false;
+          }
         }
       }
       if (this.droneState) {
@@ -8397,6 +8533,25 @@
         maxRadius: 110,
         color: '#fde047'
       });
+      if (unit.id === 'INFERNO_G1' || unit.id === 'INFERNO_G2') {
+        unit.cooldownTimer = 10.0;
+        const targetBeamId = unit.id === 'INFERNO_G1' ? 'IF1' : 'IF2';
+        for (const beam of this.hazardLasers || []) {
+          if (beam.id === targetBeamId) {
+            beam.jamTimer = 8.0;
+            beam.active = false;
+          }
+        }
+        for (const bot of this.sentinels || []) {
+          if (bot.type === 'guardian' && !bot.defeated) {
+            bot.shielded = false;
+            bot.pinLockTimer = Math.max(bot.pinLockTimer || 0, 4.0);
+            bot.stunTimer = Math.max(bot.stunTimer || 0, 0.85);
+          }
+        }
+        this.showTemporaryBanner(`${unit.label} Engaged! Flame Beam Cooled & Core Exposed (4s)!`, 2.0);
+        return true;
+      }
       this.showTemporaryBanner(
         unit.targetGateId
           ? `${unit.label} Engaged! Override Shutter Raised!`
@@ -8511,7 +8666,7 @@
         this.abilityMaxCooldown = sec;
       };
 
-      if (pt === 'boss_shadow' || pt === 'boss_inferno' || pt === 'boss_overlord') {
+      if (pt === 'boss_shadow' || pt === 'boss_inferno' || pt === 'boss_overlord' || pt === 'special-boss-rush') {
         castCooldown(1.1);
         this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.8);
         for (const bot of this.sentinels) {
@@ -8521,10 +8676,31 @@
             bot.shielded = false;
             bot.pinLockTimer = 2.2;
             bot.stunTimer = 0.5;
-            this.showTemporaryBanner('Weak point exposed — jump or press F to strike!', 1.8);
+            this.showTemporaryBanner('Weak point exposed — stomp or strike!', 1.8);
           }
         }
         this.sound.playAbilityPulse();
+        return;
+      }
+      if (pt === 'special') {
+        castCooldown(1.2);
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 1.4);
+        this.player.startDash(this.player.facing, 0.16, 760);
+        this.sound.playAbilityDash();
+        this.abilityEffects.push({
+          x: this.player.centerX,
+          y: this.player.centerY,
+          elapsed: 0,
+          duration: 0.32,
+          maxRadius: 110,
+          color: '#67e8f9'
+        });
+        for (const bot of this.sentinels || []) {
+          if (!bot.defeated && Math.hypot(this.player.centerX - (bot.x + bot.w / 2), this.player.centerY - (bot.y - bot.h / 2)) <= 200) {
+            bot.stunTimer = 2.0;
+          }
+        }
+        this.showTemporaryBanner('Mode Surge Dash + Shield Active!', 1.3);
         return;
       }
 
@@ -9060,8 +9236,8 @@
         return;
       }
 
-      // 4. Memory Sequence Replay & Chime Pillars (Level 7)
-      if (this.memoryState && this.isNearReplaySwitch()) {
+      // 4. Memory Sequence Replay & Chime Pillars (Level 7 — yield to Route Switches once solved)
+      if (this.memoryState && !this.memoryState.solved && this.isNearReplaySwitch()) {
         const ms = this.memoryState;
         ms.stepIndex = 0;
         ms.isPlayingSeq = true;
@@ -9075,7 +9251,7 @@
         return;
       }
       const nearPillar = this.findNearbyMemoryPillar();
-      if (nearPillar && this.memoryState) {
+      if (nearPillar && this.memoryState && !this.memoryState.solved) {
         const ms = this.memoryState;
         const seq = ms.rounds[ms.roundIndex];
         if (nearPillar.id === seq[ms.stepIndex]) {
@@ -9278,7 +9454,8 @@
         }
       }
 
-      this.player.speedMultiplier = this.speedPowerTimer > 0 ? 1.45 : 1;
+      const bootsMult = this.progression.ownedUpgrades.has('boots') ? 1.12 : 1.0;
+      this.player.speedMultiplier = (this.speedPowerTimer > 0 ? 1.45 : 1) * bootsMult;
       this.player.extraJumpPower = this.extraJumpPowerTimer > 0;
       this.player.update(
         dt,
@@ -9291,14 +9468,18 @@
         this.movingPlatforms.filter((mp) => !mp.controlled || mp.enabled),
         this.getActiveExtraSolids()
       );
-      const checkpointX = Math.floor(this.player.centerX / 320) * 320;
-      if (checkpointX >= 320 && checkpointX <= 960) {
-        const cp = { x: checkpointX, y: this.activeLevel.spawn.y };
-        if (this.checkpointSpawn.x !== cp.x) {
-          this.checkpointSpawn = cp;
-          this.progression.checkpoints[this.activeLevel.id] = cp;
-          this.progression.save();
-          this.showTemporaryBanner('Checkpoint Activated!', 1.2);
+      if (this.player.onGround && !this.player.ridingPlatform && this.player.gravityDir > 0 && this.activeLevel.id <= 10) {
+        const snapX = clamp(Math.round(this.player.centerX), 60, CONFIG.LOGICAL_WIDTH - 60);
+        const bucket = Math.floor(snapX / 320);
+        if (bucket >= 1 && bucket <= 3) {
+          const onHazard = this.hazards.some((hz) => snapX >= hz.x - 16 && snapX <= hz.x + hz.w + 16);
+          const cp = { x: snapX - this.player.w * 0.5, y: this.player.feetY };
+          if (!onHazard && Math.abs((this.checkpointSpawn ? this.checkpointSpawn.x : 0) - cp.x) >= 180) {
+            this.checkpointSpawn = cp;
+            this.progression.checkpoints[this.activeLevel.id] = cp;
+            this.progression.save();
+            this.showTemporaryBanner('Safe Checkpoint Saved!', 1.1);
+          }
         }
       }
       this.updateBlocksAndPuzzles(dt);
@@ -9423,6 +9604,12 @@
         this.dom.solenoidInstruction.textContent =
           'Cast Master Power (F) for Phase/Vision/Crystal/EMP, align Mirror & Solenoid (E)!';
         this.dom.solenoidInstruction.classList.remove('hidden');
+      } else if ((pt === 'boss_shadow' || pt === 'boss_inferno' || pt === 'boss_overlord') && !this.puzzleSolved) {
+        this.dom.solenoidInstruction.textContent =
+          pt === 'boss_inferno'
+            ? 'Engage Coolant Turbines (E) or press F/Shift to expose core, then jump-stomp!'
+            : 'Press F / Shift near boss to expose its core, then jump-stomp to deal damage!';
+        this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (this.solenoidDevice && !this.solenoidDevice.active && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
           this.crystals.some((c) => c.hidden && !c.collected)
@@ -9514,16 +9701,28 @@
       const firstCompletion = !this.progression.rewardedLevels.has(levelId);
       this.progression.markCompleted(levelId, runSeconds, this.collectedCount);
       const target = this.activeLevel.targetCompletionSeconds || this.activeLevel.parTimeSeconds || 90;
+      const maxH = this.maxHearts || 3;
       const coinRatio = this.worldCoins.length ? this.worldCoins.filter((c) => c.collected).length / this.worldCoins.length : 1;
       let stars = 1;
       if (runSeconds <= target && this.hearts >= 2 && coinRatio >= 0.5) stars = 2;
-      if (runSeconds <= target * 0.75 && this.hearts === 3 && coinRatio >= 0.75) stars = 3;
+      if (runSeconds <= target * 0.75 && this.hearts >= Math.min(3, maxH) && coinRatio >= 0.75) stars = 3;
       const previousStars = Number(this.progression.starRatings[levelId] || 0);
       this.progression.starRatings[levelId] = Math.max(previousStars, stars);
+      if (this.hearts >= maxH && runSeconds <= target && coinRatio >= 0.65 && !this.progression.optionalChallenges[levelId]) {
+        this.progression.optionalChallenges[levelId] = 'PERFECT_CLEAR';
+        this.progression.addCoins(35);
+        this.showRewardNotice('Mastery Challenge Complete: +35 Amber Coins!');
+      }
       this.progression.save();
       if (firstCompletion) {
         this.progression.addCoins(25 + this.collectedCount * 5);
         this.showTemporaryBanner(`Reward earned: ${25 + this.collectedCount * 5} Amber Coins`, 2.2);
+      }
+      if (this.progression.coins >= 100 && !this.progression.achievements.has('coin-collector')) {
+        this.progression.achievements.add('coin-collector');
+      }
+      if (this.progression.secretCollectibles.size >= 5 && !this.progression.achievements.has('secret-finder')) {
+        this.progression.achievements.add('secret-finder');
       }
       if (runSeconds <= (this.activeLevel.targetCompletionSeconds || this.activeLevel.parTimeSeconds || 90)) {
         if (!this.progression.rewardedTargetTimes.has(levelId)) {
@@ -9549,7 +9748,10 @@
         memory_sequence: `${this.memoryState ? this.memoryState.rounds.length : 3}/${this.memoryState ? this.memoryState.rounds.length : 3} Sequences`,
         maze: `${this.collectedMazeKeys}/${this.mazeKeys.length} Keys`,
         crystals_charge: 'Core Charged',
-        castle_finale: `${this.collectedCount}/${this.activeLevel.crystalTarget} Seals`
+        castle_finale: `${this.collectedCount}/${this.activeLevel.crystalTarget} Seals`,
+        boss_shadow: 'Titan Defeated',
+        boss_inferno: 'Inferno Cooled',
+        boss_overlord: 'Overlord Vanquished'
       };
       this.dom.completeCrystals.textContent =
         summaryLabel[pt] || `${this.collectedCount} / ${this.activeLevel.crystalTarget}`;
@@ -9565,9 +9767,12 @@
         this.dom.btnNextLevel.classList.add('hidden');
         this.dom.btnPlayAgain.classList.remove('hidden');
       } else {
-        this.dom.completeEyebrow.textContent = 'CONDUIT ENERGIZED';
+        const nextCfg = LEVEL_CONFIGS.find((l) => l.id === levelId + 1);
+        this.dom.completeEyebrow.textContent = nextCfg && nextCfg.id >= 11 ? 'BOSS CHAMBER UNLOCKED' : 'CONDUIT ENERGIZED';
         this.dom.completeTitle.textContent = 'Level Completed!';
-        this.dom.completeCopy.textContent = `Chamber ${this.activeLevel.code} cleared. Level ${levelId + 1} is now unlocked!`;
+        this.dom.completeCopy.textContent = nextCfg
+          ? `Chamber ${this.activeLevel.code} cleared (${stars}★ • ${rank}). ${nextCfg.code}: ${nextCfg.name} unlocked!`
+          : `Chamber ${this.activeLevel.code} cleared. Level ${levelId + 1} is now unlocked!`;
         this.dom.btnNextLevel.classList.remove('hidden');
         this.dom.btnPlayAgain.classList.add('hidden');
       }
@@ -9824,14 +10029,29 @@
       // Phase 18 world collectibles and mechanisms
       for (const coin of this.worldCoins) {
         if (coin.collected) continue;
+        const isSecret = Boolean(coin.hidden || coin.id.includes('SECRET'));
         ctx.save();
-        ctx.fillStyle = '#ffd166';
-        ctx.strokeStyle = '#fff7d6';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(coin.x, coin.y - 10, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        if (isSecret) {
+          ctx.fillStyle = '#67e8f9';
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(coin.x, coin.y - 21);
+          ctx.lineTo(coin.x + 10, coin.y - 10);
+          ctx.lineTo(coin.x, coin.y + 1);
+          ctx.lineTo(coin.x - 10, coin.y - 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#ffd166';
+          ctx.strokeStyle = '#fff7d6';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(coin.x, coin.y - 10, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
         ctx.restore();
       }
       for (const elevator of this.elevators) {
