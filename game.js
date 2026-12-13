@@ -3788,21 +3788,38 @@
       const scaleW = bot.w / 34;
       ctx.scale(scaleW, scaleH);
 
-      // Chassis color differentiated cleanly by enemy type
+      // Chassis color differentiated cleanly by enemy & boss type (preserving existing artwork)
+      const isShadow = bot.id === 'SHADOW_TITAN';
+      const isInferno = bot.id === 'INFERNO_MACHINE';
+      const isOverlord = bot.id === 'AMBER_OVERLORD' || bot.id === 'G_FINAL';
       ctx.fillStyle = hitFlash
         ? '#fef3c7'
-        : kind === 'guardian'
-          ? '#3b1c5a'
-          : kind === 'guard'
-            ? '#3e1a21'
-            : '#4a231b';
+        : isShadow
+          ? '#1e1638'
+          : isInferno
+            ? '#471515'
+            : isOverlord
+              ? '#4a3210'
+              : kind === 'guardian'
+                ? '#3b1c5a'
+                : kind === 'guard'
+                  ? '#3e1a21'
+                  : '#4a231b';
       ctx.strokeStyle =
-        kind === 'guardian' ? '#fbbf24' : kind === 'guard' && bot.alerted ? '#f87171' : '#d6a25e';
+        isShadow ? '#818cf8' : isInferno ? '#f97316' : isOverlord ? '#ffe066' : kind === 'guardian' ? '#fbbf24' : kind === 'guard' && bot.alerted ? '#f87171' : '#d6a25e';
       ctx.lineWidth = kind === 'guardian' ? 2.4 : 2;
       ctx.beginPath();
       ctx.roundRect(-14, -38, 28, 30, 5);
       ctx.fill();
       ctx.stroke();
+
+      // Core emblem accent on boss chest
+      if (kind === 'guardian') {
+        ctx.fillStyle = bot.shielded ? (isShadow ? '#818cf8' : isInferno ? '#ef4444' : '#f59e0b') : '#67e8f9';
+        ctx.beginPath();
+        ctx.arc(0, -19, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Treads / base
       ctx.fillStyle = '#241812';
@@ -3811,13 +3828,17 @@
       // Eye visor (amber patrol / crimson guard / golden guardian / cyan stunned)
       ctx.fillStyle = stunned
         ? '#38bdf8'
-        : kind === 'guardian'
-          ? '#fbbf24'
-          : kind === 'guard'
-            ? bot.alerted
-              ? '#ff4d4d'
-              : '#fb7185'
-            : '#f59e0b';
+        : isShadow
+          ? '#a5b4fc'
+          : isInferno
+            ? '#fca5a5'
+            : kind === 'guardian'
+              ? '#fbbf24'
+              : kind === 'guard'
+                ? bot.alerted
+                  ? '#ff4d4d'
+                  : '#fb7185'
+                : '#f59e0b';
       ctx.beginPath();
       ctx.roundRect(0, -32, 11, 7, 2);
       ctx.fill();
@@ -3825,7 +3846,7 @@
       ctx.fillRect(3, -30, 6, 3);
 
       // Crest / turret dome
-      ctx.fillStyle = kind === 'guardian' ? '#d97706' : kind === 'guard' ? '#7f1d1d' : '#8b5e34';
+      ctx.fillStyle = isShadow ? '#6366f1' : isInferno ? '#dc2626' : isOverlord ? '#facc15' : kind === 'guardian' ? '#d97706' : kind === 'guard' ? '#7f1d1d' : '#8b5e34';
       ctx.beginPath();
       if (kind === 'guardian') {
         ctx.moveTo(-10, -38);
@@ -3840,21 +3861,21 @@
 
       // Crystal Guardian health bar & label
       if (kind === 'guardian' && bot.maxHp > 0) {
-        const barW = 118;
+        const barW = 122;
         const barH = 8;
         const bx = cx - barW / 2;
         const by = bot.y - bot.h - 24;
         ctx.save();
-        ctx.fillStyle = 'rgba(12, 8, 6, 0.88)';
+        ctx.fillStyle = 'rgba(12, 8, 6, 0.9)';
         ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
-        ctx.fillStyle = bot.shielded ? '#d97706' : '#38bdf8';
+        ctx.fillStyle = bot.shielded ? (isShadow ? '#818cf8' : isInferno ? '#ef4444' : '#d97706') : '#38bdf8';
         ctx.fillRect(bx, by, barW * clamp(bot.hp / bot.maxHp, 0, 1), barH);
         ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`${bot.label || 'GUARDIAN'} • STAGE ${bot.stage || 3}`, cx, by - 7);
+        ctx.fillText(`${bot.label || 'GUARDIAN'} • STG ${bot.stage || 1}`, cx, by - 7);
         ctx.fillStyle = bot.shielded ? '#fde68a' : '#67e8f9';
-        ctx.fillText(bot.shielded ? 'SHIELD ACTIVE' : 'CORE EXPOSED', cx, by + barH + 10);
+        ctx.fillText(bot.shielded ? 'SHIELDED [F]' : 'CORE EXPOSED!', cx, by + barH + 10);
         ctx.restore();
       } else if (kind === 'guard' && bot.alerted && !stunned) {
         ctx.save();
@@ -6055,6 +6076,8 @@
         hp: typeof s.hp === 'number' ? s.hp : s.maxHp || 1,
         stunTimer: 0,
         hitTimer: 0,
+        pauseTimer: 0,
+        alertDelay: 0,
         alerted: false,
         defeated: false,
         defeatTimer: 0,
@@ -6067,7 +6090,8 @@
         activeTimer: 0,
         warningPattern: null,
         lastPattern: -1,
-        stage: 3
+        blinkTargetX: null,
+        stage: 1
       }));
       this.hazardClock = 0;
 
@@ -6499,8 +6523,19 @@
                 defeated: false,
                 hitTimer: 0,
                 stunTimer: 0,
-                shielded: false,
-                pinLockTimer: 0
+                pauseTimer: 0,
+                alertDelay: 0,
+                shielded: true,
+                shieldTimer: 0,
+                pinLockTimer: 0,
+                attackTimer: 2.2,
+                warningTimer: 0,
+                activeAttack: null,
+                activeTimer: 0,
+                warningPattern: null,
+                lastPattern: -1,
+                blinkTargetX: null,
+                stage: 1
               }));
               this.showTemporaryBanner(`Boss Rush: ${next.name} incoming!`, 2.2);
             }
@@ -7737,13 +7772,25 @@
       });
       if (bot.hp <= 0) {
         bot.defeated = true;
-        bot.defeatTimer = 1.35;
+        bot.defeatTimer = 1.65;
         bot.shielded = false;
+        bot.activeAttack = null;
+        bot.warningTimer = 0;
+        this.rewardFlashTimer = Math.max(this.rewardFlashTimer, 0.42);
+        this.abilityEffects.push({
+          x: bot.x + bot.w / 2,
+          y: bot.y - bot.h / 2,
+          elapsed: 0,
+          duration: 0.65,
+          maxRadius: 210,
+          color: '#ffe066'
+        });
+        this.spawnFloatingText(bot.x + bot.w / 2, bot.y - bot.h - 24, 'VICTORY!', '#86efac');
         this.sound.playCoreCharge();
         const defeatLabel = this.activeLevel.puzzleType === 'crystals_charge'
           ? 'Amber Guardian Defeated!'
           : `${bot.label || 'Crystal Guardian'} Defeated!`;
-        this.showTemporaryBanner(defeatLabel, 2.0);
+        this.showTemporaryBanner(defeatLabel, 2.2);
         if (this.activeLevel.puzzleType === 'castle_finale') {
           this.checkCastleFinaleUnlock(true);
         } else if (this.activeLevel.puzzleType === 'maze') {
@@ -7764,15 +7811,48 @@
           this.door.isOpen = true;
           this.buildLevelRegistry();
           this.showTemporaryBanner(
-            this.activeLevel.id === 13 ? 'AMBER OVERLORD DEFEATED — FORTRESS SAVED!' : 'BOSS DEFEATED — NEXT CHALLENGE UNLOCKED!',
-            3
+            this.activeLevel.id === 13 ? 'AMBER OVERLORD VANQUISHED — STEP INTO EXIT GATE →' : `${bot.label || 'BOSS'} DEFEATED — ENTER EXIT GATE →`,
+            3.5
           );
         }
       } else {
+        const prevStage = bot.stage || 1;
+        const ratio = clamp(bot.hp / bot.maxHp, 0, 1);
+        const nextStage = ratio > 0.66 ? 1 : ratio > 0.33 ? 2 : 3;
+        bot.stage = nextStage;
         this.sound.playAbilityPulse();
-        this.showTemporaryBanner(`${bot.label || 'Crystal Guardian'} Hit! HP: ${bot.hp}/${bot.maxHp}`, 1.4);
+        if (nextStage > prevStage) {
+          this.abilityEffects.push({
+            x: bot.x + bot.w / 2,
+            y: bot.y - bot.h / 2,
+            elapsed: 0,
+            duration: 0.45,
+            maxRadius: 155,
+            color: bot.id === 'SHADOW_TITAN' ? '#818cf8' : bot.id === 'INFERNO_MACHINE' ? '#ef4444' : '#ffe066'
+          });
+          this.spawnFloatingText(bot.x + bot.w / 2, bot.y - bot.h - 26, `STAGE ${nextStage}!`, '#fde047');
+          this.showTemporaryBanner(`STAGE ${nextStage}: ${bot.label || 'Boss'} Enraged! HP: ${bot.hp}/${bot.maxHp}`, 2.0);
+        } else {
+          this.showTemporaryBanner(`${bot.label || 'Crystal Guardian'} Hit! HP: ${bot.hp}/${bot.maxHp}`, 1.4);
+        }
       }
       return true;
+    }
+
+    isNearInteractiveUI() {
+      if (this.routeSelectionOpen) return true;
+      if (this.memoryState && this.memoryState.isPlayingSeq && !this.memoryState.solved) return true;
+      return Boolean(
+        this.isNearPowerSwitch() ||
+        this.findNearbyMirror() ||
+        this.isNearOverrideTerminal() ||
+        this.findNearbyEnergyNode() ||
+        this.isNearEnergyPedestal() ||
+        this.findNearbyMazeSwitch() ||
+        this.findNearbyMazeLever() ||
+        this.findNearbyGearUnit(56) ||
+        this.findNearbyRingRelay(56)
+      );
     }
 
     updateGuardianBossAttacks(dt) {
@@ -7793,6 +7873,17 @@
           if (bot.warningTimer === 0) {
             bot.activeAttack = bot.warningPattern;
             bot.activeTimer = bot.activeAttack === 1 ? 0.72 : 0.9;
+            if (bot.id === 'SHADOW_TITAN' && bot.activeAttack === 2 && typeof bot.blinkTargetX === 'number') {
+              bot.x = clamp(bot.blinkTargetX - bot.w / 2, bot.minX, bot.maxX - bot.w);
+              this.abilityEffects.push({
+                x: bot.x + bot.w / 2,
+                y: bot.y - bot.h / 2,
+                elapsed: 0,
+                duration: 0.35,
+                maxRadius: 120,
+                color: '#818cf8'
+              });
+            }
           }
           continue;
         }
@@ -7802,32 +7893,60 @@
           const cx = bot.x + bot.w / 2;
           const px = this.player.centerX;
           const py = this.player.centerY;
+          const isShadow = bot.id === 'SHADOW_TITAN';
+          const isInferno = bot.id === 'INFERNO_MACHINE';
+          const isOverlord = bot.id === 'AMBER_OVERLORD';
 
-          if (bot.activeAttack === 0) {
-            const onPulseLine = Math.abs(py - (bot.y - bot.h / 2)) < 70 &&
-              Math.abs(px - cx) < 230;
-            if (onPulseLine && bot.activeTimer > 0.18) this.triggerHazardReset('Amber Pulse! Returned to Start', true);
-          } else if (bot.activeAttack === 1) {
-            const zone1 = cx - 145;
-            const zone2 = cx + 145;
-            if (bot.activeTimer > 0.18 &&
-              (Math.abs(px - zone1) < 75 || Math.abs(px - zone2) < 75) &&
-              py > bot.y - bot.h - 20) {
-              this.triggerHazardReset('Amber Slam! Returned to Start', true);
+          if (bot.activeAttack === 0 && bot.activeTimer > 0.16) {
+            if (isShadow) {
+              if (py > bot.y - 68 && Math.abs(px - cx) < 285) {
+                this.triggerHazardReset('Void Shockwave! Jump onto a Shadow Ledge!', true);
+              }
+            } else if (isInferno) {
+              if (Math.abs(py - (bot.y - bot.h * 0.48)) < 52 && Math.abs(px - cx) < 330) {
+                this.triggerHazardReset('Magma Sweep! Dodge or leap over!', true);
+              }
+            } else if (isOverlord) {
+              if (Math.abs(py - (bot.y - bot.h / 2)) < 68 && Math.abs(px - cx) < 310) {
+                this.triggerHazardReset('Sovereign Resonance Beam!', true);
+              }
+            } else {
+              const onPulseLine = Math.abs(py - (bot.y - bot.h / 2)) < 70 && Math.abs(px - cx) < 230;
+              if (onPulseLine) this.triggerHazardReset('Amber Pulse! Returned to Start', true);
+            }
+          } else if (bot.activeAttack === 1 && bot.activeTimer > 0.16) {
+            const span = isShadow ? 175 : isInferno ? 150 : 155;
+            const halfW = isShadow ? 55 : isInferno ? 62 : 70;
+            const zone1 = cx - span;
+            const zone2 = cx + span;
+            const tall = isOverlord ? 210 : isInferno ? 175 : 145;
+            if ((Math.abs(px - zone1) < halfW || Math.abs(px - zone2) < halfW) && py > bot.y - tall) {
+              const msg = isShadow ? 'Eclipse Pillar!' : isInferno ? 'Crucible Geyser!' : isOverlord ? 'Royal Guillotine!' : 'Amber Slam! Returned to Start';
+              this.triggerHazardReset(msg, true);
             }
           } else if (bot.activeAttack === 2) {
-            if (Math.abs(px - cx) < 300 && this.player.shieldTimer <= 0 && this.survivalShieldTimer <= 0) {
-              this.player.x += Math.sign(cx - px) * 75 * dt;
-              if (Math.abs(px - cx) < 75) this.triggerHazardReset('Magnetic Lock! Returned to Start', true);
+            if (isShadow) {
+              if (bot.activeTimer > 0.25 && Math.hypot(px - cx, py - (bot.y - bot.h / 2)) < 125) {
+                this.triggerHazardReset('Umbral Blink Nova!', true);
+              }
+            } else {
+              const pullRadius = isOverlord ? 295 : 270;
+              if (Math.abs(px - cx) < pullRadius && this.player.shieldTimer <= 0 && this.survivalShieldTimer <= 0) {
+                this.player.x += Math.sign(cx - px) * (isOverlord ? 85 : 75) * dt;
+                if (Math.abs(px - cx) < (isInferno ? 85 : 78)) {
+                  this.triggerHazardReset(isInferno ? 'Overheat Core Eruption!' : 'Magnetic Lock! Returned to Start', true);
+                }
+              }
             }
           }
 
           if (bot.activeTimer === 0) {
             bot.activeAttack = null;
+            bot.blinkTargetX = null;
             if (pt === 'crystals_charge') {
               bot.attackTimer = bot.stage === 1 ? 3.8 : bot.stage === 2 ? 3.1 : 2.5;
             } else {
-              bot.attackTimer = bot.stage === 1 ? 2.6 : bot.stage === 2 ? 2.05 : 1.55;
+              bot.attackTimer = bot.stage === 1 ? 2.5 : bot.stage === 2 ? 1.95 : 1.5;
             }
           }
           continue;
@@ -7839,13 +7958,20 @@
           if (pattern === bot.lastPattern) pattern = (pattern + 1) % 3;
           bot.lastPattern = pattern;
           bot.warningPattern = pattern;
+          if (bot.id === 'SHADOW_TITAN' && pattern === 2) {
+            bot.blinkTargetX = clamp(this.player.centerX, bot.minX + bot.w / 2, bot.maxX - bot.w / 2);
+          }
           bot.warningTimer = pt === 'crystals_charge'
             ? (bot.stage === 3 ? 1.0 : 1.25)
-            : (bot.stage === 3 ? 0.75 : bot.stage === 2 ? 0.9 : 1.05);
-          this.showTemporaryBanner(
-            pattern === 0 ? 'Guardian: Amber Pulse!' : pattern === 1 ? 'Guardian: Amber Slam!' : 'Guardian: Magnetic Lock!',
-            bot.warningTimer
-          );
+            : (bot.stage === 3 ? 0.78 : bot.stage === 2 ? 0.92 : 1.08);
+          const labelMap = bot.id === 'SHADOW_TITAN'
+            ? ['Shadow Titan: Void Shockwave!', 'Shadow Titan: Eclipse Pillars!', 'Shadow Titan: Umbral Blink!']
+            : bot.id === 'INFERNO_MACHINE'
+              ? ['Inferno Machine: Magma Sweep!', 'Inferno Machine: Crucible Geysers!', 'Inferno Machine: Overheat Vortex!']
+              : bot.id === 'AMBER_OVERLORD'
+                ? ['Amber Overlord: Sovereign Beam!', 'Amber Overlord: Royal Guillotine!', 'Amber Overlord: Solenoid Graviton!']
+                : ['Guardian: Amber Pulse!', 'Guardian: Amber Slam!', 'Guardian: Magnetic Lock!'];
+          this.showTemporaryBanner(labelMap[pattern], bot.warningTimer);
         }
       }
     }
@@ -7856,31 +7982,86 @@
       for (const bot of this.sentinels) {
         if (bot.type !== 'guardian' || bot.defeated) continue;
         const cx = bot.x + bot.w / 2;
+        const isShadow = bot.id === 'SHADOW_TITAN';
+        const isInferno = bot.id === 'INFERNO_MACHINE';
+        const isOverlord = bot.id === 'AMBER_OVERLORD';
+        const accent = isShadow ? '#818cf8' : isInferno ? '#ef4444' : '#ffe066';
+
+        // Sleek top-center Boss Health Plate for Boss Levels 11-13 & Boss Rush
+        if (pt !== 'crystals_charge') {
+          ctx.save();
+          const plateW = 360;
+          const px0 = 640 - plateW / 2;
+          ctx.fillStyle = 'rgba(10, 7, 5, 0.88)';
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(px0, 56, plateW, 28, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(40, 28, 18, 0.9)';
+          ctx.fillRect(px0 + 10, 73, plateW - 20, 6);
+          ctx.fillStyle = bot.shielded ? accent : '#38bdf8';
+          ctx.fillRect(px0 + 10, 73, (plateW - 20) * clamp(bot.hp / bot.maxHp, 0, 1), 6);
+          ctx.fillStyle = '#fff7d6';
+          ctx.font = 'bold 10px "Cascadia Mono", Consolas, monospace';
+          ctx.textAlign = 'center';
+          const status = bot.shielded ? 'SHIELD [PRESS F]' : 'CORE EXPOSED — STOMP!';
+          ctx.fillText(`${bot.label} • STAGE ${bot.stage || 1}/3 (${bot.hp}/${bot.maxHp}) • ${status}`, 640, 68);
+          ctx.restore();
+        }
+
         if (bot.warningTimer > 0) {
           ctx.save();
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
-          ctx.strokeStyle = '#fde68a';
+          ctx.fillStyle = isShadow ? 'rgba(129, 140, 248, 0.22)' : isInferno ? 'rgba(239, 68, 68, 0.22)' : 'rgba(251, 191, 36, 0.18)';
+          ctx.strokeStyle = accent;
           ctx.lineWidth = 3;
           if (bot.warningPattern === 0) {
-            ctx.fillRect(cx - 230, bot.y - bot.h / 2 - 28, 460, 56);
-            ctx.strokeRect(cx - 230, bot.y - bot.h / 2 - 28, 460, 56);
+            const halfW = isShadow ? 285 : isInferno ? 330 : isOverlord ? 310 : 230;
+            const yTop = isShadow ? bot.y - 68 : bot.y - bot.h / 2 - 28;
+            ctx.fillRect(cx - halfW, yTop, halfW * 2, 64);
+            ctx.strokeRect(cx - halfW, yTop, halfW * 2, 64);
           } else if (bot.warningPattern === 1) {
-            for (const x of [cx - 145, cx + 145]) {
-              ctx.fillRect(x - 75, bot.y - 90, 150, 90);
-              ctx.strokeRect(x - 75, bot.y - 90, 150, 90);
+            const span = isShadow ? 175 : isInferno ? 150 : isOverlord ? 155 : 145;
+            const halfW = isShadow ? 55 : isInferno ? 62 : 70;
+            const tall = isOverlord ? 210 : isInferno ? 175 : isShadow ? 145 : 90;
+            for (const x of [cx - span, cx + span]) {
+              ctx.fillRect(x - halfW, bot.y - tall, halfW * 2, tall);
+              ctx.strokeRect(x - halfW, bot.y - tall, halfW * 2, tall);
             }
+          } else if (isShadow && typeof bot.blinkTargetX === 'number') {
+            ctx.beginPath();
+            ctx.arc(bot.blinkTargetX, bot.y - bot.h / 2, 125, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
           } else {
             ctx.beginPath();
-            ctx.arc(cx, bot.y - bot.h / 2, 300, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+            ctx.arc(cx, bot.y - bot.h / 2, isOverlord ? 295 : 270, 0, Math.PI * 2);
+            ctx.fillStyle = isInferno ? 'rgba(249, 115, 22, 0.16)' : 'rgba(56, 189, 248, 0.12)';
             ctx.fill();
-            ctx.strokeStyle = '#67e8f9';
+            ctx.strokeStyle = isInferno ? '#f97316' : '#67e8f9';
             ctx.stroke();
           }
           ctx.fillStyle = '#fff7d6';
           ctx.font = 'bold 13px "Cascadia Mono", Consolas, monospace';
           ctx.textAlign = 'center';
           ctx.fillText('WARNING', cx, bot.y - bot.h - 26);
+          ctx.restore();
+        } else if (bot.activeAttack !== null) {
+          ctx.save();
+          ctx.fillStyle = isShadow ? 'rgba(99, 102, 241, 0.34)' : isInferno ? 'rgba(239, 68, 68, 0.36)' : 'rgba(250, 204, 21, 0.30)';
+          if (bot.activeAttack === 0) {
+            const halfW = isShadow ? 285 : isInferno ? 330 : isOverlord ? 310 : 230;
+            const yTop = isShadow ? bot.y - 68 : bot.y - bot.h / 2 - 28;
+            ctx.fillRect(cx - halfW, yTop, halfW * 2, 64);
+          } else if (bot.activeAttack === 1) {
+            const span = isShadow ? 175 : isInferno ? 150 : isOverlord ? 155 : 145;
+            const halfW = isShadow ? 55 : isInferno ? 62 : 70;
+            const tall = isOverlord ? 210 : isInferno ? 175 : isShadow ? 145 : 90;
+            for (const x of [cx - span, cx + span]) {
+              ctx.fillRect(x - halfW, bot.y - tall, halfW * 2, tall);
+            }
+          }
           ctx.restore();
         }
       }
@@ -8327,40 +8508,57 @@
 
         const kind = bot.type || 'patrol';
         const prevBotX = bot.x;
-        const seqWatching = Boolean(this.memoryState && this.memoryState.isPlayingSeq && !this.memoryState.solved);
+        const uiSafe = this.isNearInteractiveUI();
+        if (bot.pauseTimer > 0) {
+          bot.pauseTimer = Math.max(0, bot.pauseTimer - dt);
+          continue;
+        }
         if (kind === 'guard') {
           const botCx = bot.x + bot.w / 2;
           const botCy = bot.y - bot.h / 2;
           const dist = Math.hypot(this.player.centerX - botCx, this.player.centerY - botCy);
           const inZone =
-            !seqWatching &&
+            !uiSafe &&
             this.player.centerX >= bot.minX - 24 &&
             this.player.centerX <= bot.maxX + 24 &&
             Math.abs(this.player.centerY - botCy) <= 90;
           if (inZone && dist <= bot.detectRange) {
-            bot.alerted = true;
-            const rainDampen = this.environmentState && this.environmentState.rainActive ? 0.72 : 1;
-            const targetX = clamp(this.player.centerX - bot.w / 2, bot.minX, bot.maxX - bot.w);
-            if (Math.abs(targetX - bot.x) > 3) {
-              bot.dir = targetX > bot.x ? 1 : -1;
-              bot.x += bot.dir * bot.chaseSpeed * rainDampen * dt;
+            if (!bot.alerted) {
+              bot.alerted = true;
+              bot.alertDelay = 0.2;
+            }
+            if (bot.alertDelay > 0) {
+              bot.alertDelay = Math.max(0, bot.alertDelay - dt);
+            } else {
+              const rainDampen = this.environmentState && this.environmentState.rainActive ? 0.72 : 1;
+              const targetX = clamp(this.player.centerX - bot.w / 2, bot.minX, bot.maxX - bot.w);
+              if (Math.abs(targetX - bot.x) > 3) {
+                bot.dir = targetX > bot.x ? 1 : -1;
+                bot.x += bot.dir * bot.chaseSpeed * rainDampen * dt;
+              }
             }
           } else {
             bot.alerted = false;
+            bot.alertDelay = 0;
             const homeClamp = clamp(bot.homeX, bot.minX, bot.maxX - bot.w);
             if (Math.abs(homeClamp - bot.x) > 3) {
               bot.dir = homeClamp > bot.x ? 1 : -1;
-              bot.x += bot.dir * bot.speed * dt;
+              bot.x += bot.dir * bot.speed * (uiSafe ? 0.35 : 1) * dt;
             }
           }
         } else {
-          bot.x += bot.dir * bot.speed * dt;
+          const stageMult = kind === 'guardian'
+            ? (!bot.shielded || bot.pinLockTimer > 0 ? 0.65 : (bot.stage === 3 ? 1.3 : bot.stage === 2 ? 1.15 : 1))
+            : (uiSafe ? 0.35 : 1);
+          bot.x += bot.dir * bot.speed * stageMult * dt;
           if (bot.x <= bot.minX) {
             bot.x = bot.minX;
             bot.dir = 1;
+            if (kind === 'patrol') bot.pauseTimer = 0.24;
           } else if (bot.x + bot.w >= bot.maxX) {
             bot.x = bot.maxX - bot.w;
             bot.dir = -1;
+            if (kind === 'patrol') bot.pauseTimer = 0.24;
           }
         }
 
@@ -8386,7 +8584,7 @@
             bot.stunTimer = 1.1;
             this.sound.playAbilityPulse();
             this.showTemporaryBanner('Shield Blocked Enemy!', 1.2);
-          } else if (this.damageProtection <= 0) {
+          } else if ((kind === 'guardian' || !uiSafe) && this.damageProtection <= 0) {
             const msg =
               kind === 'guardian'
                 ? 'Blocked by Crystal Guardian!'
