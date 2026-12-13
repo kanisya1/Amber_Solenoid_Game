@@ -1376,49 +1376,89 @@
   }
 
   /* ------------------------------------------------------------------------
-     4B. PROGRESSION, BEST TIME & CRYSTAL SAVE MANAGER
+     4B. SHARED PROGRESSION & CUSTOMIZATION CATALOGS
+     ------------------------------------------------------------------------ */
+  const CHARACTER_CATALOG = Object.freeze([
+    { id: 'original', label: 'Original Hero', price: 0, perk: 'Supports full Explorer Outfits' },
+    { id: 'soldier', label: 'Soldier', price: 180, perk: 'Armored cavern vanguard' },
+    { id: 'police', label: 'Police Officer', price: 220, perk: 'Cobalt patrol visor' },
+    { id: 'ninja', label: 'Ninja', price: 260, perk: 'Shadow scarf & stealth suit' },
+    { id: 'explorer', label: 'Explorer', price: 200, perk: 'Expedition brass coat' },
+    { id: 'knight', label: 'Royal Knight', price: 300, perk: 'Plumed steel helm' },
+    { id: 'ranger', label: 'Space Ranger', price: 340, perk: 'Cryo-cyan exo armor' },
+    { id: 'adventurer', label: 'Adventurer', price: 240, perk: 'Golden frontier cloak' },
+    { id: 'amber-warrior', label: 'Special Amber Warrior', price: 450, perk: 'Radiant amber aura champion' }
+  ]);
+
+  const COSMETIC_CATALOG = Object.freeze([
+    { id: 'outfit-default', slot: 'outfit', label: 'Classic Explorer Coat', price: 0, desc: 'Standard Amber Solenoid tunic' },
+    { id: 'outfit-amber', slot: 'outfit', label: 'Amber Explorer Dress', price: 225, desc: 'Warm gilded cavern coat' },
+    { id: 'outfit-emerald', slot: 'outfit', label: 'Emerald Forest Coat', price: 280, desc: 'Verdant moss-crystal weave' },
+    { id: 'outfit-crimson', slot: 'outfit', label: 'Crimson Mechanist Dress', price: 320, desc: 'Forge-tempered scarlet trim' },
+    { id: 'outfit-royal', slot: 'outfit', label: 'Royal Amber Outfit', price: 400, desc: 'Violet sovereign regalia' },
+    { id: 'hair-silver', slot: 'hair', label: 'Silver Hairstyle', price: 180, desc: 'Frosted silver temple locks' },
+    { id: 'hair-amber', slot: 'hair', label: 'Amber Hairstyle', price: 180, desc: 'Golden sunlit hair tufts' },
+    { id: 'accessory-lantern', slot: 'accessory', label: 'Lantern Accessory', price: 140, desc: 'Floating cyan-amber guide orb' },
+    { id: 'accessory-crown', slot: 'accessory', label: 'Crystal Crown', price: 260, desc: 'Radiant multi-spire crest' }
+  ]);
+
+  const UPGRADE_CATALOG = Object.freeze([
+    { id: 'drone', label: 'Recon Robot Companion', desc: 'Scans secrets & assists pickup', price: 180 },
+    { id: 'shield', label: 'Aegis Shield Capacitor', desc: '+2.0s Shield Duration in all chambers', price: 140 },
+    { id: 'boots', label: 'Kinetic Thruster Boots', desc: '+12% Movement Speed across chambers', price: 150 },
+    { id: 'magnet', label: 'Amber Core Magnet', desc: 'Attracts nearby coins & crystals', price: 130 },
+    { id: 'heart', label: 'Vitality Solenoid Core', desc: '+1 Max Heart per chamber (4 total)', price: 200 }
+  ]);
+
+  const ACHIEVEMENT_CATALOG = Object.freeze([
+    { id: 'normal-5', title: 'Trailblazer', description: 'Complete 5 normal chambers (01–10)', rewardCoins: 100 },
+    { id: 'all-normal', title: 'Cavern Master', description: 'Complete all 10 normal chambers', rewardCoins: 300 },
+    { id: 'boss-11', title: 'Titan Breaker', description: 'Defeat Shadow Titan (Chamber 11)', rewardCoins: 50 },
+    { id: 'boss-12', title: 'Inferno Survivor', description: 'Defeat Inferno Machine (Chamber 12)', rewardCoins: 50 },
+    { id: 'boss-13', title: 'Amber Champion', description: 'Defeat Amber Overlord (Chamber 13)', rewardCoins: 50 },
+    { id: 'coin-collector', title: 'Coin Collector', description: 'Earn 100 cumulative Amber Coins', rewardCoins: 25 },
+    { id: 'secret-finder', title: 'Secret Finder', description: 'Discover 5 secret collectibles', rewardCoins: 50 },
+    { id: 'streak-7', title: 'Dedicated Explorer', description: 'Reach a 7-day Daily Reward streak', rewardCoins: 100 }
+  ]);
+
+  /* ------------------------------------------------------------------------
+     4C. PROGRESSION, BEST TIME & CRYSTAL SAVE MANAGER
      Initially only Level 1 is unlocked. Completing Level N unlocks Level N+1.
-     Persists unlocked levels, completed levels, best times, and crystals.
+     Persists unlocked levels, completed levels, best times, rewards, and gear.
      ------------------------------------------------------------------------ */
   class ProgressionManager {
     constructor() {
+      this.initDefaults();
+      this.load();
+    }
+
+    initDefaults() {
       this.unlockedLevels = new Set([1]);
       this.completedLevels = new Set();
       this.bestTimes = {};
       this.collectedCrystals = {};
       this.ownedCharacters = new Set(['original']);
       this.equippedCharacter = 'original';
-      this.modeRecords = {};
-      this.modeRewards = new Set();
-      this.optionalChallenges = {};
-      this.secretCollectibles = new Set();
-      this.modeRecords = {};
-      this.modeRewards = new Set();
-      this.optionalChallenges = {};
-      this.secretCollectibles = new Set();
-      this.defeatedBosses = new Set();
-      this.achievements = new Set();
-      this.coins = 0;
-      this.shieldCharges = 0;
-      this.claimedShieldRewards = new Set();
-      this.ownedUpgrades = new Set();
       this.ownedOutfits = new Set();
-      this.ownedCharacters = new Set(['original']);
-      this.equippedCharacter = 'original';
       this.ownedHairstyles = new Set();
       this.ownedAccessories = new Set();
-      this.ownedCharacters = new Set(['original']);
-      this.equippedCharacter = 'original';
+      this.equippedOutfit = 'outfit-default';
       this.equippedHairstyle = null;
       this.equippedAccessory = null;
-      this.ownedHairstyles = new Set();
-      this.ownedAccessories = new Set();
-      this.starRatings = {};
-      this.checkpoints = {};
-      this.collectedWorldCoins = new Set();
-      this.dailyHistory = {};
-      this.ownedHairstyles = new Set();
-      this.ownedAccessories = new Set();
+      this.ownedUpgrades = new Set();
+      this.coins = 0;
+      this.lifetimeCoinsEarned = 0;
+      this.shieldCharges = 0;
+      this.claimedShieldRewards = new Set();
+      this.defeatedBosses = new Set();
+      this.achievements = new Set();
+      this.rewardedLevels = new Set();
+      this.rewardedBosses = new Set();
+      this.rewardedTargetTimes = new Set();
+      this.modeRecords = {};
+      this.modeRewards = new Set();
+      this.optionalChallenges = {};
+      this.secretCollectibles = new Set();
       this.starRatings = {};
       this.checkpoints = {};
       this.collectedWorldCoins = new Set();
@@ -1430,33 +1470,37 @@
       this.lastDailyClaim = '';
       this.loginStreak = 0;
       this.trophyStreak = false;
-      this.achievements = new Set();
-      this.starRatings = {};
-      this.rewardedLevels = new Set();
-      this.rewardedBosses = new Set();
-      this.rewardedTargetTimes = new Set();
-      this.ownedCharacters = new Set(['original']);
-      this.equippedCharacter = 'original';
-      this.rewardedLevels = new Set();
-      this.rewardedBosses = new Set();
-      this.rewardedTargetTimes = new Set();
-      this.equippedOutfit = 'outfit-default';
-      this.equippedHairstyle = null;
-      this.equippedAccessory = null;
-      this.rewardedTargetTimes = new Set();
-      this.equippedOutfit = 'outfit-default';
-      this.rewardedLevels = new Set();
-      this.rewardedBosses = new Set();
-      this.rewardedLevels = new Set();
-      this.rewardedBosses = new Set();
-      this.load();
+    }
+
+    repairIntegrity() {
+      this.unlockedLevels.add(1);
+      if (!this.ownedCharacters.has('original')) this.ownedCharacters.add('original');
+      if (!this.ownedCharacters.has(this.equippedCharacter)) this.equippedCharacter = 'original';
+      if (this.equippedOutfit !== 'outfit-default' && !this.ownedOutfits.has(this.equippedOutfit)) {
+        this.equippedOutfit = 'outfit-default';
+      }
+      if (this.equippedHairstyle && !this.ownedHairstyles.has(this.equippedHairstyle)) {
+        this.equippedHairstyle = null;
+      }
+      if (this.equippedAccessory && !this.ownedAccessories.has(this.equippedAccessory)) {
+        this.equippedAccessory = null;
+      }
+      for (const bossId of this.defeatedBosses) {
+        if (bossId >= 11) this.completedLevels.add(bossId);
+        this.unlockedLevels.add(bossId);
+        const next = LEVEL_CONFIGS.find((l) => l.id === bossId + 1);
+        if (next && next.implemented) this.unlockedLevels.add(next.id);
+      }
+      for (const id of this.completedLevels) {
+        this.unlockedLevels.add(id);
+        const next = LEVEL_CONFIGS.find((l) => l.id === id + 1);
+        if (next && next.implemented) this.unlockedLevels.add(next.id);
+      }
+      this.lifetimeCoinsEarned = Math.max(this.lifetimeCoinsEarned, this.coins);
     }
 
     load() {
-      this.unlockedLevels = new Set([1]);
-      this.completedLevels = new Set();
-      this.bestTimes = {};
-      this.collectedCrystals = {};
+      this.initDefaults();
       try {
         const raw = localStorage.getItem(CONFIG.STORAGE_PROGRESS_KEY);
         if (raw) {
@@ -1464,17 +1508,13 @@
           if (Array.isArray(parsed.unlocked)) {
             for (const id of parsed.unlocked) {
               const num = Number(id);
-              if (num >= 1 && num <= LEVEL_CONFIGS.length) {
-                this.unlockedLevels.add(num);
-              }
+              if (num >= 1 && num <= LEVEL_CONFIGS.length) this.unlockedLevels.add(num);
             }
           }
           if (Array.isArray(parsed.completed)) {
             for (const id of parsed.completed) {
               const num = Number(id);
-              if (num >= 1 && num <= LEVEL_CONFIGS.length) {
-                this.completedLevels.add(num);
-              }
+              if (num >= 1 && num <= LEVEL_CONFIGS.length) this.completedLevels.add(num);
             }
           }
           if (parsed.bestTimes && typeof parsed.bestTimes === 'object') {
@@ -1501,7 +1541,8 @@
               if (num >= 1 && num <= LEVEL_CONFIGS.length) this.defeatedBosses.add(num);
             }
           }
-          this.coins = Math.max(0, Number(parsed.coins) || 0);
+          this.coins = Math.max(0, Math.floor(Number(parsed.coins) || 0));
+          this.lifetimeCoinsEarned = Math.max(this.coins, Math.floor(Number(parsed.lifetimeCoinsEarned) || 0));
           this.shieldCharges = Math.max(0, Math.floor(Number(parsed.shieldCharges) || 0));
           this.claimedShieldRewards = new Set(Array.isArray(parsed.claimedShieldRewards) ? parsed.claimedShieldRewards : []);
           this.ownedUpgrades = new Set(Array.isArray(parsed.ownedUpgrades) ? parsed.ownedUpgrades : []);
@@ -1509,11 +1550,7 @@
           this.ownedHairstyles = new Set(Array.isArray(parsed.ownedHairstyles) ? parsed.ownedHairstyles : []);
           this.ownedAccessories = new Set(Array.isArray(parsed.ownedAccessories) ? parsed.ownedAccessories : []);
           this.ownedCharacters = new Set(Array.isArray(parsed.ownedCharacters) ? parsed.ownedCharacters : ['original']);
-          if (!this.ownedCharacters.has('original')) this.ownedCharacters.add('original');
-          this.equippedCharacter = typeof parsed.equippedCharacter === 'string' &&
-            this.ownedCharacters.has(parsed.equippedCharacter)
-              ? parsed.equippedCharacter
-              : 'original';
+          this.equippedCharacter = typeof parsed.equippedCharacter === 'string' ? parsed.equippedCharacter : 'original';
           this.modeRecords = parsed.modeRecords && typeof parsed.modeRecords === 'object' ? parsed.modeRecords : {};
           this.modeRewards = new Set(Array.isArray(parsed.modeRewards) ? parsed.modeRewards : []);
           this.optionalChallenges = parsed.optionalChallenges && typeof parsed.optionalChallenges === 'object' ? parsed.optionalChallenges : {};
@@ -1527,7 +1564,7 @@
           this.miniGameWins = parsed.miniGameWins && typeof parsed.miniGameWins === 'object' ? parsed.miniGameWins : {};
           this.timerRankings = parsed.timerRankings && typeof parsed.timerRankings === 'object' ? parsed.timerRankings : {};
           this.lastDailyClaim = typeof parsed.lastDailyClaim === 'string' ? parsed.lastDailyClaim : '';
-          this.loginStreak = Math.max(0, Number(parsed.loginStreak) || 0);
+          this.loginStreak = Math.max(0, Math.min(7, Number(parsed.loginStreak) || 0));
           this.trophyStreak = Boolean(parsed.trophyStreak);
           this.achievements = new Set(Array.isArray(parsed.achievements) ? parsed.achievements : []);
           this.rewardedLevels = new Set(Array.isArray(parsed.rewardedLevels) ? parsed.rewardedLevels : []);
@@ -1538,9 +1575,9 @@
           this.equippedAccessory = typeof parsed.equippedAccessory === 'string' ? parsed.equippedAccessory : null;
         }
       } catch (_) {
-        // Fallback to default Level 1 unlocked
+        // Fallback to clean defaults on corrupt storage
       }
-      this.unlockedLevels.add(1);
+      this.repairIntegrity();
     }
 
     save() {
@@ -1554,6 +1591,7 @@
             collectedCrystals: this.collectedCrystals,
             defeatedBosses: Array.from(this.defeatedBosses).sort((a, b) => a - b),
             coins: this.coins,
+            lifetimeCoinsEarned: this.lifetimeCoinsEarned,
             shieldCharges: this.shieldCharges,
             claimedShieldRewards: Array.from(this.claimedShieldRewards),
             ownedUpgrades: Array.from(this.ownedUpgrades),
@@ -1611,32 +1649,67 @@
       }
     }
 
+    syncAchievements() {
+      const unlockedNow = [];
+      const normalCompletedCount = Array.from(this.completedLevels).filter((id) => id >= 1 && id <= 10).length;
+      const allNormalDone = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((id) => this.completedLevels.has(id));
+      const checks = {
+        'normal-5': normalCompletedCount >= 5,
+        'all-normal': allNormalDone,
+        'boss-11': this.defeatedBosses.has(11),
+        'boss-12': this.defeatedBosses.has(12),
+        'boss-13': this.defeatedBosses.has(13),
+        'coin-collector': this.lifetimeCoinsEarned >= 100 || this.coins >= 100,
+        'secret-finder': this.secretCollectibles.size >= 5,
+        'streak-7': this.trophyStreak === true
+      };
+      for (const meta of ACHIEVEMENT_CATALOG) {
+        if (checks[meta.id] && !this.achievements.has(meta.id)) {
+          this.achievements.add(meta.id);
+          if (meta.rewardCoins > 0) {
+            this.coins += meta.rewardCoins;
+            this.lifetimeCoinsEarned += meta.rewardCoins;
+          }
+          unlockedNow.push(meta);
+        }
+      }
+      return unlockedNow;
+    }
+
     markBossDefeated(levelId) {
-      if (!Number.isFinite(levelId)) return;
+      if (!Number.isFinite(levelId)) return { bounty: 0, achievements: [] };
       this.defeatedBosses.add(levelId);
+      let bounty = 0;
       if (!this.rewardedBosses.has(levelId)) {
         this.rewardedBosses.add(levelId);
-        this.coins += levelId === 6 ? 150 : levelId === 8 ? 175 : levelId === 10 ? 250 : levelId === 11 ? 300 : levelId === 12 ? 400 : levelId === 13 ? 750 : 100;
-        const achievementId = `boss-${levelId}`;
-        if (!this.achievements.has(achievementId)) {
-          this.achievements.add(achievementId);
-          this.coins += 50;
-        }
+        bounty = levelId === 6 ? 150 : levelId === 8 ? 175 : levelId === 10 ? 250 : levelId === 11 ? 300 : levelId === 12 ? 400 : levelId === 13 ? 750 : 100;
+        this.coins += bounty;
+        this.lifetimeCoinsEarned += bounty;
+      }
+      if (levelId >= 11) {
+        this.completedLevels.add(levelId);
       }
       const next = LEVEL_CONFIGS.find((l) => l.id === levelId + 1);
       if (next && next.implemented) this.unlockedLevels.add(next.id);
+      const achievements = this.syncAchievements();
       this.save();
+      return { bounty, achievements };
     }
 
     addCoins(amount) {
-      this.coins = Math.max(0, this.coins + Math.max(0, Number(amount) || 0));
+      const gained = Math.max(0, Math.floor(Number(amount) || 0));
+      if (gained <= 0) return [];
+      this.coins += gained;
+      this.lifetimeCoinsEarned += gained;
+      const unlockedNow = this.syncAchievements();
       this.save();
+      return unlockedNow;
     }
 
     spendCoins(amount) {
-      amount = Math.max(0, Number(amount) || 0);
-      if (this.coins < amount) return false;
-      this.coins -= amount;
+      const price = Math.floor(Number(amount) || 0);
+      if (!Number.isFinite(price) || price < 0 || this.coins < price) return false;
+      this.coins -= price;
       this.save();
       return true;
     }
@@ -1658,17 +1731,6 @@
 
     markCompleted(levelId, elapsedSeconds = null, crystalsCollected = 0) {
       this.completedLevels.add(levelId);
-      if (this.completedLevels.size >= 5 && !this.achievements.has('normal-5')) {
-        this.achievements.add('normal-5');
-        this.coins += 100;
-      }
-      if (levelId === 10 && !this.achievements.has('all-normal')) {
-        this.achievements.add('all-normal');
-        this.coins += 300;
-      }
-      if (!this.rewardedLevels.has(levelId)) {
-        this.rewardedLevels.add(levelId);
-      }
       if (typeof elapsedSeconds === 'number' && Number.isFinite(elapsedSeconds) && elapsedSeconds >= 0) {
         const currentBest = this.getBestTime(levelId);
         if (currentBest === null || elapsedSeconds < currentBest) {
@@ -1682,46 +1744,13 @@
       if (next && next.implemented) {
         this.unlockedLevels.add(next.id);
       }
+      const unlockedNow = this.syncAchievements();
       this.save();
+      return unlockedNow;
     }
 
     resetProgress() {
-      this.unlockedLevels = new Set([1]);
-      this.completedLevels = new Set();
-      this.bestTimes = {};
-      this.collectedCrystals = {};
-      this.defeatedBosses = new Set();
-      this.coins = 0;
-      this.shieldCharges = 0;
-      this.claimedShieldRewards = new Set();
-      this.ownedUpgrades = new Set();
-      this.ownedOutfits = new Set();
-      this.ownedHairstyles = new Set();
-      this.ownedAccessories = new Set();
-      this.ownedCharacters = new Set(['original']);
-      this.equippedCharacter = 'original';
-      this.equippedOutfit = 'outfit-default';
-      this.equippedHairstyle = null;
-      this.equippedAccessory = null;
-      this.modeRecords = {};
-      this.modeRewards = new Set();
-      this.optionalChallenges = {};
-      this.secretCollectibles = new Set();
-      this.starRatings = {};
-      this.checkpoints = {};
-      this.collectedWorldCoins = new Set();
-      this.dailyHistory = {};
-      this.achievements = new Set();
-      this.rewardedLevels = new Set();
-      this.rewardedBosses = new Set();
-      this.rewardedTargetTimes = new Set();
-      this.ancientKeys = new Set();
-      this.completedMissions = new Set();
-      this.miniGameWins = {};
-      this.timerRankings = {};
-      this.lastDailyClaim = '';
-      this.loginStreak = 0;
-      this.trophyStreak = false;
+      this.initDefaults();
       this.save();
     }
   }
@@ -4878,7 +4907,17 @@
       ctx.fill();
       ctx.stroke();
 
-      // Brass belt & buckle
+      // Brass belt & buckle (plus outfit trim sash when wearing custom outfit on alternate character)
+      if (characterPalette && outfit !== 'outfit-default') {
+        const trimColors = {
+          'outfit-amber': '#fbbf24',
+          'outfit-emerald': '#34d399',
+          'outfit-crimson': '#fb7185',
+          'outfit-royal': '#c4b5fd'
+        };
+        ctx.fillStyle = trimColors[outfit] || '#fbbf24';
+        ctx.fillRect(-8, -31, 16, 4);
+      }
       ctx.fillStyle = '#332215';
       ctx.fillRect(-8, -18, 16, 3.5);
       ctx.fillStyle = '#e5b35d';
@@ -4917,21 +4956,6 @@
       ctx.roundRect(-5, -39, 12, 9, 3);
       ctx.fill();
 
-      if (this.hairId === 'hair-silver') {
-        ctx.fillStyle = '#dbeafe';
-        ctx.fillRect(-6, -43, 14, 4);
-      } else if (this.hairId === 'hair-amber') {
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillRect(-6, -43, 14, 4);
-      }
-      if (this.accessoryId === 'accessory-crown') {
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath(); ctx.moveTo(-5, -43); ctx.lineTo(-2, -48); ctx.lineTo(1, -43); ctx.lineTo(4, -49); ctx.lineTo(7, -43); ctx.closePath(); ctx.fill();
-      } else if (this.accessoryId === 'accessory-lantern') {
-        ctx.fillStyle = '#67e8f9';
-        ctx.beginPath(); ctx.arc(-10, -34, 3.5, 0, Math.PI * 2); ctx.fill();
-      }
-
       // Explorer hooded cap with forward brim
       ctx.fillStyle = '#4a3222';
       ctx.strokeStyle = '#211309';
@@ -4946,6 +4970,42 @@
       ctx.beginPath();
       ctx.roundRect(4, -37, 8, 3.5, 2);
       ctx.fill();
+
+      // Hairstyles & accessories rendered over cap edge/head so they stay clearly visible
+      if (this.hairId === 'hair-silver' || this.hairId === 'hair-amber') {
+        ctx.fillStyle = this.hairId === 'hair-silver' ? '#e2e8f0' : '#fbbf24';
+        ctx.strokeStyle = '#211309';
+        ctx.lineWidth = 1;
+        // Back lock & side bangs peeking beneath hood brim
+        ctx.fillRect(-10, -37, 4, 8);
+        ctx.strokeRect(-10, -37, 4, 8);
+        ctx.fillRect(1, -37, 6, 3.2);
+      }
+      if (this.accessoryId === 'accessory-crown') {
+        ctx.fillStyle = '#fde68a';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-6, -44);
+        ctx.lineTo(-3, -50);
+        ctx.lineTo(0, -45);
+        ctx.lineTo(3, -51);
+        ctx.lineTo(6, -44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-1, -47, 2.5, 2.5);
+      } else if (this.accessoryId === 'accessory-lantern') {
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.28)';
+        ctx.beginPath();
+        ctx.arc(-11, -34, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#67e8f9';
+        ctx.beginPath();
+        ctx.arc(-11, -34, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Brass-rimmed glowing amber explorer goggles + lens glint
       ctx.fillStyle = '#8b5e34';
@@ -6641,22 +6701,142 @@
       this.rafId = requestAnimationFrame(tick);
     }
 
+    getCosmeticLabel(id) {
+      const item = COSMETIC_CATALOG.find((c) => c.id === id);
+      return item ? item.label : id;
+    }
+
+    getCharacterLabel(id) {
+      const ch = CHARACTER_CATALOG.find((c) => c.id === id);
+      return ch ? ch.label : id;
+    }
+
+    applyCustomizationToPlayer() {
+      const p = this.progression;
+      if (!this.player) return;
+      this.player.characterStyle = p.equippedCharacter || 'original';
+      this.player.outfitId = p.equippedOutfit || 'outfit-default';
+      this.player.hairId = p.equippedHairstyle || null;
+      this.player.accessoryId = p.equippedAccessory || null;
+    }
+
+    formatAchievementUnlockNotice(unlockedList) {
+      if (!unlockedList || !unlockedList.length) return '';
+      return unlockedList.map((a) => `Achievement: ${a.title} (+${a.rewardCoins}c)`).join(' • ');
+    }
+
+    handleCharacterAction(id, button, refreshFn) {
+      const p = this.progression;
+      const meta = CHARACTER_CATALOG.find((c) => c.id === id);
+      if (!meta) return;
+      const owned = p.ownedCharacters.has(id);
+      if (owned) {
+        if (p.equippedCharacter === id) return;
+        p.equippedCharacter = id;
+        p.save();
+        this.sound.playNodeActivate();
+        this.triggerButtonFeedback(button);
+        this.showRewardNotice(`Equipped character: ${meta.label}`);
+      } else if (p.spendCoins(meta.price)) {
+        p.ownedCharacters.add(id);
+        p.equippedCharacter = id;
+        p.save();
+        this.sound.playCoreCharge();
+        this.triggerButtonFeedback(button);
+        this.showRewardNotice(`Unlocked & equipped ${meta.label}!`);
+      } else {
+        this.sound.playLocked();
+        this.triggerButtonFeedback(button, true);
+        this.showRewardNotice(`Need ${meta.price} Amber Coins (you have ${p.coins})`);
+      }
+      this.applyCustomizationToPlayer();
+      this.updateHUD();
+      refreshFn();
+    }
+
+    handleCosmeticAction(id, button, refreshFn) {
+      const p = this.progression;
+      const item = COSMETIC_CATALOG.find((c) => c.id === id);
+      if (!item) return;
+      const isDefaultOutfit = item.id === 'outfit-default';
+      const owned =
+        isDefaultOutfit ||
+        p.ownedOutfits.has(id) ||
+        p.ownedHairstyles.has(id) ||
+        p.ownedAccessories.has(id);
+      const equipped =
+        p.equippedOutfit === id ||
+        p.equippedHairstyle === id ||
+        p.equippedAccessory === id;
+
+      if (owned) {
+        if (item.slot === 'hair') {
+          p.equippedHairstyle = equipped ? null : id;
+          this.showRewardNotice(equipped ? `Removed ${item.label}` : `Equipped ${item.label}`);
+        } else if (item.slot === 'accessory') {
+          p.equippedAccessory = equipped ? null : id;
+          this.showRewardNotice(equipped ? `Removed ${item.label}` : `Equipped ${item.label}`);
+        } else {
+          if (equipped) return;
+          p.equippedOutfit = id;
+          this.showRewardNotice(`Equipped ${item.label}`);
+        }
+        p.save();
+        this.sound.playNodeActivate();
+        this.triggerButtonFeedback(button);
+      } else if (p.spendCoins(item.price)) {
+        if (item.slot === 'hair') {
+          p.ownedHairstyles.add(id);
+          p.equippedHairstyle = id;
+        } else if (item.slot === 'accessory') {
+          p.ownedAccessories.add(id);
+          p.equippedAccessory = id;
+        } else {
+          p.ownedOutfits.add(id);
+          p.equippedOutfit = id;
+        }
+        p.save();
+        this.sound.playCoreCharge();
+        this.triggerButtonFeedback(button);
+        this.showRewardNotice(`Purchased & equipped ${item.label}!`);
+      } else {
+        this.sound.playLocked();
+        this.triggerButtonFeedback(button, true);
+        this.showRewardNotice(`Need ${item.price} Amber Coins (you have ${p.coins})`);
+      }
+      this.applyCustomizationToPlayer();
+      this.updateHUD();
+      refreshFn();
+    }
+
     renderDashboard() {
       const p = this.progression;
       const content = document.getElementById('dashboard-content');
       if (!content) return;
+      p.syncAchievements();
       const normalCompleted = Array.from(p.completedLevels).filter((id) => id >= 1 && id <= 10).length;
       const bossVictories = Array.from(p.defeatedBosses).filter((id) => id >= 11).length;
       const stars = Object.values(p.starRatings).reduce((sum, value) => sum + Number(value || 0), 0);
+      const maxStars = LEVEL_CONFIGS.length * 3;
+      const achievementNames = ACHIEVEMENT_CATALOG
+        .filter((a) => p.achievements.has(a.id))
+        .map((a) => a.title);
+      const gearParts = [
+        this.getCharacterLabel(p.equippedCharacter || 'original'),
+        this.getCosmeticLabel(p.equippedOutfit || 'outfit-default')
+      ];
+      if (p.equippedHairstyle) gearParts.push(this.getCosmeticLabel(p.equippedHairstyle));
+      if (p.equippedAccessory) gearParts.push(this.getCosmeticLabel(p.equippedAccessory));
       content.innerHTML = `
-        <div class="setting-row"><div class="setting-info"><h3>COINS &amp; SHIELDS</h3><p>${p.coins} Amber Coins • ${p.shieldCharges} Protection Shield(s)</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>PROGRESSION</h3><p>${normalCompleted}/10 normal levels • ${bossVictories}/3 bosses</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>STAR ACHIEVEMENTS</h3><p>${stars} stars earned</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>BOSS ACHIEVEMENTS</h3><p>${Array.from(p.achievements).join(', ') || 'None yet'}</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>CHARACTER</h3><p>${p.equippedCharacter || 'original'}</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>DAILY STREAK</h3><p>${p.loginStreak}/7 days • ${p.trophyStreak ? 'Streak Trophy Earned' : 'Streak Trophy Locked'}</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>CHARACTER COLLECTION</h3><p>${p.ownedCharacters.size}/9 unlocked</p></div></div>
-        <div class="setting-row"><div class="setting-info"><h3>SPECIAL MODES</h3><p>${Object.keys(p.modeRecords).length}/4 modes played</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>COINS &amp; SHIELDS</h3><p>${p.coins} Amber Coins (${p.lifetimeCoinsEarned} lifetime) • ${p.shieldCharges} Protection Shield(s)</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>CAMPAIGN PROGRESSION</h3><p>${normalCompleted}/10 normal chambers • ${bossVictories}/3 bosses defeated</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>STAR MASTERY</h3><p>${stars} / ${maxStars} stars earned</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>ACHIEVEMENTS (${achievementNames.length}/${ACHIEVEMENT_CATALOG.length})</h3><p>${achievementNames.join(', ') || 'None unlocked yet'}</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>ACTIVE LOADOUT</h3><p>${gearParts.join(' • ')}</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>WORKSHOP UPGRADES</h3><p>${p.ownedUpgrades.size}/${UPGRADE_CATALOG.length} active across chambers</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>DAILY STREAK</h3><p>${p.loginStreak}/7 days • ${p.trophyStreak ? 'Streak Trophy Earned' : 'Reach Day 7 for Streak Trophy'}</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>CHARACTER COLLECTION</h3><p>${p.ownedCharacters.size}/${CHARACTER_CATALOG.length} unlocked</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>SPECIAL MODES</h3><p>${Object.keys(p.modeRecords).length}/4 modes cleared/recorded</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>OPTIONAL CHALLENGES</h3><p>${Object.keys(p.optionalChallenges).length} completed</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>SECRET COLLECTIBLES</h3><p>${p.secretCollectibles.size} discovered</p></div></div>`;
     }
@@ -6665,21 +6845,29 @@
       const p = this.progression;
       const list = document.getElementById('achievement-list');
       if (!list) return;
-      const achievements = [
-        ['normal-5', 'Trailblazer', 'Complete 5 normal levels'],
-        ['all-normal', 'Cavern Master', 'Complete all 10 normal levels'],
-        ['boss-11', 'Titan Breaker', 'Defeat Shadow Titan'],
-        ['boss-12', 'Inferno Survivor', 'Defeat Inferno Machine'],
-        ['boss-13', 'Amber Champion', 'Defeat Amber Overlord'],
-        ['coin-collector', 'Coin Collector', 'Collect 100 amber coins'],
-        ['secret-finder', 'Secret Finder', 'Discover 5 secret collectibles']
-      ];
-      list.innerHTML = achievements.map(([id, title, description]) => {
-        const unlocked = p.achievements.has(id) ||
-          (id === 'normal-5' && p.completedLevels.size >= 5) ||
-          (id === 'coin-collector' && p.coins >= 100) ||
-          (id === 'secret-finder' && p.secretCollectibles.size >= 5);
-        return `<div class="setting-row"><div class="setting-info"><h3>${unlocked ? '✓ ' : '◇ '}${title}</h3><p>${description} • ${unlocked ? 'UNLOCKED' : 'LOCKED'}</p></div></div>`;
+      const newlyUnlocked = p.syncAchievements();
+      if (newlyUnlocked.length) p.save();
+      const normalCompleted = Array.from(p.completedLevels).filter((id) => id >= 1 && id <= 10).length;
+      const progressText = {
+        'normal-5': `${Math.min(normalCompleted, 5)}/5 chambers`,
+        'all-normal': `${normalCompleted}/10 chambers`,
+        'boss-11': p.defeatedBosses.has(11) ? 'Defeated' : 'Alive',
+        'boss-12': p.defeatedBosses.has(12) ? 'Defeated' : 'Alive',
+        'boss-13': p.defeatedBosses.has(13) ? 'Defeated' : 'Alive',
+        'coin-collector': `${Math.min(p.lifetimeCoinsEarned, 100)}/100 coins`,
+        'secret-finder': `${Math.min(p.secretCollectibles.size, 5)}/5 secrets`,
+        'streak-7': `${Math.min(p.loginStreak, 7)}/7 days`
+      };
+      const unlockedCount = ACHIEVEMENT_CATALOG.filter((a) => p.achievements.has(a.id)).length;
+      const headerHtml = `<div class="setting-row"><div class="setting-info"><h3>UNLOCKED: ${unlockedCount} / ${ACHIEVEMENT_CATALOG.length}</h3><p>Achievements grant one-time Amber Coin bonuses automatically when earned.</p></div></div>`;
+      list.innerHTML = headerHtml + ACHIEVEMENT_CATALOG.map((a) => {
+        const unlocked = p.achievements.has(a.id);
+        return `<div class="setting-row ${unlocked ? 'achievement-unlocked-row' : ''}">
+          <div class="setting-info">
+            <h3>${unlocked ? '✓ ' : '◇ '}${a.title}</h3>
+            <p>${a.description} • ${progressText[a.id] || ''} • +${a.rewardCoins}c • ${unlocked ? 'UNLOCKED' : 'LOCKED'}</p>
+          </div>
+        </div>`;
       }).join('');
     }
 
@@ -6687,47 +6875,26 @@
       const p = this.progression;
       const grid = document.getElementById('character-select-grid');
       if (!grid) return;
-      const characters = [
-        ['original','Original Hero',0],
-        ['soldier','Soldier',180],
-        ['police','Police Officer',220],
-        ['ninja','Ninja',260],
-        ['explorer','Explorer',200],
-        ['knight','Royal Knight',300],
-        ['ranger','Space Ranger',340],
-        ['adventurer','Adventurer',240],
-        ['amber-warrior','Special Amber Warrior',450]
-      ];
-      grid.innerHTML = characters.map(([id,label,price]) => {
-        const owned = p.ownedCharacters.has(id);
-        const equipped = p.equippedCharacter === id;
-        return `<div class="setting-row character-shop-row" data-character-preview="${id}">
-          <canvas class="character-preview" width="72" height="72" aria-label="${label} preview"></canvas>
-          <div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
-          <button class="btn btn-secondary btn-sm" data-character-select="${id}" data-price="${price}" ${owned && equipped ? 'disabled' : ''}>${owned ? 'EQUIP' : 'BUY'}</button>
+      const loadout = [
+        this.getCharacterLabel(p.equippedCharacter || 'original'),
+        this.getCosmeticLabel(p.equippedOutfit || 'outfit-default'),
+        p.equippedHairstyle ? this.getCosmeticLabel(p.equippedHairstyle) : 'No Hair',
+        p.equippedAccessory ? this.getCosmeticLabel(p.equippedAccessory) : 'No Accessory'
+      ].join(' • ');
+      const headerHtml = `<div class="setting-row"><div class="setting-info"><h3>BALANCE: ${p.coins} AMBER COINS</h3><p>Equipped Loadout: ${loadout}</p></div></div>`;
+      grid.innerHTML = headerHtml + CHARACTER_CATALOG.map((ch) => {
+        const owned = p.ownedCharacters.has(ch.id);
+        const equipped = p.equippedCharacter === ch.id;
+        const btnLabel = owned ? (equipped ? 'EQUIPPED' : 'EQUIP') : `BUY (${ch.price})`;
+        return `<div class="setting-row character-shop-row" data-character-preview="${ch.id}">
+          <canvas class="character-preview" width="72" height="72" aria-label="${ch.label} preview"></canvas>
+          <div class="setting-info"><h3>${ch.label}</h3><p>${owned ? (equipped ? `EQUIPPED • ${ch.perk}` : `OWNED • ${ch.perk}`) : `${ch.price} coins • ${ch.perk}`}</p></div>
+          <button class="btn btn-secondary btn-sm" data-character-select="${ch.id}" data-price="${ch.price}" ${owned && equipped ? 'disabled' : ''}>${btnLabel}</button>
         </div>`;
       }).join('');
       grid.querySelectorAll('[data-character-select]').forEach((button) => {
         button.addEventListener('click', () => {
-          const id = button.dataset.characterSelect;
-          const price = Number(button.dataset.price);
-          if (p.ownedCharacters.has(id)) {
-            p.equippedCharacter = id;
-            p.save();
-            this.triggerButtonFeedback(button);
-            this.showRewardNotice(`Equipped character: ${id}`);
-          } else if (p.spendCoins(price)) {
-            p.ownedCharacters.add(id);
-            p.equippedCharacter = id;
-            p.save();
-            this.triggerButtonFeedback(button);
-            this.showRewardNotice(`Unlocked & equipped: ${id}`);
-          } else {
-            this.triggerButtonFeedback(button, true);
-            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
-          }
-          if (this.player) this.player.characterStyle = p.equippedCharacter;
-          this.renderCharacterSelection();
+          this.handleCharacterAction(button.dataset.characterSelect, button, () => this.renderCharacterSelection());
         });
       });
       grid.querySelectorAll('[data-character-preview]').forEach((row) => {
@@ -6747,19 +6914,28 @@
     renderShop() {
       const p = this.progression;
       const coins = document.getElementById('shop-coins');
-      if (coins) coins.textContent = `${p.coins} Amber Coins • ${p.shieldCharges} Shield(s)`;
+      if (coins) coins.textContent = `${p.coins} Amber Coins • ${p.shieldCharges} Shield(s) • ${p.ownedCharacters.size}/${CHARACTER_CATALOG.length} Heroes`;
       const now = new Date();
       const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const claimed = p.dailyHistory[today];
+      const claimed = Boolean(p.dailyHistory[today]);
+      const dailyRewards = [50, 75, 100, 125, 150, 200, 350];
+      const nextDayIndex = claimed ? Math.max(0, (p.loginStreak || 1) - 1) : (p.loginStreak % 7);
       const daily = document.getElementById('daily-reward-box');
       if (daily) {
-        const day = (p.loginStreak % 7) + (claimed ? 0 : 1);
         const tomorrow = new Date(now);
         tomorrow.setHours(24, 0, 0, 0);
         const minutes = Math.max(0, Math.ceil((tomorrow - now) / 60000));
+        const streakDots = dailyRewards
+          .map((amt, idx) => {
+            const done = idx < p.loginStreak;
+            const current = !claimed && idx === nextDayIndex;
+            return `<span class="streak-chip ${done ? 'done' : ''} ${current ? 'ready' : ''}">D${idx + 1}:${amt}</span>`;
+          })
+          .join(' ');
         daily.innerHTML = `
-          <div class="setting-info"><h3>DAILY REWARD</h3>
-          <p>${claimed ? `Claimed today • Next in ${Math.floor(minutes / 60)}h ${minutes % 60}m` : `Day ${(p.loginStreak % 7) + 1} reward ready (+Coins & +1 Shield)`}</p></div>
+          <div class="setting-info"><h3>DAILY REWARD (STREAK ${p.loginStreak}/7)</h3>
+          <p>${claimed ? `Claimed today (+${dailyRewards[nextDayIndex]}c &amp; +1 Shield) • Next in ${Math.floor(minutes / 60)}h ${minutes % 60}m` : `Day ${nextDayIndex + 1} ready: +${dailyRewards[nextDayIndex]} Amber Coins &amp; +1 Shield`}</p>
+          <p class="streak-strip">${streakDots}</p></div>
           <button id="btn-daily-claim" class="btn btn-primary btn-sm" ${claimed ? 'disabled' : ''}>${claimed ? 'CLAIMED' : 'CLAIM REWARD'}</button>`;
         const claim = document.getElementById('btn-daily-claim');
         if (claim) {
@@ -6774,7 +6950,7 @@
       const starterShieldClaimed = p.claimedShieldRewards.has('starter-shield');
       const survivalKitClaimed = p.claimedShieldRewards.has('survival-boost-kit');
       const shieldSectionHtml = `
-        <div class="setting-row"><div class="setting-info"><h3>SURVIVAL SHIELD SUPPLY</h3><p>Owned: ${p.shieldCharges} Shield(s) • Press F or 🛡 in-game for 8s protection</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>SURVIVAL SHIELD SUPPLY</h3><p>Owned: ${p.shieldCharges} Shield(s) • Press F or 🛡 in-game for protection</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>FREE SHIELD REWARD (+2)</h3><p>${starterShieldClaimed ? 'Already claimed' : '0 Coins • Free survival shield supply'}</p></div>
           <button id="btn-claim-shield-reward" class="btn btn-primary btn-sm" ${starterShieldClaimed ? 'disabled' : ''}>${starterShieldClaimed ? 'CLAIMED' : 'CLAIM FREE'}</button></div>
         <div class="setting-row"><div class="setting-info"><h3>LEVEL 6–7 SURVIVAL BOOST (+2)</h3><p>${survivalKitClaimed ? 'Already claimed' : '0 Coins • Free Reactor & Memory Vault shields'}</p></div>
@@ -6784,117 +6960,49 @@
         <div class="setting-row"><div class="setting-info"><h3>3x SHIELD BUNDLE</h3><p>150 coins • Stock up for tough chambers</p></div>
           <button class="btn btn-secondary btn-sm" data-shield-pack="3" data-price="150">BUY (150)</button></div>
       `;
-      const upgradeItems = [
-        ['drone', 'Recon Robot Companion', 'Scans secrets & assists pickup', 180],
-        ['shield', 'Aegis Shield Capacitor', '+2.0s Shield Duration in all chambers', 140],
-        ['boots', 'Kinetic Thruster Boots', '+12% Movement Speed across chambers', 150],
-        ['magnet', 'Amber Core Magnet', 'Attracts nearby coins & crystals', 130],
-        ['heart', 'Vitality Solenoid Core', '+1 Max Heart per chamber (4 total)', 200]
-      ];
       const upgradesHtml = `
         <div class="setting-row"><div class="setting-info"><h3>SOLENOID WORKSHOP UPGRADES</h3><p>Permanent gear active across every chamber &amp; boss</p></div></div>
-        ${upgradeItems.map(([id, label, desc, price]) => {
-          const owned = p.ownedUpgrades.has(id);
-          return `<div class="setting-row"><div class="setting-info"><h3>${label}</h3><p>${owned ? `ACTIVE • ${desc}` : `${price} coins • ${desc}`}</p></div>
-            <button class="btn btn-secondary btn-sm" data-upgrade-item="${id}" data-price="${price}" ${owned ? 'disabled' : ''}>${owned ? 'ACTIVE' : 'BUY'}</button></div>`;
+        ${UPGRADE_CATALOG.map((u) => {
+          const owned = p.ownedUpgrades.has(u.id);
+          return `<div class="setting-row"><div class="setting-info"><h3>${u.label}</h3><p>${owned ? `ACTIVE • ${u.desc}` : `${u.price} coins • ${u.desc}`}</p></div>
+            <button class="btn btn-secondary btn-sm" data-upgrade-item="${u.id}" data-price="${u.price}" ${owned ? 'disabled' : ''}>${owned ? 'ACTIVE' : `BUY (${u.price})`}</button></div>`;
         }).join('')}
       `;
-      const items = [
-        ['outfit-amber', 'Amber Explorer Dress', 225],
-        ['outfit-emerald', 'Emerald Forest Coat', 280],
-        ['outfit-crimson', 'Crimson Mechanist Dress', 320],
-        ['outfit-royal', 'Royal Amber Outfit', 400],
-        ['hair-silver', 'Silver Hairstyle', 180],
-        ['hair-amber', 'Amber Hairstyle', 180],
-        ['accessory-lantern', 'Lantern Accessory', 140],
-        ['accessory-crown', 'Crystal Crown', 260]
-      ];
-      grid.innerHTML = shieldSectionHtml + upgradesHtml + items.map(([id, label, price]) => {
-        const owned = p.ownedOutfits.has(id) || p.ownedHairstyles.has(id) || p.ownedAccessories.has(id);
-        const equipped = p.equippedOutfit === id || p.equippedHairstyle === id || p.equippedAccessory === id;
-        return `<div class="setting-row"><div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
-          <button class="btn btn-secondary btn-sm" data-shop-item="${id}" data-price="${price}" ${owned ? '' : ''}>${owned ? (equipped ? 'EQUIPPED' : 'EQUIP') : 'BUY'}</button></div>`;
-      }).join('') + `
+      const cosmeticsHtml = `
+        <div class="setting-row"><div class="setting-info"><h3>OUTFITS, HAIRSTYLES &amp; ACCESSORIES</h3><p>Customize your explorer coat, hairstyle, crown, and lantern</p></div></div>
+        ${COSMETIC_CATALOG.map((item) => {
+          const isDefault = item.id === 'outfit-default';
+          const owned = isDefault || p.ownedOutfits.has(item.id) || p.ownedHairstyles.has(item.id) || p.ownedAccessories.has(item.id);
+          const equipped = p.equippedOutfit === item.id || p.equippedHairstyle === item.id || p.equippedAccessory === item.id;
+          const canUnequip = owned && equipped && (item.slot === 'hair' || item.slot === 'accessory');
+          const disabledAttr = owned && equipped && !canUnequip ? 'disabled' : '';
+          const btnText = owned ? (equipped ? (canUnequip ? 'UNEQUIP' : 'EQUIPPED') : 'EQUIP') : `BUY (${item.price})`;
+          return `<div class="setting-row"><div class="setting-info"><h3>${item.label}</h3><p>${owned ? (equipped ? `EQUIPPED • ${item.desc}` : `OWNED • ${item.desc}`) : `${item.price} coins • ${item.desc}`}</p></div>
+            <button class="btn btn-secondary btn-sm" data-shop-item="${item.id}" data-price="${item.price}" ${disabledAttr}>${btnText}</button></div>`;
+        }).join('')}
+      `;
+      const charactersHtml = `
         <div class="setting-row"><div class="setting-info"><h3>CHARACTER SELECTION</h3><p>Choose a complete 2D character style</p></div></div>
-        ${[
-          ['original','Original Hero',0],
-          ['soldier','Soldier',180],
-          ['police','Police Officer',220],
-          ['ninja','Ninja',260],
-          ['explorer','Explorer',200],
-          ['knight','Royal Knight',300],
-          ['ranger','Space Ranger',340],
-          ['adventurer','Adventurer',240],
-          ['amber-warrior','Special Amber Warrior',450]
-        ].map(([id,label,price]) => {
-          const owned = p.ownedCharacters.has(id);
-          const equipped = p.equippedCharacter === id;
-          return `<div class="setting-row character-shop-row" data-character-preview="${id}">
-            <canvas class="character-preview" width="72" height="72" aria-label="${label} preview"></canvas>
-            <div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
-            <button class="btn btn-secondary btn-sm" data-character="${id}" data-price="${price}" ${owned && equipped ? 'disabled' : ''}>${owned ? 'EQUIP' : 'BUY'}</button>
+        ${CHARACTER_CATALOG.map((ch) => {
+          const owned = p.ownedCharacters.has(ch.id);
+          const equipped = p.equippedCharacter === ch.id;
+          const btnLabel = owned ? (equipped ? 'EQUIPPED' : 'EQUIP') : `BUY (${ch.price})`;
+          return `<div class="setting-row character-shop-row" data-character-preview="${ch.id}">
+            <canvas class="character-preview" width="72" height="72" aria-label="${ch.label} preview"></canvas>
+            <div class="setting-info"><h3>${ch.label}</h3><p>${owned ? (equipped ? `EQUIPPED • ${ch.perk}` : `OWNED • ${ch.perk}`) : `${ch.price} coins • ${ch.perk}`}</p></div>
+            <button class="btn btn-secondary btn-sm" data-character="${ch.id}" data-price="${ch.price}" ${owned && equipped ? 'disabled' : ''}>${btnLabel}</button>
           </div>`;
-        }).join('')}`;
+        }).join('')}
+      `;
+      grid.innerHTML = shieldSectionHtml + upgradesHtml + cosmeticsHtml + charactersHtml;
       grid.querySelectorAll('[data-shop-item]').forEach((button) => {
         button.addEventListener('click', () => {
-          const id = button.dataset.shopItem;
-          const price = Number(button.dataset.price);
-          const owned = p.ownedOutfits.has(id) || p.ownedHairstyles.has(id) || p.ownedAccessories.has(id);
-          if (owned) {
-            if (id.startsWith('hair-')) p.equippedHairstyle = id;
-            else if (id.startsWith('accessory-')) p.equippedAccessory = id;
-            else p.equippedOutfit = id;
-            p.save();
-            this.triggerButtonFeedback(button);
-            this.showRewardNotice(`Equipped ${id}`);
-          } else if (p.spendCoins(price)) {
-            if (id.startsWith('hair-')) {
-              p.ownedHairstyles.add(id);
-              p.equippedHairstyle = id;
-            } else if (id.startsWith('accessory-')) {
-              p.ownedAccessories.add(id);
-              p.equippedAccessory = id;
-            } else {
-              p.ownedOutfits.add(id);
-              p.equippedOutfit = id;
-            }
-            p.save();
-            this.triggerButtonFeedback(button);
-            this.showRewardNotice(`Purchased & equipped ${id}`);
-          } else {
-            this.triggerButtonFeedback(button, true);
-            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
-          }
-          if (this.player) {
-            this.player.outfitId = p.equippedOutfit || 'outfit-default';
-            this.player.hairId = p.equippedHairstyle || null;
-            this.player.accessoryId = p.equippedAccessory || null;
-          }
-          this.renderShop();
+          this.handleCosmeticAction(button.dataset.shopItem, button, () => this.renderShop());
         });
       });
       grid.querySelectorAll('[data-character]').forEach((button) => {
         button.addEventListener('click', () => {
-          const id = button.dataset.character;
-          const price = Number(button.dataset.price);
-          const owned = p.ownedCharacters.has(id);
-          if (owned) {
-            p.equippedCharacter = id;
-            p.save();
-            this.triggerButtonFeedback(button);
-            this.showRewardNotice(`Equipped character: ${id}`);
-          } else if (p.spendCoins(price)) {
-            p.ownedCharacters.add(id);
-            p.equippedCharacter = id;
-            p.save();
-            this.triggerButtonFeedback(button);
-            this.showRewardNotice(`Purchased & equipped ${id}`);
-          } else {
-            this.triggerButtonFeedback(button, true);
-            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
-          }
-          if (this.player) this.player.characterStyle = p.equippedCharacter;
-          this.renderShop();
+          this.handleCharacterAction(button.dataset.character, button, () => this.renderShop());
         });
       });
       grid.querySelectorAll('[data-character-preview]').forEach((row) => {
@@ -6905,6 +7013,7 @@
       if (claimStarterBtn) {
         claimStarterBtn.addEventListener('click', () => {
           if (p.claimShieldReward('starter-shield', 2)) {
+            this.sound.playShieldActivate();
             this.triggerButtonFeedback(claimStarterBtn);
             this.showRewardNotice('Claimed +2 Free Protection Shields!');
             this.renderShop();
@@ -6918,6 +7027,7 @@
       if (claimKitBtn) {
         claimKitBtn.addEventListener('click', () => {
           if (p.claimShieldReward('survival-boost-kit', 2)) {
+            this.sound.playShieldActivate();
             this.triggerButtonFeedback(claimKitBtn);
             this.showRewardNotice('Claimed +2 Level 6–7 Survival Shields!');
             this.renderShop();
@@ -6932,11 +7042,13 @@
           const count = Number(btn.dataset.shieldPack || 1);
           const price = Number(btn.dataset.price || 60);
           if (p.purchaseShield(count, price)) {
+            this.sound.playShieldActivate();
             this.triggerButtonFeedback(btn);
             this.showRewardNotice(`Purchased +${count} Protection Shield(s)!`);
             this.renderShop();
             this.updateHUD();
           } else {
+            this.sound.playLocked();
             this.triggerButtonFeedback(btn, true);
             this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
           }
@@ -6945,13 +7057,15 @@
       grid.querySelectorAll('[data-upgrade-item]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = btn.dataset.upgradeItem;
-          const price = Number(btn.dataset.price || 150);
+          const upg = UPGRADE_CATALOG.find((u) => u.id === id);
+          const price = upg ? upg.price : Number(btn.dataset.price || 150);
           if (p.ownedUpgrades.has(id)) return;
           if (p.spendCoins(price)) {
             p.ownedUpgrades.add(id);
             p.save();
+            this.sound.playCoreCharge();
             this.triggerButtonFeedback(btn);
-            this.showRewardNotice(`Installed Upgrade: ${id.toUpperCase()}!`);
+            this.showRewardNotice(`Installed Upgrade: ${upg ? upg.label : id.toUpperCase()}!`);
             if (id === 'heart' && this.state === GAME_STATES.PLAYING) {
               this.maxHearts = 4;
               this.hearts = Math.min(4, this.hearts + 1);
@@ -6959,6 +7073,7 @@
             this.renderShop();
             this.updateHUD();
           } else {
+            this.sound.playLocked();
             this.triggerButtonFeedback(btn, true);
             this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
           }
@@ -6968,6 +7083,7 @@
 
     drawCharacterPreview(canvas, style) {
       const ctx = canvas.getContext('2d');
+      const p = this.progression;
       ctx.clearRect(0, 0, 72, 72);
       const colors = {
         original: ['#a6743f','#d9b28c','#4a3222'],
@@ -6980,7 +7096,16 @@
         adventurer: ['#e0a64b','#d9b28c','#65431f'],
         'amber-warrior': ['#ffd166','#ffe7a3','#b45309']
       };
-      const c = colors[style] || colors.original;
+      const outfitColors = {
+        'outfit-amber': '#ffd166',
+        'outfit-emerald': '#52d18a',
+        'outfit-crimson': '#fb7185',
+        'outfit-royal': '#c4b5fd'
+      };
+      const c = [...(colors[style] || colors.original)];
+      if (style === 'original' && p.equippedOutfit && outfitColors[p.equippedOutfit]) {
+        c[0] = outfitColors[p.equippedOutfit];
+      }
       ctx.fillStyle = c[2]; ctx.fillRect(24, 12, 24, 12);
       ctx.fillStyle = c[1]; ctx.fillRect(27, 23, 18, 14);
       ctx.fillStyle = c[0]; ctx.fillRect(20, 36, 32, 22);
@@ -6989,27 +7114,47 @@
       ctx.strokeStyle = c[0]; ctx.lineWidth = 4;
       if (style === 'ninja') { ctx.strokeStyle = '#111018'; ctx.beginPath(); ctx.moveTo(20,42);ctx.lineTo(12,52);ctx.moveTo(52,42);ctx.lineTo(60,52);ctx.stroke(); }
       if (style === 'knight') { ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.moveTo(36,4);ctx.lineTo(42,15);ctx.lineTo(30,15);ctx.closePath();ctx.fill(); }
-      if (style === 'amber-warrior') { ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(36,36,23,0,Math.PI*2);ctx.strokeStyle='#ffe066';ctx.lineWidth=2;ctx.stroke(); }
+      if (style === 'amber-warrior') { ctx.beginPath();ctx.arc(36,36,23,0,Math.PI*2);ctx.strokeStyle='#ffe066';ctx.lineWidth=2;ctx.stroke(); }
+      if (p.equippedCharacter === style) {
+        if (p.equippedHairstyle === 'hair-silver' || p.equippedHairstyle === 'hair-amber') {
+          ctx.fillStyle = p.equippedHairstyle === 'hair-silver' ? '#e2e8f0' : '#fbbf24';
+          ctx.fillRect(21, 22, 5, 11);
+        }
+        if (p.equippedAccessory === 'accessory-crown') {
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath(); ctx.moveTo(28, 12); ctx.lineTo(32, 5); ctx.lineTo(36, 11); ctx.lineTo(40, 5); ctx.lineTo(44, 12); ctx.closePath(); ctx.fill();
+        } else if (p.equippedAccessory === 'accessory-lantern') {
+          ctx.fillStyle = '#67e8f9';
+          ctx.beginPath(); ctx.arc(14, 30, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
     }
 
     claimDailyReward() {
       const p = this.progression;
       const now = new Date();
       const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      if (p.dailyHistory[today]) return;
+      if (p.dailyHistory[today]) return false;
       const yesterday = new Date(now);
       yesterday.setDate(now.getDate() - 1);
       const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
       p.loginStreak = p.dailyHistory[yesterdayKey] ? p.loginStreak + 1 : 1;
       p.loginStreak = Math.min(7, p.loginStreak);
       p.dailyHistory[today] = p.loginStreak;
+      p.lastDailyClaim = today;
       const rewards = [50, 75, 100, 125, 150, 200, 350];
+      const rewardCoins = rewards[p.loginStreak - 1];
       p.shieldCharges += 1;
-      p.addCoins(rewards[p.loginStreak - 1]);
       if (p.loginStreak === 7) p.trophyStreak = true;
-      p.save();
-      this.showRewardNotice(`Day ${p.loginStreak} reward: ${rewards[p.loginStreak - 1]} coins + 1 Shield`);
+      const unlocked = p.addCoins(rewardCoins);
+      this.sound.playCoreCharge();
+      const achText = this.formatAchievementUnlockNotice(unlocked);
+      this.showRewardNotice(
+        `Day ${p.loginStreak} reward: +${rewardCoins} coins + 1 Shield${achText ? ` • ${achText}` : ''}`
+      );
+      this.updateHUD();
       this.renderShop();
+      return true;
     }
 
     setState(newState) {
@@ -7874,8 +8019,13 @@
         } else if (this.activeLevel.puzzleType === 'maze') {
           this.checkMazeUnlock(true);
         } else if (this.activeLevel.puzzleType === 'crystals_charge') {
-          this.progression.markBossDefeated(this.activeLevel.id);
+          const bossRes = this.progression.markBossDefeated(this.activeLevel.id);
           this.buildLevelRegistry();
+          this.updateHUD();
+          if (bossRes.bounty > 0) {
+            const ach = this.formatAchievementUnlockNotice(bossRes.achievements);
+            this.showRewardNotice(`Guardian Bounty: +${bossRes.bounty} Amber Coins!${ach ? ` • ${ach}` : ''}`);
+          }
           const nodesReady = this.activeEnergyNodeCount >= this.energyNodes.length;
           if (this.collectedCount >= this.activeLevel.crystalTarget && nodesReady) {
             this.showTemporaryBanner('Guardian Down! Charge the Central Core Pedestal (E)!', 2.2);
@@ -7883,11 +8033,17 @@
         } else if (this.activeLevel.puzzleType === 'boss_shadow' ||
                    this.activeLevel.puzzleType === 'boss_inferno' ||
                    this.activeLevel.puzzleType === 'boss_overlord') {
-          this.progression.markBossDefeated(this.activeLevel.id);
-          this.progression.markCompleted(this.activeLevel.id, this.elapsedSeconds, 0);
+          const bossRes = this.progression.markBossDefeated(this.activeLevel.id);
           this.puzzleSolved = true;
           this.door.isOpen = true;
           this.buildLevelRegistry();
+          this.updateHUD();
+          const ach = this.formatAchievementUnlockNotice(bossRes.achievements);
+          if (bossRes.bounty > 0 || ach) {
+            this.showRewardNotice(
+              `${bossRes.bounty > 0 ? `Boss Bounty: +${bossRes.bounty} Amber Coins!` : 'Boss Victory!'}${ach ? ` • ${ach}` : ''}`
+            );
+          }
           this.showTemporaryBanner(
             this.activeLevel.id === 13 ? 'AMBER OVERLORD VANQUISHED — STEP INTO EXIT GATE →' : `${bot.label || 'BOSS'} DEFEATED — ENTER EXIT GATE →`,
             3.5
@@ -8373,17 +8529,19 @@
         if (dronePickup || rectsOverlap(this.player, box)) {
           coin.collected = true;
           const coinKey = `${this.activeLevel.id}:${coin.id}`;
+          const isSecCoin = Boolean(coin.hidden || coin.id.includes('SECRET'));
           if (!this.progression.collectedWorldCoins.has(coinKey)) {
             this.progression.collectedWorldCoins.add(coinKey);
-            if (coin.hidden || coin.id.includes('SECRET')) this.progression.secretCollectibles.add(coinKey);
-            this.progression.addCoins(coin.value || 10);
+            if (isSecCoin) this.progression.secretCollectibles.add(coinKey);
+            const achUnlocked = this.progression.addCoins(coin.value || 10);
+            const achMsg = this.formatAchievementUnlockNotice(achUnlocked);
             this.showRewardNotice(
-              coin.hidden || coin.id.includes('SECRET')
-                ? `Secret Relic! +${coin.value || 10} Amber Coins`
-                : `+${coin.value || 10} Amber Coins — coin collected`
+              `${isSecCoin ? `Secret Relic! +${coin.value || 10} Amber Coins` : `+${coin.value || 10} Amber Coins — coin collected`}${achMsg ? ` • ${achMsg}` : ''}`
             );
+            this.updateHUD();
+          } else {
+            this.progression.save();
           }
-          const isSecCoin = Boolean(coin.hidden || coin.id.includes('SECRET'));
           this.rewardFlashTimer = Math.max(this.rewardFlashTimer, isSecCoin ? 0.28 : 0.14);
           this.spawnFloatingText(
             coin.x,
@@ -8391,7 +8549,6 @@
             isSecCoin ? `SECRET +${coin.value || 10}` : `+${coin.value || 10}`,
             isSecCoin ? '#67e8f9' : '#fde68a'
           );
-          this.progression.save();
           this.collectionEffects.push({ x: coin.x, y: coin.y, elapsed: 0, duration: 0.45 });
         }
       }
@@ -10263,8 +10420,10 @@
       const isFinalLevel = levelId >= LEVEL_CONFIGS.length;
       const runSeconds = this.elapsedSeconds;
 
+      let earnedCoins = 0;
+      const unlockedAchievements = [];
       const firstCompletion = !this.progression.rewardedLevels.has(levelId);
-      this.progression.markCompleted(levelId, runSeconds, this.collectedCount);
+      unlockedAchievements.push(...this.progression.markCompleted(levelId, runSeconds, this.collectedCount));
       const target = this.activeLevel.targetCompletionSeconds || this.activeLevel.parTimeSeconds || 90;
       const maxH = this.maxHearts || 3;
       const coinRatio = this.worldCoins.length ? this.worldCoins.filter((c) => c.collected).length / this.worldCoins.length : 1;
@@ -10275,32 +10434,33 @@
       this.progression.starRatings[levelId] = Math.max(previousStars, stars);
       if (this.hearts >= maxH && runSeconds <= target && coinRatio >= 0.65 && !this.progression.optionalChallenges[levelId]) {
         this.progression.optionalChallenges[levelId] = 'PERFECT_CLEAR';
-        this.progression.addCoins(35);
-        this.showRewardNotice('Mastery Challenge Complete: +35 Amber Coins!');
+        earnedCoins += 35;
+        unlockedAchievements.push(...this.progression.addCoins(35));
       }
-      this.progression.save();
       if (firstCompletion) {
-        this.progression.addCoins(25 + this.collectedCount * 5);
-        this.showTemporaryBanner(`Reward earned: ${25 + this.collectedCount * 5} Amber Coins`, 2.2);
+        this.progression.rewardedLevels.add(levelId);
+        const clearBonus = 25 + this.collectedCount * 5;
+        earnedCoins += clearBonus;
+        unlockedAchievements.push(...this.progression.addCoins(clearBonus));
       }
-      if (this.progression.coins >= 100 && !this.progression.achievements.has('coin-collector')) {
-        this.progression.achievements.add('coin-collector');
+      if (runSeconds <= target && !this.progression.rewardedTargetTimes.has(levelId)) {
+        this.progression.rewardedTargetTimes.add(levelId);
+        earnedCoins += 50;
+        unlockedAchievements.push(...this.progression.addCoins(50));
       }
-      if (this.progression.secretCollectibles.size >= 5 && !this.progression.achievements.has('secret-finder')) {
-        this.progression.achievements.add('secret-finder');
-      }
-      if (runSeconds <= (this.activeLevel.targetCompletionSeconds || this.activeLevel.parTimeSeconds || 90)) {
-        if (!this.progression.rewardedTargetTimes.has(levelId)) {
-          this.progression.rewardedTargetTimes.add(levelId);
-          this.progression.addCoins(50);
-          this.showRewardNotice('Target time achieved: +50 Amber Coins');
-        }
-      }
+      const achBonusTotal = unlockedAchievements.reduce((s, a) => s + (a.rewardCoins || 0), 0);
+      const totalEarnedWithAch = earnedCoins + achBonusTotal;
       const par = this.activeLevel.parTimeSeconds || 90;
       const rank = runSeconds <= par * 0.75 ? 'Gold' : runSeconds <= par ? 'Silver' : 'Bronze';
       this.progression.timerRankings[levelId] = rank;
       this.progression.save();
       this.buildLevelRegistry();
+      this.updateHUD();
+      if (totalEarnedWithAch > 0) {
+        const achText = this.formatAchievementUnlockNotice(unlockedAchievements);
+        this.showRewardNotice(`+${totalEarnedWithAch} Amber Coins Earned!${achText ? ` • ${achText}` : ''}`);
+        this.showTemporaryBanner(`Chamber Reward: +${totalEarnedWithAch} Amber Coins`, 2.2);
+      }
 
       const bestSeconds = this.progression.getBestTime(levelId);
       this.dom.completeTime.textContent = formatTime(runSeconds);
@@ -10322,13 +10482,14 @@
         summaryLabel[pt] || `${this.collectedCount} / ${this.activeLevel.crystalTarget}`;
       this.dom.completeCode.textContent = this.activeLevel.code;
 
+      const rewardSuffix = totalEarnedWithAch > 0 ? ` (+${totalEarnedWithAch}c earned)` : '';
       if (isFinalLevel) {
         this.dom.completeEyebrow.textContent = levelId === 13 ? 'THE AMBER OVERLORD IS DEFEATED' : 'ALL CHAMBERS MASTERED';
         this.dom.completeTitle.textContent = levelId === 13 ? 'Amber Fortress Restored!' : 'Congratulations! Game Completed!';
         this.dom.completeCopy.textContent =
           levelId === 13
-            ? 'The Shadow, Inferno, and Amber crises are ended. The fortress shines again—your final victory is saved.'
-            : 'Every solenoid chamber in Sector G0708 is online. Play again or replay any unlocked chamber.';
+            ? `The Shadow, Inferno, and Amber crises are ended (${stars}★ • ${rank})${rewardSuffix}. Your victory is saved!`
+            : `Every solenoid chamber in Sector G0708 is online${rewardSuffix}. Play again or replay any unlocked chamber.`;
         this.dom.btnNextLevel.classList.add('hidden');
         this.dom.btnPlayAgain.classList.remove('hidden');
       } else {
@@ -10336,8 +10497,8 @@
         this.dom.completeEyebrow.textContent = nextCfg && nextCfg.id >= 11 ? 'BOSS CHAMBER UNLOCKED' : 'CONDUIT ENERGIZED';
         this.dom.completeTitle.textContent = 'Level Completed!';
         this.dom.completeCopy.textContent = nextCfg
-          ? `Chamber ${this.activeLevel.code} cleared (${stars}★ • ${rank}). ${nextCfg.code}: ${nextCfg.name} unlocked!`
-          : `Chamber ${this.activeLevel.code} cleared. Level ${levelId + 1} is now unlocked!`;
+          ? `Chamber ${this.activeLevel.code} cleared (${stars}★ • ${rank})${rewardSuffix}. ${nextCfg.code}: ${nextCfg.name} unlocked!`
+          : `Chamber ${this.activeLevel.code} cleared${rewardSuffix}. Level ${levelId + 1} is now unlocked!`;
         this.dom.btnNextLevel.classList.remove('hidden');
         this.dom.btnPlayAgain.classList.add('hidden');
       }

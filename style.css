@@ -59,6 +59,38 @@
   transform: translate(-50%, 0);
 }
 
+.streak-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.streak-chip {
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(224, 158, 72, 0.28);
+  background: rgba(16, 11, 7, 0.72);
+  color: var(--text-muted);
+  font: 700 10px var(--font-mono);
+}
+
+.streak-chip.done {
+  border-color: rgba(82, 209, 138, 0.55);
+  color: #86efac;
+  background: rgba(20, 83, 45, 0.35);
+}
+
+.streak-chip.ready {
+  border-color: rgba(255, 209, 102, 0.85);
+  color: #fde68a;
+  background: rgba(180, 83, 9, 0.38);
+}
+
+.achievement-unlocked-row {
+  border-color: rgba(82, 209, 138, 0.45);
+}
+
 .route-selection-overlay {
   position: absolute;
   inset: 0;
