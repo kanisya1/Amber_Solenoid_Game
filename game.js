@@ -49,7 +49,8 @@
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
     EXIT_CONFIRM: 'EXIT_CONFIRM',
-    CHAMBER_COMPLETE: 'CHAMBER_COMPLETE'
+    CHAMBER_COMPLETE: 'CHAMBER_COMPLETE',
+    GAME_OVER: 'GAME_OVER'
   });
 
   /* ------------------------------------------------------------------------
@@ -546,10 +547,10 @@
         { id: 'PU7-speed', type: 'speed', x: 225, y: 620, duration: 8 }
       ],
       sentinels: [
-        { id: 'G7', type: 'guard', label: 'Guard', x: 830, homeX: 830, y: 620, w: 34, h: 44, minX: 700, maxX: 855, speed: 44, chaseSpeed: 68, detectRange: 110, dir: -1 }
+        { id: 'G7', type: 'guard', label: 'Guard', x: 735, homeX: 735, y: 620, w: 34, h: 44, minX: 675, maxX: 820, speed: 44, chaseSpeed: 68, detectRange: 105, dir: -1 }
       ],
       movingPlatforms: [
-        { id: 'L7_ROUTE_A', x: 875, y: 600, w: 80, h: 22, axis: 'x', min: 875, max: 915, speed: 68, dir: 1, controlled: true, enabled: false },
+        { id: 'L7_ROUTE_A', x: 875, y: 620, w: 80, h: 22, axis: 'x', min: 875, max: 915, speed: 68, dir: 1, controlled: true, enabled: false },
         { id: 'L7_ROUTE_B', x: 925, y: 545, w: 72, h: 22, axis: 'x', min: 915, max: 955, speed: 58, dir: -1, controlled: true, enabled: false },
         { id: 'L7_ROUTE_C', x: 950, y: 495, w: 68, h: 22, axis: 'y', min: 485, max: 565, speed: 72, dir: 1, controlled: true, enabled: false }
       ],
@@ -559,7 +560,7 @@
         { id: 'L7_SW_C', label: 'ROUTE C', x: 838, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_C' }
       ],
       visionPlatforms: [
-        { id: 'VP1', x: 875, y: 615, w: 120, h: 22, visionOnly: true },
+        { id: 'VP1', x: 875, y: 620, w: 120, h: 22, visionOnly: true },
         { id: 'VP2', x: 115, y: 535, w: 115, h: 22, visionOnly: true },
         { id: 'VP3', x: 750, y: 375, w: 130, h: 22, visionOnly: true }
       ],
@@ -5967,7 +5968,9 @@
         warning: false,
         quake: false
       };
-      this.countdownRemaining = levelConfig.targetCompletionSeconds || levelConfig.parTimeSeconds || null;
+      this.countdownRemaining = this.specialMode
+        ? (levelConfig.targetCompletionSeconds || levelConfig.parTimeSeconds || null)
+        : (levelConfig.timeLimitSeconds || Math.max(105, Math.round((levelConfig.parTimeSeconds || 90) * 1.75)));
       this.environmentSwitch = levelConfig.environmentSwitch ? { ...levelConfig.environmentSwitch, active: false } : null;
       this.cavern.bakeChamberStatic(levelConfig);
       this.crystals = levelConfig.crystals.map((c) => ({
@@ -6321,10 +6324,10 @@
 
     startTimer() {
       this.stopTimer();
-      if (this.state !== GAME_STATES.PLAYING) return;
+      if (this.state !== GAME_STATES.PLAYING || this.routeSelectionOpen) return;
       this.timerIntervalId = setInterval(() => {
-        if (this.state === GAME_STATES.PLAYING) {
-          this.elapsedSeconds += 1;
+        if (this.state === GAME_STATES.PLAYING && !this.routeSelectionOpen) {
+          this.elapsedSeconds = Math.max(0, this.elapsedSeconds + 1);
           this.updateTimerDisplay();
         }
       }, 1000);
@@ -6345,10 +6348,15 @@
 
     updateTimerDisplay() {
       if (this.dom && this.dom.hudTimer) {
-        this.dom.hudTimer.textContent =
-          this.countdownRemaining !== null
-            ? `${formatTime(this.elapsedSeconds)} / ${formatTime(Math.ceil(this.countdownRemaining))}`
-            : formatTime(this.elapsedSeconds);
+        const elapsed = Math.max(0, this.elapsedSeconds || 0);
+        if (this.countdownRemaining !== null) {
+          const rem = Math.max(0, Math.ceil(this.countdownRemaining));
+          this.dom.hudTimer.textContent = `${formatTime(elapsed)} / ${formatTime(rem)}`;
+          this.dom.hudTimer.style.color = rem <= 15 ? '#fca5a5' : '';
+        } else {
+          this.dom.hudTimer.textContent = formatTime(elapsed);
+          this.dom.hudTimer.style.color = '';
+        }
       }
     }
 
@@ -6517,20 +6525,12 @@
       if (this.specialMode !== 'survival') {
         state.remaining = Math.max(0, state.remaining - dt);
         this.countdownRemaining = state.remaining;
-        if (state.remaining <= 0) {
+        if (state.remaining <= 0 && !this.timeoutTriggered) {
           state.remaining = 0;
-            this.stopTimer();
-            this.dom.completeEyebrow.textContent = 'SPECIAL MODE';
-            this.dom.completeTitle.textContent = 'Time Expired';
-            this.dom.completeCopy.textContent = 'The challenge ended. Retry when ready.';
-            this.dom.completeTime.textContent = formatTime(this.elapsedSeconds);
-            this.dom.completeBestTime.textContent = '--:--';
-            this.dom.completeCrystals.textContent = 'No reward — objective not completed';
-            this.dom.completeCode.textContent = this.specialMode.toUpperCase();
-            this.dom.btnNextLevel.classList.add('hidden');
-            this.dom.btnPlayAgain.classList.remove('hidden');
-            state.complete = true;
-            this.setState(GAME_STATES.CHAMBER_COMPLETE);
+          state.complete = true;
+          this.countdownRemaining = 0;
+          this.updateTimerDisplay();
+          this.triggerGameOver('Special Challenge Time Expired!');
           return;
         }
       } else {
@@ -6589,8 +6589,10 @@
     }
 
     completeSpecialMode(success) {
-      if (!success) return;
+      if (!success || this.state === GAME_STATES.GAME_OVER) return;
+      this.timeoutTriggered = true;
       this.stopTimer();
+      this.stopLoop();
       const mode = this.specialMode;
       const recordKey = mode;
       const state = this.specialModeState;
@@ -7025,7 +7027,10 @@
       this.dom.screenCharacterSelect.classList.toggle('hidden', newState !== GAME_STATES.CHARACTER_SELECT);
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
       this.dom.screenExitConfirm.classList.toggle('hidden', newState !== GAME_STATES.EXIT_CONFIRM);
-      this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
+      this.dom.screenComplete.classList.toggle(
+        'hidden',
+        newState !== GAME_STATES.CHAMBER_COMPLETE && newState !== GAME_STATES.GAME_OVER
+      );
       if (this.dom.routeOverlay) {
         const showRoute = newState === GAME_STATES.PLAYING && this.routeSelectionOpen;
         this.dom.routeOverlay.classList.toggle('hidden', !showRoute);
@@ -7281,10 +7286,33 @@
       return true;
     }
 
+    triggerGameOver(reason = 'Out of Hearts!') {
+      if (this.timeoutTriggered || this.state !== GAME_STATES.PLAYING) return;
+      this.timeoutTriggered = true;
+      this.stopTimer();
+      this.stopLoop();
+      this.input.clearAllInputs();
+      if (this.countdownRemaining !== null) {
+        this.countdownRemaining = Math.max(0, this.countdownRemaining);
+      }
+      this.updateTimerDisplay();
+      this.dom.completeEyebrow.textContent = this.specialMode ? 'SPECIAL MODE ENDED' : 'CHAMBER FAILED';
+      this.dom.completeTitle.textContent = 'Game Over';
+      this.dom.completeCopy.textContent = `${reason} Progress remains saved—retry chamber or return to menu.`;
+      this.dom.completeTime.textContent = formatTime(Math.max(0, this.elapsedSeconds));
+      const bestSeconds = !this.specialMode && this.activeLevel ? this.progression.getBestTime(this.activeLevel.id) : null;
+      this.dom.completeBestTime.textContent = bestSeconds !== null ? formatTime(bestSeconds) : '--:--';
+      this.dom.completeCrystals.textContent = `${this.collectedCount} / ${this.activeLevel ? this.activeLevel.crystalTarget : 0}`;
+      this.dom.completeCode.textContent = this.specialMode ? this.specialMode.toUpperCase() : (this.activeLevel ? this.activeLevel.code : 'G0708');
+      this.dom.btnNextLevel.classList.add('hidden');
+      this.dom.btnPlayAgain.classList.add('hidden');
+      this.setState(GAME_STATES.GAME_OVER);
+    }
+
     triggerHazardReset(message, allowShieldBypass = false) {
-      if (this.damageProtection > 0) return;
+      if (this.damageProtection > 0 || this.timeoutTriggered || this.state !== GAME_STATES.PLAYING) return;
       if (allowShieldBypass && (this.player.shieldTimer > 0 || this.survivalShieldTimer > 0)) {
-        this.damageProtection = 0.45;
+        this.damageProtection = 0.5;
         this.sound.playAbilityPulse();
         this.spawnFloatingText(this.player.centerX, this.player.y - 10, 'BLOCKED!', '#67e8f9');
         this.showTemporaryBanner('Shield Blocked Attack!', 1.2);
@@ -7299,14 +7327,16 @@
         this.hearts = Math.max(0, this.hearts - 1);
       }
       this.spawnFloatingText(this.player.centerX, this.player.y - 10, '-1 ♥', '#fca5a5');
+      this.updateHUD();
+      if (this.hearts <= 0) {
+        this.triggerGameOver(message || 'Out of Hearts — Vitality Depleted!');
+        return;
+      }
       this.player.reset(this.checkpointSpawn || this.activeLevel.spawn);
       this.player.hurtFlashTimer = 0.55;
       this.abilityCooldown = 0;
-      this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.75);
-      if (this.hearts <= 0) {
-        this.hearts = maxH;
-        this.showTemporaryBanner('Out of Hearts — Checkpoint Restart!', 2.2);
-      } else if (!this.puzzleSolved) {
+      this.player.shieldTimer = Math.max(this.survivalShieldTimer, 0.8);
+      if (!this.puzzleSolved) {
         this.showTemporaryBanner(`${message} (${this.hearts}/${maxH} ♥)`, 1.8);
       } else {
         this.showPrompt(`${message} (${this.hearts}/${maxH} ♥)`);
@@ -7459,7 +7489,10 @@
       const best = this.progression.getBestTime(this.activeLevel.id);
       this.dom.hudBestTime.textContent = `Best: ${best !== null ? formatTime(best) : '--:--'}`;
       const maxH = this.maxHearts || 3;
-      if (this.dom.hudHearts) this.dom.hudHearts.textContent = '♥'.repeat(this.hearts) + '♡'.repeat(Math.max(0, maxH - this.hearts));
+      if (this.dom.hudHearts) {
+        this.dom.hudHearts.textContent = '♥'.repeat(this.hearts) + '♡'.repeat(Math.max(0, maxH - this.hearts));
+        this.dom.hudHearts.style.color = this.hearts <= 1 ? '#fca5a5' : '';
+      }
       if (this.dom.hudCoins) this.dom.hudCoins.textContent = String(this.progression.coins);
       const charges = this.progression.shieldCharges || 0;
       const activeSec = this.survivalShieldTimer;
@@ -7467,11 +7500,12 @@
         this.dom.hudShields.textContent = activeSec > 0 ? `${activeSec.toFixed(1)}s (${charges})` : String(charges);
       }
       if (this.dom.hudPowerups) {
-        if (activeSec > 0) this.dom.hudPowerups.textContent = `SHIELD ${activeSec.toFixed(1)}s`;
-        else if (this.speedPowerTimer > 0) this.dom.hudPowerups.textContent = `SPEED ${this.speedPowerTimer.toFixed(1)}s`;
-        else if (this.extraJumpPowerTimer > 0) this.dom.hudPowerups.textContent = `JUMP ${this.extraJumpPowerTimer.toFixed(1)}s`;
-        else if (this.shieldPowerTimer > 0) this.dom.hudPowerups.textContent = `SHIELD ${this.shieldPowerTimer.toFixed(1)}s`;
-        else this.dom.hudPowerups.textContent = 'NONE';
+        const activeBoosts = [];
+        if (activeSec > 0) activeBoosts.push(`SHIELD ${activeSec.toFixed(1)}s`);
+        else if (this.shieldPowerTimer > 0) activeBoosts.push(`SHIELD ${this.shieldPowerTimer.toFixed(1)}s`);
+        if (this.speedPowerTimer > 0) activeBoosts.push(`SPD ${this.speedPowerTimer.toFixed(1)}s`);
+        if (this.extraJumpPowerTimer > 0) activeBoosts.push(`JMP ${this.extraJumpPowerTimer.toFixed(1)}s`);
+        this.dom.hudPowerups.textContent = activeBoosts.length ? activeBoosts.join(' • ') : 'NONE';
       }
       if (this.dom.btnShield) {
         this.dom.btnShield.classList.toggle('active-shield', activeSec > 0);
@@ -9946,8 +9980,14 @@
         return;
       }
 
-      if (this.countdownRemaining !== null) {
+      if (this.countdownRemaining !== null && !this.specialMode) {
         this.countdownRemaining = Math.max(0, this.countdownRemaining - dt);
+        if (this.countdownRemaining <= 0 && !this.timeoutTriggered) {
+          this.countdownRemaining = 0;
+          this.updateTimerDisplay();
+          this.triggerGameOver('Chamber Timer Expired!');
+          return;
+        }
       }
       this.updateEnvironmentSystems(dt);
 
@@ -10215,7 +10255,10 @@
     }
 
     completeChamber() {
+      if (this.state === GAME_STATES.GAME_OVER) return;
+      this.timeoutTriggered = true;
       this.stopTimer();
+      this.stopLoop();
       const levelId = this.activeLevel.id;
       const isFinalLevel = levelId >= LEVEL_CONFIGS.length;
       const runSeconds = this.elapsedSeconds;
