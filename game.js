@@ -73,9 +73,9 @@
       parTimeSeconds: 45,
       accentColor: '#f59e0b',
       description:
-        'Use Crystal Power (F) near veiled crystals to awaken all 5 amber crystals, then toggle the Solenoid (E) to unseal the door.',
+        'Use Crystal Power (Shift) near veiled crystals to awaken all 5 amber crystals, then toggle the Solenoid (E) to unseal the door.',
       implemented: true,
-      abilityName: 'CRYSTAL POWER (F)',
+      abilityName: 'CRYSTAL POWER (Shift)',
       spawn: { x: 112, y: 620 },
       gate: { x: 1170, y: 620 },
       door: { x: 1055, y: 620, w: 28, h: 112 },
@@ -148,9 +148,9 @@
       parTimeSeconds: 55,
       accentColor: '#fbbf24',
       description:
-        'Use Mirror Control (F) to snap & redirect mirrors remotely (or push & press E), guiding the laser beam past the Guard into the receiver.',
+        'Use Mirror Control (Shift) to snap & redirect mirrors remotely (or push & press E), guiding the laser beam past the Guard into the receiver.',
       implemented: true,
-      abilityName: 'MIRROR CTRL (F)',
+      abilityName: 'MIRROR CTRL (Shift)',
       spawn: { x: 115, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1060, y: 620, w: 28, h: 112 },
@@ -216,9 +216,9 @@
       parTimeSeconds: 60,
       accentColor: '#f97316',
       description:
-        'Use Gear Control (F) to extend clockwork bridges, unlock the Gear Shutter & jam vault lasers, then activate the Override Terminal (E).',
+        'Use Gear Control (Shift) to extend clockwork bridges, unlock the Gear Shutter & jam vault lasers, then activate the Override Terminal (E).',
       implemented: true,
-      abilityName: 'GEAR CTRL (F)',
+      abilityName: 'GEAR CTRL (Shift)',
       spawn: { x: 75, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
@@ -296,9 +296,9 @@
       parTimeSeconds: 80,
       accentColor: '#fbbf24',
       description:
-        'Solve the 3 Concentric Rings using Ring Manipulation (F) at each Relay, time the gates & aim all 4 mirrors into the receiver.',
+        'Solve the 3 Concentric Rings using Ring Manipulation (Shift) at each Relay, time the gates & aim all 4 mirrors into the receiver.',
       implemented: true,
-      abilityName: 'RING CTRL (F)',
+      abilityName: 'RING CTRL (Shift)',
       environment: { type: 'day_night', cycle: 12, nightTime: 5.5 },
       spawn: { x: 95, y: 620 },
       gate: { x: 1175, y: 620 },
@@ -384,9 +384,9 @@
       parTimeSeconds: 85,
       accentColor: '#eab308',
       description:
-        'Activate Energy Shield (F) to cross Amber Barriers and pierce timed Plasma Beams while riding lifts to all 3 Sky Crystals.',
+        'Activate Energy Shield (Shift) to cross Amber Barriers and pierce timed Plasma Beams while riding lifts to all 3 Sky Crystals.',
       implemented: true,
-      abilityName: 'ENERGY SHIELD (F)',
+      abilityName: 'ENERGY SHIELD (Shift)',
       spawn: { x: 75, y: 560 },
       gate: { x: 1185, y: 560 },
       door: { x: 1095, y: 560, w: 28, h: 112 },
@@ -458,9 +458,9 @@
       parTimeSeconds: 130,
       accentColor: '#ea580c',
       description:
-        'Use Crystal Burst (F / Shift) to energize multiple Crystals & Resonator Nodes together, defeat the Crystal Guardian, and charge the Core Pedestal (E).',
+        'Use Crystal Burst (Shift) to energize multiple Crystals & Resonator Nodes together, defeat the Crystal Guardian, and charge the Core Pedestal (E).',
       implemented: true,
-      abilityName: 'CRYSTAL BURST (F)',
+      abilityName: 'CRYSTAL BURST (Shift)',
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
@@ -538,7 +538,7 @@
       description:
         'Complete 3 Rune rounds, activate Route A/B/C switches (or Memory Vision) to cross the Memory Abyss cleanly.',
       implemented: true,
-      abilityName: 'MEMORY VISION (F)',
+      abilityName: 'MEMORY VISION (Shift)',
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
@@ -566,7 +566,7 @@
       ],
       hiddenPassage: { id: 'HP7', x: 860, y: 620, w: 34, h: 120, revealed: false },
       hazards: [
-        { x: 875, y: 685, w: 120, h: 35, label: 'Memory Abyss! Cast Vision (F) to Bridge!' }
+        { x: 875, y: 685, w: 120, h: 35, label: 'Memory Abyss! Cast Vision (Shift) to Bridge!' }
       ],
       memoryPuzzle: {
         replaySwitch: { x: 175, y: 620, w: 32, h: 42 },
@@ -626,9 +626,9 @@
       parTimeSeconds: 110,
       accentColor: '#d97706',
       description:
-        'Navigate the stone labyrinth, pull the Upper Gate Switch (E), Phase Shift (F) through both Cyan Barriers, and claim all 3 Brass Keys.',
+        'Navigate the stone labyrinth, pull the Upper Gate Switch (E), Phase Shift (Shift) through both Cyan Barriers, and claim all 3 Brass Keys.',
       implemented: true,
-      abilityName: 'PHASE SHIFT (F)',
+      abilityName: 'PHASE SHIFT (Shift)',
       spawn: { x: 65, y: 620 },
       gate: { x: 1185, y: 620 },
       door: { x: 1095, y: 620, w: 28, h: 112 },
@@ -709,9 +709,9 @@
       parTimeSeconds: 115,
       accentColor: '#fb923c',
       description:
-        'Use Gravity Control (F / G) & Polarity Pylons (E) to invert gravity, dodge the Chamber Guard, bridge the Abyss, and gather 4 Cores.',
+        'Use Gravity Control (Shift / G) & Polarity Pylons (E) to invert gravity, dodge the Chamber Guard, bridge the Abyss, and gather 4 Cores.',
       implemented: true,
-      abilityName: 'GRAVITY CTRL (F)',
+      abilityName: 'GRAVITY CTRL (Shift)',
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
@@ -788,9 +788,9 @@
       parTimeSeconds: 140,
       accentColor: '#ffe066',
       description:
-        'Unleash Solenoid Master Power (F) to Phase Dash, Shield, reveal veiled Seals & Spectral Bridges, and strike the AMBER OVERLORD; power the Solenoid & Rampart Mirror (E)!',
+        'Unleash Solenoid Master Power (Shift) to Phase Dash, Shield, reveal veiled Seals & Spectral Bridges, and strike the AMBER OVERLORD; power the Solenoid & Rampart Mirror (E)!',
       implemented: true,
-      abilityName: 'MASTER POWER (F)',
+      abilityName: 'MASTER POWER (Shift)',
       spawn: { x: 75, y: 620 },
       gate: { x: 1185, y: 620 },
       door: { x: 1085, y: 620, w: 28, h: 112 },
@@ -820,9 +820,9 @@
       ],
       laserPuzzle: {
         emitter: { x: 873, y: 402, dirX: 0, dirY: 1 },
-        receiver: { x: 953, y: 602, r: 22 },
+        receiver: { x: 953, y: 582, r: 22 },
         mirrors: [
-          { id: 'M1', x: 855, y: 640, w: 36, h: 48, pivotOffsetY: 38, minX: 845, maxX: 990, slotX: 935, angleMode: '\\' }
+          { id: 'M1', x: 935, y: 620, w: 36, h: 48, pivotOffsetY: 38, minX: 845, maxX: 990, slotX: 855, angleMode: '/' }
         ]
       },
       blocks: [{ id: 'B1', x: 560, y: 620, w: 44, h: 44 }],
@@ -862,7 +862,7 @@
         { x: 1065, y: 110, length: 92 }
       ],
       conduits: [
-        [[953, 602], [953, 632], [1099, 632], [1099, 515]]
+        [[953, 582], [953, 632], [1099, 632], [1099, 515]]
       ]
     },
     {
@@ -879,7 +879,7 @@
       accentColor: '#818cf8',
       description: 'Enter the Shadow Arena. Jump over void waves, strike the exposed core, and survive three Titan stages.',
       implemented: true,
-      abilityName: 'SHADOW STEP (F)',
+      abilityName: 'SHADOW STEP (Shift)',
       spawn: { x: 120, y: 620 },
       gate: { x: 1180, y: 620 },
       door: { x: 1080, y: 620, w: 28, h: 112 },
@@ -922,7 +922,7 @@
       accentColor: '#ef4444',
       description: 'Activate arena turbines to cool the Inferno Core. Dodge fire pulses and strike each exposed weak point.',
       implemented: true,
-      abilityName: 'FIRE BREAK (F)',
+      abilityName: 'FIRE BREAK (Shift)',
       spawn: { x: 120, y: 620 },
       gate: { x: 1180, y: 620 },
       door: { x: 1080, y: 620, w: 28, h: 112 },
@@ -973,7 +973,7 @@
       accentColor: '#ffe066',
       description: 'Storm the Fortress Throne. Master shadow, fire, and amber phases to defeat the Amber Overlord.',
       implemented: true,
-      abilityName: 'OVERLORD BREAK (F)',
+      abilityName: 'OVERLORD BREAK (Shift)',
       spawn: { x: 120, y: 620 },
       gate: { x: 1180, y: 620 },
       door: { x: 1080, y: 620, w: 28, h: 112 },
@@ -4037,7 +4037,7 @@
       ctx.fillStyle = '#fef3c7';
       ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(shieldActive ? 'PASS' : 'SHIELD (F)', x + w / 2, y - h / 2);
+      ctx.fillText(shieldActive ? 'PASS' : 'SHIELD (Shift)', x + w / 2, y - h / 2);
       ctx.restore();
     }
 
@@ -4092,7 +4092,7 @@
       ctx.fillStyle = '#a5f3fc';
       ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DASH (F)', x + w / 2, y - h / 2);
+      ctx.fillText('DASH (Shift)', x + w / 2, y - h / 2);
       ctx.restore();
     }
 
@@ -6390,7 +6390,7 @@
       this.dom.puzzleBanner.textContent = '';
       this.dom.puzzleBanner.classList.add('hidden');
       this.dom.solenoidInstruction.classList.add('hidden');
-      const abilityLabel = levelConfig.abilityName || 'SHIELD (F)';
+      const abilityLabel = levelConfig.abilityName || 'ABILITY (Shift)';
       if (this.dom.btnAbility) {
         this.dom.btnAbility.classList.remove('hidden');
         if (this.dom.btnAbilityText) {
@@ -6661,7 +6661,7 @@
           theme: 'amber',
           puzzleType: 'special',
           crystalTarget: 3,
-          abilityName: 'ENERGY SHIELD (F)',
+          abilityName: 'ENERGY SHIELD (Shift)',
           parTimeSeconds: 60,
           platforms: [
             { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
@@ -6694,7 +6694,7 @@
           theme: 'cavern',
           puzzleType: 'special',
           crystalTarget: 0,
-          abilityName: 'SURVIVAL PULSE (F)',
+          abilityName: 'SURVIVAL PULSE (Shift)',
           parTimeSeconds: 60,
           platforms: [
             { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
@@ -6719,7 +6719,7 @@
           theme: 'castle',
           puzzleType: 'special',
           crystalTarget: 0,
-          abilityName: 'TREASURE SCAN (F)',
+          abilityName: 'TREASURE SCAN (Shift)',
           parTimeSeconds: 90,
           platforms: [
             { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
@@ -6755,7 +6755,7 @@
           theme: 'castle',
           puzzleType: 'special-boss-rush',
           crystalTarget: 0,
-          abilityName: 'GAUNTLET PULSE (F)',
+          abilityName: 'GAUNTLET PULSE (Shift)',
           parTimeSeconds: 180,
           platforms: [
             { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
@@ -7851,7 +7851,7 @@
             : 'Claim 3 Keys & Defeat Crystal Golem',
         gravity: `Polarity Pylons & ${this.activeLevel.crystalTarget} Cores`,
         castle_finale: '3 Seals, Mirror & Solenoid',
-        boss_shadow: 'Defeat the Shadow Titan (F to Expose, Stomp)',
+        boss_shadow: 'Defeat the Shadow Titan (Shift to Expose, Stomp)',
         boss_inferno: 'Coolant Turbines & Defeat Inferno Machine',
         boss_overlord: 'Defeat the Amber Overlord!',
         special: this.specialMode === 'time' ? 'Collect 3 crystals before time expires' :
@@ -7938,7 +7938,7 @@
         this.dom.hudCrystals.textContent = `Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
       }
       if (this.dom.btnAbility) {
-        const abilityBase = this.activeLevel.abilityName || 'ABILITY (F)';
+        const abilityBase = this.activeLevel.abilityName || 'ABILITY (Shift)';
         const hasVision = this.memoryVisionTimer > 0;
         const hasShield = this.player.shieldTimer > 0.7;
         const ready = pt === 'gravity' ? this.player.onGround || this.player.airShiftReady : this.abilityCooldown <= 0;
@@ -7955,7 +7955,7 @@
           labelText = `SHIELD ${this.player.shieldTimer.toFixed(1)}s`;
         } else if (this.abilityCooldown > 0 && pt !== 'gravity') {
           pct = clamp((1 - this.abilityCooldown / Math.max(0.5, this.abilityMaxCooldown)) * 100, 0, 100);
-          labelText = `${abilityBase.replace(' (F)', '')} (${this.abilityCooldown.toFixed(1)}s)`;
+          labelText = `${abilityBase.replace(/ \((?:F|Shift)\)/, '')} (${this.abilityCooldown.toFixed(1)}s)`;
         }
         if (this.dom.btnAbilityText) {
           this.dom.btnAbilityText.textContent = labelText;
@@ -8267,7 +8267,7 @@
       }
 
       if (result.receiverHit && ringLocked && allowAudio) {
-        this.showTemporaryBanner('Beam Aligned! Solve 3 Ring Relays (F) to unlock Receiver!', 1.8);
+        this.showTemporaryBanner('Beam Aligned! Solve 3 Ring Relays (Shift) to unlock Receiver!', 1.8);
       }
 
       if (effectiveHit && !this.laserSolved) {
@@ -10111,7 +10111,6 @@
         if (this.energyCore.held && this.isNearEnergyPedestal()) {
           this.energyCore.held = false;
           this.energyCore.placed = true;
-          this.energyPedestal.charged = true;
           this.progression.addCoins(30);
           this.hearts = Math.min(this.maxHearts || 3, this.hearts + 1);
           for (const bot of this.sentinels || []) {
@@ -10120,6 +10119,19 @@
               bot.pinLockTimer = Math.max(bot.pinLockTimer || 0, 5.0);
               bot.stunTimer = Math.max(bot.stunTimer || 0, 1.0);
             }
+          }
+          const nodesDone = this.activeEnergyNodeCount;
+          const nodesTarget = this.energyNodes.length;
+          const guardianAlive = this.sentinels.some((b) => b.type === 'guardian' && !b.defeated);
+          if (this.collectedCount >= this.activeLevel.crystalTarget && nodesDone >= nodesTarget && !guardianAlive) {
+            this.energyPedestal.charged = true;
+            this.puzzleSolved = true;
+            if (this.door && !this.door.isOpen) {
+              this.door.isOpen = true;
+              this.sound.playDoorOpen();
+            }
+            this.dom.puzzleBanner.textContent = 'Energy Core Charged! Door Unlocked!';
+            this.dom.puzzleBanner.classList.remove('hidden');
           }
           this.sound.playCoreCharge();
           this.rewardFlashTimer = Math.max(this.rewardFlashTimer, 0.28);
@@ -10638,23 +10650,23 @@
       // Clear on-screen objective instructions
       if (pt === 'laser' && !this.laserSolved) {
         this.dom.solenoidInstruction.textContent = this.ringPuzzle
-          ? 'Solve 3 Ring Relays (F / E), slide & align 4 Mirrors into the Receiver.'
-          : 'Use Mirror Control (F) or walk & press E to aim laser at receiver.';
+          ? 'Solve 3 Ring Relays (Shift / E), slide & align 4 Mirrors into the Receiver.'
+          : 'Use Mirror Control (Shift) or walk & press E to aim laser at receiver.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'laser_avoid' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Use Gear Control (F) at Drives I & II to bridge & open Override Terminal (E).';
+          'Use Gear Control (Shift) at Drives I & II to bridge & open Override Terminal (E).';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'moving_platforms' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Activate Energy Shield (F) to cross barriers & plasma beams for 3 Sky Crystals.';
+          'Activate Energy Shield (Shift) to cross barriers & plasma beams for 3 Sky Crystals.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'crystals_charge' && !this.puzzleSolved) {
         const allNodes = this.activeEnergyNodeCount >= this.energyNodes.length;
         this.dom.solenoidInstruction.textContent =
           this.collectedCount >= this.activeLevel.crystalTarget && allNodes
             ? 'All Energy Ready! Press E at the Central Core Pedestal.'
-            : 'Crystal Burst (F) disrupts the Guardian. Pin it with the block, then strike to defeat it!';
+            : 'Crystal Burst (Shift) disrupts the Guardian. Pin it with the block, then strike to defeat it!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'memory_sequence' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
@@ -10668,22 +10680,22 @@
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'gravity' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Press Gravity Control (F / G) or Pylons (E) to invert gravity & gather 4 Cores!';
+          'Press Gravity Control (Shift / G) or Pylons (E) to invert gravity & gather 4 Cores!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (pt === 'castle_finale' && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
-          'Cast Master Power (F) for Phase/Vision/Crystal/EMP, align Mirror & Solenoid (E)!';
+          'Cast Master Power (Shift) for Phase/Vision/Crystal/EMP, align Mirror & Solenoid (E)!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if ((pt === 'boss_shadow' || pt === 'boss_inferno' || pt === 'boss_overlord') && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
           pt === 'boss_inferno'
-            ? 'Engage Coolant Turbines (E) or press F/Shift to expose core, then jump-stomp!'
-            : 'Press F / Shift near boss to expose its core, then jump-stomp to deal damage!';
+            ? 'Engage Coolant Turbines (E) or press Shift to expose core, then jump-stomp!'
+            : 'Press Shift / Q near boss to expose its core, then jump-stomp to deal damage!';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else if (this.solenoidDevice && !this.solenoidDevice.active && !this.puzzleSolved) {
         this.dom.solenoidInstruction.textContent =
           this.crystals.some((c) => c.hidden && !c.collected)
-            ? 'Cast Crystal Power (F) near veiled crystals to awaken all 5, then Solenoid (E)!'
+            ? 'Cast Crystal Power (Shift) near veiled crystals to awaken all 5, then Solenoid (E)!'
             : 'Press E to activate the Solenoid.';
         this.dom.solenoidInstruction.classList.remove('hidden');
       } else {
