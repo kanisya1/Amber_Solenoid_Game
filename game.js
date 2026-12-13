@@ -1057,6 +1057,7 @@
       this.musicVolume = 0.65;
       this.musicNodes = null;
       this.musicTimer = null;
+      this._stopMusicTimer = null;
       this.loadPreferences();
     }
 
@@ -1160,6 +1161,10 @@
     }
 
     startMusicLoop() {
+      if (this._stopMusicTimer) {
+        clearTimeout(this._stopMusicTimer);
+        this._stopMusicTimer = null;
+      }
       if (this.musicNodes || !this.ctx || this.ctx.state !== 'running') return;
       try {
         const now = this.ctx.currentTime;
@@ -1212,6 +1217,10 @@
         clearInterval(this.musicTimer);
         this.musicTimer = null;
       }
+      if (this._stopMusicTimer) {
+        clearTimeout(this._stopMusicTimer);
+        this._stopMusicTimer = null;
+      }
       if (!this.musicNodes || !this.ctx) return;
       try {
         const { master, oscA, oscB } = this.musicNodes;
@@ -1219,7 +1228,8 @@
         master.gain.cancelScheduledValues(now);
         master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
         master.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-        setTimeout(() => {
+        this._stopMusicTimer = setTimeout(() => {
+          this._stopMusicTimer = null;
           try {
             oscA.stop();
             oscB.stop();
@@ -1227,9 +1237,20 @@
             oscB.disconnect();
             master.disconnect();
           } catch (_) {}
-        }, 400);
+        }, 380);
       } catch (_) {}
       this.musicNodes = null;
+    }
+
+    setPageHidden(hidden) {
+      if (!this.ctx) return;
+      try {
+        if (hidden && this.ctx.state === 'running') {
+          this.ctx.suspend().catch(() => {});
+        } else if (!hidden && (this.soundEnabled || this.musicEnabled) && this.ctx.state === 'suspended') {
+          this.ctx.resume().then(() => this.syncMusic()).catch(() => {});
+        }
+      } catch (_) {}
     }
 
     playToneRaw(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
@@ -1248,6 +1269,12 @@
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            gain.disconnect();
+          } catch (_) {}
+        };
         osc.start(now);
         osc.stop(now + duration + 0.02);
       } catch (_) {
@@ -1353,6 +1380,30 @@
 
     playShieldExpire() {
       this.playTone(523.25, 0.16, 'sine', 0.055, 293.66);
+    }
+
+    playCoinCollect(isSecret = false) {
+      if (isSecret) {
+        this.playTone(659.25, 0.14, 'triangle', 0.07, 987.77);
+        setTimeout(() => this.playTone(1318.51, 0.24, 'sine', 0.06), 60);
+      } else {
+        this.playTone(880, 0.1, 'sine', 0.06, 1318.51);
+      }
+    }
+
+    playVictory() {
+      [392.0, 493.88, 587.33, 783.99].forEach((freq, idx) => {
+        setTimeout(() => this.playTone(freq, 0.28, 'triangle', 0.065), idx * 70);
+      });
+    }
+
+    playGameOver() {
+      this.playTone(220, 0.22, 'sawtooth', 0.055, 146.83);
+      setTimeout(() => this.playTone(146.83, 0.34, 'triangle', 0.06, 98.0), 140);
+    }
+
+    playPauseToggle(paused = true) {
+      this.playTone(paused ? 392 : 293.66, 0.09, 'sine', 0.045, paused ? 293.66 : 440);
     }
 
     playEnvironmentAmbience(levelId) {
@@ -1940,6 +1991,7 @@
     constructor(width, height) {
       this.width = width;
       this.height = height;
+      this.bakedLevelId = null;
       this.staticCanvas = document.createElement('canvas');
       this.staticCanvas.width = width;
       this.staticCanvas.height = height;
@@ -1952,7 +2004,9 @@
       ];
     }
 
-    bakeChamberStatic(level) {
+    bakeChamberStatic(level, force = false) {
+      if (!force && this.bakedLevelId === level.id) return;
+      this.bakedLevelId = level.id;
       const ctx = this.staticCtx;
       const W = this.width;
       const H = this.height;
@@ -5138,6 +5192,8 @@
       this.timerChallengeInterval = null;
       this._uiEventsBound = false;
       this._resizeBound = false;
+      this._resizeRaf = null;
+      this.settingsReturnState = GAME_STATES.TITLE;
       this.touchForced = false;
       this.isTouchDevice =
         'ontouchstart' in window ||
@@ -5148,6 +5204,7 @@
       this.bindUIEvents();
       this.bindGlobalShortcuts();
       window.addEventListener('beforeunload', () => this.progression.save());
+      document.addEventListener('visibilitychange', () => this.sound.setPageHidden(document.hidden));
       this.syncSettingsUI();
       this.buildLevelRegistry();
       this.loadChamber(LEVEL_CONFIGS[0]);
@@ -5186,7 +5243,11 @@
             this.state === GAME_STATES.CHARACTER_SELECT
           ) {
             this.sound.playClick();
-            this.setState(GAME_STATES.TITLE);
+            const target = this.state === GAME_STATES.SETTINGS
+              ? (this.settingsReturnState || GAME_STATES.TITLE)
+              : GAME_STATES.TITLE;
+            if (this.state === GAME_STATES.SETTINGS) this.settingsReturnState = GAME_STATES.TITLE;
+            this.setState(target);
           }
         }
       });
@@ -5211,6 +5272,8 @@
         touchShield: document.getElementById('touch-shield'),
         touchShieldCount: document.getElementById('touch-shield-count'),
         titleProgressBadge: document.getElementById('title-progress-badge'),
+        titleCoinsBadge: document.getElementById('title-coins-badge'),
+        btnSettingsBack: document.getElementById('btn-settings-back'),
         pauseChamberLabel: document.getElementById('pause-chamber-label'),
         solenoidInstruction: document.getElementById('solenoid-instruction'),
         puzzleBanner: document.getElementById('puzzle-banner'),
@@ -5286,8 +5349,11 @@
       }
       if (el && el.classList) {
         el.classList.remove('btn-clicked');
-        void el.offsetWidth;
-        el.classList.add('btn-clicked');
+        requestAnimationFrame(() => {
+          el.classList.add('btn-clicked');
+          const clear = () => el.classList.remove('btn-clicked');
+          el.addEventListener('animationend', clear, { once: true });
+        });
       }
     }
 
@@ -5322,6 +5388,7 @@
       const btnSettings = document.getElementById('btn-settings');
       btnSettings.addEventListener('click', () => {
         this.triggerButtonFeedback(btnSettings);
+        this.settingsReturnState = GAME_STATES.TITLE;
         this.syncSettingsUI();
         this.setState(GAME_STATES.SETTINGS);
       });
@@ -5430,11 +5497,10 @@
         this.setState(GAME_STATES.TITLE);
       });
 
-      // Back to Main Menu Buttons
+      // Back to Main Menu / Previous Menu Buttons
       const backBindings = [
         ['btn-levels-back', GAME_STATES.TITLE],
         ['btn-how-to-play-back', GAME_STATES.TITLE],
-        ['btn-settings-back', GAME_STATES.TITLE],
         ['btn-credits-back', GAME_STATES.TITLE]
       ];
       for (const [id, targetState] of backBindings) {
@@ -5442,6 +5508,14 @@
         el.addEventListener('click', () => {
           this.triggerButtonFeedback(el);
           this.setState(targetState);
+        });
+      }
+      if (this.dom.btnSettingsBack) {
+        this.dom.btnSettingsBack.addEventListener('click', () => {
+          this.triggerButtonFeedback(this.dom.btnSettingsBack);
+          const target = this.settingsReturnState || GAME_STATES.TITLE;
+          this.settingsReturnState = GAME_STATES.TITLE;
+          this.setState(target);
         });
       }
 
@@ -5469,17 +5543,27 @@
         this.sound.setSoundVolume(val);
         this.syncSettingsUI();
       });
+      this.dom.sliderSoundVolume.addEventListener('change', () => {
+        this.sound.unlock();
+        this.sound.playClick();
+      });
 
       this.dom.toggleMusic.addEventListener('click', () => {
-        this.sound.toggleMusic();
+        const enabled = this.sound.toggleMusic();
         this.syncSettingsUI();
-        this.triggerButtonFeedback(this.dom.toggleMusic);
+        this.triggerButtonFeedback(this.dom.toggleMusic, !enabled);
       });
 
       this.dom.sliderMusicVolume.addEventListener('input', () => {
         const val = Number(this.dom.sliderMusicVolume.value) / 100;
         this.sound.setMusicVolume(val);
         this.syncSettingsUI();
+      });
+      this.dom.sliderMusicVolume.addEventListener('change', () => {
+        this.sound.unlock();
+        if (this.sound.musicEnabled) {
+          this.sound.playToneRaw(329.63, 0.25, 'sine', 0.04 * this.sound.musicVolume);
+        }
       });
 
       this.dom.toggleFullscreen.addEventListener('click', () => {
@@ -5618,6 +5702,16 @@
         else this.startChamber(this.activeLevel.id);
       });
 
+      const btnPauseSettings = document.getElementById('btn-pause-settings');
+      if (btnPauseSettings) {
+        btnPauseSettings.addEventListener('click', () => {
+          this.triggerButtonFeedback(btnPauseSettings);
+          this.settingsReturnState = GAME_STATES.PAUSED;
+          this.syncSettingsUI();
+          this.setState(GAME_STATES.SETTINGS);
+        });
+      }
+
       const btnPauseLevels = document.getElementById('btn-pause-levels');
       btnPauseLevels.addEventListener('click', () => {
         this.triggerButtonFeedback(btnPauseLevels);
@@ -5732,9 +5826,13 @@
       const fsSupported = Boolean(document.fullscreenEnabled);
       const fsActive = Boolean(document.fullscreenElement);
 
-      // Sync HUD sound button
+      // Sync HUD sound & touch buttons
       this.dom.soundIcon.textContent = soundOn ? '♪' : '✕';
       this.dom.btnSound.classList.toggle('active', soundOn);
+      this.dom.btnSound.classList.toggle('muted', !soundOn);
+      if (this.dom.btnTouchToggle) {
+        this.dom.btnTouchToggle.classList.toggle('active', this.touchForced || this.isTouchDevice);
+      }
 
       // Sync Settings switches & sliders
       const updateSwitch = (el, active) => {
@@ -5768,11 +5866,19 @@
     observeResize() {
       if (this._resizeBound) return;
       this._resizeBound = true;
-      window.addEventListener('resize', () => this.handleResize());
+      window.addEventListener('resize', () => this.scheduleResize());
       if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => this.handleResize());
+        const ro = new ResizeObserver(() => this.scheduleResize());
         ro.observe(this.canvasStage);
       }
+    }
+
+    scheduleResize() {
+      if (this._resizeRaf !== null) return;
+      this._resizeRaf = requestAnimationFrame(() => {
+        this._resizeRaf = null;
+        this.handleResize();
+      });
     }
 
     handleResize() {
@@ -5792,6 +5898,9 @@
       this.dom.levelsGrid.innerHTML = '';
       if (this.dom.titleProgressBadge) {
         this.dom.titleProgressBadge.textContent = `${this.progression.completedLevels.size} / ${LEVEL_CONFIGS.length} CLEARED`;
+      }
+      if (this.dom.titleCoinsBadge) {
+        this.dom.titleCoinsBadge.textContent = `${this.progression.coins} COINS`;
       }
       for (const lvl of LEVEL_CONFIGS) {
         const unlocked = this.progression.isUnlocked(lvl.id);
@@ -7241,10 +7350,18 @@
         this.dom.pauseChamberLabel.textContent = `PAUSED // ${this.activeLevel.code}: ${this.activeLevel.name}`;
       }
 
+      if (newState === GAME_STATES.TITLE && this.dom.titleCoinsBadge) {
+        this.dom.titleCoinsBadge.textContent = `${this.progression.coins} COINS`;
+      }
+
       if (newState === GAME_STATES.SETTINGS) {
         this.dom.resetConfirmBox.classList.add('hidden');
         this.dom.resetProgressStatus.textContent =
           'Saved level unlocks and best times persist automatically in browser storage.';
+        if (this.dom.btnSettingsBack) {
+          this.dom.btnSettingsBack.textContent =
+            this.settingsReturnState === GAME_STATES.PAUSED ? 'BACK TO PAUSE' : 'MAIN MENU';
+        }
       }
 
       if (newState === GAME_STATES.LEVEL_SELECT) {
@@ -7272,8 +7389,10 @@
 
     togglePause() {
       if (this.state === GAME_STATES.PLAYING) {
+        this.sound.playPauseToggle(true);
         this.setState(GAME_STATES.PAUSED);
       } else if (this.state === GAME_STATES.PAUSED) {
+        this.sound.playPauseToggle(false);
         this.setState(GAME_STATES.PLAYING);
       }
     }
@@ -7436,6 +7555,7 @@
       this.timeoutTriggered = true;
       this.stopTimer();
       this.stopLoop();
+      this.sound.playGameOver();
       this.input.clearAllInputs();
       if (this.countdownRemaining !== null) {
         this.countdownRemaining = Math.max(0, this.countdownRemaining);
@@ -8530,6 +8650,7 @@
           coin.collected = true;
           const coinKey = `${this.activeLevel.id}:${coin.id}`;
           const isSecCoin = Boolean(coin.hidden || coin.id.includes('SECRET'));
+          this.sound.playCoinCollect(isSecCoin);
           if (!this.progression.collectedWorldCoins.has(coinKey)) {
             this.progression.collectedWorldCoins.add(coinKey);
             if (isSecCoin) this.progression.secretCollectibles.add(coinKey);
@@ -10456,6 +10577,7 @@
       this.progression.save();
       this.buildLevelRegistry();
       this.updateHUD();
+      this.sound.playVictory();
       if (totalEarnedWithAch > 0) {
         const achText = this.formatAchievementUnlockNotice(unlockedAchievements);
         this.showRewardNotice(`+${totalEarnedWithAch} Amber Coins Earned!${achText ? ` • ${achText}` : ''}`);

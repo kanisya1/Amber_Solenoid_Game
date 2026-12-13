@@ -356,6 +356,19 @@ body {
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
 }
 
+.icon-btn.muted {
+  opacity: 0.72;
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+}
+
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.level-card:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 2px;
+}
+
 .interact-hud-btn {
   border-color: rgba(255, 209, 102, 0.45);
   color: var(--amber-bright);
@@ -1505,6 +1518,22 @@ kbd,
    Responsive Breakpoints (Mobile Portrait / Small Landscape / Tablet)
    ========================================================================== */
 
+@media (max-width: 1120px) {
+  .hud {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .hud-pill {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .icon-btn {
+    padding: 6px 9px;
+  }
+}
+
 @media (max-width: 820px) {
   .hud {
     padding: 8px 10px;
@@ -1631,6 +1660,16 @@ kbd,
   .touch-jump {
     width: 54px;
     height: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .icon-btn,
+  .overlay-screen,
+  .reward-notice {
+    transition: none !important;
+    animation: none !important;
   }
 }
 
