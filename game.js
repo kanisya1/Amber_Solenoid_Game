@@ -429,10 +429,10 @@
       puzzleType: 'crystals_charge',
       crystalTarget: 4,
       solenoidCount: 3,
-      parTimeSeconds: 90,
+      parTimeSeconds: 130,
       accentColor: '#ea580c',
       description:
-        'Use Crystal Burst (F) to energize multiple Crystals & Resonator Nodes together, defeat the Crystal Guardian, and charge the Core Pedestal (E).',
+        'Use Crystal Burst (F / Shift) to energize multiple Crystals & Resonator Nodes together, defeat the Crystal Guardian, and charge the Core Pedestal (E).',
       implemented: true,
       abilityName: 'CRYSTAL BURST (F)',
       spawn: { x: 85, y: 620 },
@@ -444,9 +444,13 @@
         { id: 'N2', label: 'NODE B', x: 882, y: 530, w: 32, h: 42 },
         { id: 'N3', label: 'NODE C', x: 105, y: 425, w: 32, h: 42 }
       ],
+      powerUps: [
+        { id: 'PU6-shield', type: 'shield', x: 350, y: 620, duration: 8 },
+        { id: 'PU6-jump', type: 'jump', x: 745, y: 620, duration: 10 }
+      ],
       sentinels: [
-        { id: 'CG6', type: 'guardian', label: 'AMBER GUARDIAN', x: 485, y: 510, w: 64, h: 70, minX: 435, maxX: 565, speed: 68, dir: 1, maxHp: 3, hp: 3 },
-        { id: 'G6', type: 'guard', label: 'Guard', x: 960, homeX: 960, y: 620, w: 32, h: 42, minX: 830, maxX: 1030, speed: 60, chaseSpeed: 98, detectRange: 150, dir: -1 }
+        { id: 'CG6', type: 'guardian', label: 'AMBER GUARDIAN', x: 485, y: 510, w: 64, h: 70, minX: 435, maxX: 565, speed: 52, dir: 1, maxHp: 2, hp: 2, attackTimer: 3.4 },
+        { id: 'G6', type: 'guard', label: 'Guard', x: 960, homeX: 960, y: 620, w: 32, h: 42, minX: 830, maxX: 1030, speed: 46, chaseSpeed: 74, detectRange: 125, dir: -1 }
       ],
       blocks: [{ id: 'B1', x: 705, y: 620, w: 44, h: 44 }],
       energyCore: { id: 'EC6', x: 220, y: 528, w: 28, h: 28, placed: false },
@@ -498,27 +502,31 @@
       puzzleType: 'memory_sequence',
       crystalTarget: 0,
       solenoidCount: 4,
-      parTimeSeconds: 95,
+      parTimeSeconds: 130,
       accentColor: '#fcd34d',
       description:
-        'Use Memory Vision (F) to reveal hidden Rune Clues and solidify spectral platforms across the chasm after completing all 3 Rune rounds.',
+        'Complete 3 Rune rounds, activate Route A/B/C switches (or Memory Vision) to cross the Memory Abyss cleanly.',
       implemented: true,
       abilityName: 'MEMORY VISION (F)',
       spawn: { x: 85, y: 620 },
       gate: { x: 1175, y: 620 },
       door: { x: 1065, y: 620, w: 28, h: 112 },
+      powerUps: [
+        { id: 'PU7-shield', type: 'shield', x: 555, y: 620, duration: 8 },
+        { id: 'PU7-speed', type: 'speed', x: 225, y: 620, duration: 8 }
+      ],
       sentinels: [
-        { id: 'G7', type: 'guard', label: 'Guard', x: 830, homeX: 830, y: 620, w: 34, h: 44, minX: 720, maxX: 865, speed: 60, chaseSpeed: 95, detectRange: 145, dir: -1 }
+        { id: 'G7', type: 'guard', label: 'Guard', x: 830, homeX: 830, y: 620, w: 34, h: 44, minX: 700, maxX: 855, speed: 44, chaseSpeed: 68, detectRange: 110, dir: -1 }
       ],
       movingPlatforms: [
-        { id: 'L7_ROUTE_A', x: 875, y: 595, w: 72, h: 22, axis: 'x', min: 875, max: 905, speed: 70, dir: 1, controlled: true, enabled: false },
-        { id: 'L7_ROUTE_B', x: 927, y: 535, w: 68, h: 22, axis: 'x', min: 927, max: 957, speed: 58, dir: -1, controlled: true, enabled: false },
-        { id: 'L7_ROUTE_C', x: 950, y: 475, w: 64, h: 22, axis: 'y', min: 475, max: 555, speed: 82, dir: 1, controlled: true, enabled: false }
+        { id: 'L7_ROUTE_A', x: 875, y: 600, w: 80, h: 22, axis: 'x', min: 875, max: 915, speed: 68, dir: 1, controlled: true, enabled: false },
+        { id: 'L7_ROUTE_B', x: 925, y: 545, w: 72, h: 22, axis: 'x', min: 915, max: 955, speed: 58, dir: -1, controlled: true, enabled: false },
+        { id: 'L7_ROUTE_C', x: 950, y: 495, w: 68, h: 22, axis: 'y', min: 485, max: 565, speed: 72, dir: 1, controlled: true, enabled: false }
       ],
       mazeSwitches: [
-        { id: 'L7_SW_A', label: 'ROUTE A', x: 720, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_A' },
-        { id: 'L7_SW_B', label: 'ROUTE B', x: 790, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_B' },
-        { id: 'L7_SW_C', label: 'ROUTE C', x: 840, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_C' }
+        { id: 'L7_SW_A', label: 'ROUTE A', x: 695, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_A' },
+        { id: 'L7_SW_B', label: 'ROUTE B', x: 755, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_B' },
+        { id: 'L7_SW_C', label: 'ROUTE C', x: 838, y: 620, w: 32, h: 42, targetId: 'L7_ROUTE_C' }
       ],
       visionPlatforms: [
         { id: 'VP1', x: 875, y: 615, w: 120, h: 22, visionOnly: true },
@@ -1259,6 +1267,15 @@
       this.playTone(523.25, 0.2, 'triangle', 0.065, 783.99);
     }
 
+    playShieldActivate() {
+      this.playTone(392.0, 0.18, 'sine', 0.07, 587.33);
+      setTimeout(() => this.playTone(783.99, 0.24, 'triangle', 0.055), 55);
+    }
+
+    playShieldExpire() {
+      this.playTone(523.25, 0.16, 'sine', 0.055, 293.66);
+    }
+
     playEnvironmentAmbience(levelId) {
       const soundScales = [
         [196, 246.94, 293.66],
@@ -1303,6 +1320,8 @@
       this.defeatedBosses = new Set();
       this.achievements = new Set();
       this.coins = 0;
+      this.shieldCharges = 0;
+      this.claimedShieldRewards = new Set();
       this.ownedUpgrades = new Set();
       this.ownedOutfits = new Set();
       this.ownedCharacters = new Set(['original']);
@@ -1404,6 +1423,8 @@
             }
           }
           this.coins = Math.max(0, Number(parsed.coins) || 0);
+          this.shieldCharges = Math.max(0, Math.floor(Number(parsed.shieldCharges) || 0));
+          this.claimedShieldRewards = new Set(Array.isArray(parsed.claimedShieldRewards) ? parsed.claimedShieldRewards : []);
           this.ownedUpgrades = new Set(Array.isArray(parsed.ownedUpgrades) ? parsed.ownedUpgrades : []);
           this.ownedOutfits = new Set(Array.isArray(parsed.ownedOutfits) ? parsed.ownedOutfits : []);
           this.ownedHairstyles = new Set(Array.isArray(parsed.ownedHairstyles) ? parsed.ownedHairstyles : []);
@@ -1454,6 +1475,8 @@
             collectedCrystals: this.collectedCrystals,
             defeatedBosses: Array.from(this.defeatedBosses).sort((a, b) => a - b),
             coins: this.coins,
+            shieldCharges: this.shieldCharges,
+            claimedShieldRewards: Array.from(this.claimedShieldRewards),
             ownedUpgrades: Array.from(this.ownedUpgrades),
             ownedOutfits: Array.from(this.ownedOutfits),
             ownedHairstyles: Array.from(this.ownedHairstyles),
@@ -1539,6 +1562,21 @@
       return true;
     }
 
+    claimShieldReward(rewardId, count = 1) {
+      if (!rewardId || this.claimedShieldRewards.has(rewardId)) return false;
+      this.claimedShieldRewards.add(rewardId);
+      this.shieldCharges += Math.max(1, Math.floor(Number(count) || 1));
+      this.save();
+      return true;
+    }
+
+    purchaseShield(count = 1, price = 60) {
+      if (!this.spendCoins(price)) return false;
+      this.shieldCharges += Math.max(1, Math.floor(Number(count) || 1));
+      this.save();
+      return true;
+    }
+
     markCompleted(levelId, elapsedSeconds = null, crystalsCollected = 0) {
       this.completedLevels.add(levelId);
       if (this.completedLevels.size >= 5 && !this.achievements.has('normal-5')) {
@@ -1575,6 +1613,8 @@
       this.collectedCrystals = {};
       this.defeatedBosses = new Set();
       this.coins = 0;
+      this.shieldCharges = 0;
+      this.claimedShieldRewards = new Set();
       this.ownedUpgrades = new Set();
       this.ownedOutfits = new Set();
       this.ancientKeys = new Set();
@@ -1584,6 +1624,8 @@
       this.lastDailyClaim = '';
       this.loginStreak = 0;
       this.trophyStreak = false;
+      this.shieldCharges = 0;
+      this.claimedShieldRewards = new Set();
       this.save();
     }
   }
@@ -1594,9 +1636,9 @@
   class InputManager {
     constructor() {
       this.keys = new Set();
-      this.touch = { left: false, right: false, jump: false, interact: false, ability: false };
-      this.prev = { jump: false, interact: false, ability: false, pause: false, reset: false, gravityFlip: false };
-      this.justPressed = { jump: false, interact: false, ability: false, pause: false, reset: false, gravityFlip: false };
+      this.touch = { left: false, right: false, jump: false, interact: false, ability: false, shield: false };
+      this.prev = { jump: false, interact: false, ability: false, shieldKey: false, pause: false, reset: false, gravityFlip: false };
+      this.justPressed = { jump: false, interact: false, ability: false, shieldKey: false, pause: false, reset: false, gravityFlip: false };
       this._bound = false;
       this.bindEvents();
     }
@@ -1617,6 +1659,14 @@
         this.keys.delete(e.code);
       });
 
+      window.addEventListener('pointerup', () => {
+        this.clearTouch();
+      });
+
+      window.addEventListener('pointercancel', () => {
+        this.clearTouch();
+      });
+
       window.addEventListener('blur', () => {
         this.clearAllInputs();
       });
@@ -1631,8 +1681,19 @@
     clearAllInputs() {
       this.keys.clear();
       this.clearTouch();
-      this.prev = { jump: false, interact: false, ability: false, pause: false, reset: false, gravityFlip: false };
-      this.justPressed = { jump: false, interact: false, ability: false, pause: false, reset: false, gravityFlip: false };
+      this.prev = { jump: false, interact: false, ability: false, shieldKey: false, pause: false, reset: false, gravityFlip: false };
+      this.justPressed = { jump: false, interact: false, ability: false, shieldKey: false, pause: false, reset: false, gravityFlip: false };
+    }
+
+    syncPrevFromHeld() {
+      this.prev.jump = this.jumpHeld;
+      this.prev.interact = this.interactHeld;
+      this.prev.ability = this.abilityHeld;
+      this.prev.shieldKey = this.shieldKeyHeld;
+      this.prev.pause = this.pauseHeld;
+      this.prev.reset = this.resetHeld;
+      this.prev.gravityFlip = this.gravityFlipHeld;
+      this.justPressed = { jump: false, interact: false, ability: false, shieldKey: false, pause: false, reset: false, gravityFlip: false };
     }
 
     clearTouch() {
@@ -1641,6 +1702,7 @@
       this.touch.jump = false;
       this.touch.interact = false;
       this.touch.ability = false;
+      this.touch.shield = false;
     }
 
     setTouchAction(action, active) {
@@ -1682,9 +1744,12 @@
       return this.keys.has('KeyG');
     }
 
+    get shieldKeyHeld() {
+      return this.keys.has('KeyF') || this.touch.shield;
+    }
+
     get abilityHeld() {
       return (
-        this.keys.has('KeyF') ||
         this.keys.has('ShiftLeft') ||
         this.keys.has('ShiftRight') ||
         this.keys.has('KeyQ') ||
@@ -1696,6 +1761,7 @@
       const j = this.jumpHeld;
       const i = this.interactHeld;
       const a = this.abilityHeld;
+      const s = this.shieldKeyHeld;
       const p = this.pauseHeld;
       const r = this.resetHeld;
       const g = this.gravityFlipHeld;
@@ -1703,6 +1769,7 @@
       this.justPressed.jump = j && !this.prev.jump;
       this.justPressed.interact = i && !this.prev.interact;
       this.justPressed.ability = a && !this.prev.ability;
+      this.justPressed.shieldKey = s && !this.prev.shieldKey;
       this.justPressed.pause = p && !this.prev.pause;
       this.justPressed.reset = r && !this.prev.reset;
       this.justPressed.gravityFlip = g && !this.prev.gravityFlip;
@@ -1710,6 +1777,7 @@
       this.prev.jump = j;
       this.prev.interact = i;
       this.prev.ability = a;
+      this.prev.shieldKey = s;
       this.prev.pause = p;
       this.prev.reset = r;
       this.prev.gravityFlip = g;
@@ -4066,8 +4134,8 @@
 
       // Carry explorer smoothly with any moving platform stood on
       if (this.ridingPlatform) {
-        this.x += this.ridingPlatform.dx || 0;
-        this.y += this.ridingPlatform.dy || 0;
+        this.x = clamp(this.x + (this.ridingPlatform.dx || 0), 26, CONFIG.LOGICAL_WIDTH - 26 - this.w);
+        this.y = clamp(this.y + (this.ridingPlatform.dy || 0), 24, CONFIG.LOGICAL_HEIGHT - this.h);
       }
 
       if (this.dashTimer > 0) {
@@ -4230,7 +4298,24 @@
         }
       }
 
+      // Re-clamp & ensure pushing a block/mirror never shoves explorer inside a solid wall or closed door
+      this.x = clamp(this.x, 26, CONFIG.LOGICAL_WIDTH - 26 - this.w);
+      for (const p of horizSolids) {
+        if (this.overlaps(p)) {
+          const pCenter = p.x + p.w * 0.5;
+          this.x = this.centerX < pCenter ? p.x - this.w : p.x + p.w;
+          this.vx = 0;
+        }
+      }
+      if (closedDoorRect && this.overlaps(closedDoorRect)) {
+        const dCenter = closedDoorRect.x + closedDoorRect.w * 0.5;
+        this.x = this.centerX < dCenter ? closedDoorRect.x - this.w : closedDoorRect.x + closedDoorRect.w;
+        this.vx = 0;
+      }
+
       // Vertical movement + gravity + ground/platform/moving/block collision
+      const prevY = this.y;
+      const vyBefore = this.vy;
       const wasOnGround = this.onGround;
       this.onGround = false;
       this.ridingPlatform = null;
@@ -4239,30 +4324,48 @@
       const verticalSolids = [...platforms, ...movingPlatforms, ...blocks, ...activeExtras];
       if (closedDoorRect) verticalSolids.push(closedDoorRect);
 
+      let landedY = false;
+      let hitCeil = false;
       for (const s of verticalSolids) {
         if (this.overlaps(s)) {
-          if (this.vy > 0) {
+          const cameFromAbove = vyBefore > 0 || prevY + this.h <= s.y + 8;
+          const cameFromBelow = vyBefore < 0 || prevY >= s.y + s.h - 8;
+          if (cameFromAbove && (!cameFromBelow || vyBefore >= 0)) {
             this.y = s.y - this.h;
             if (this.gravityDir > 0) {
-              if (!wasOnGround && this.vy > 220) sound.playLand();
+              if (!wasOnGround && vyBefore > 220) sound.playLand();
               this.onGround = true;
               this.airShiftReady = true;
               this.extraJumpReady = true;
               if (s.isMoving) this.ridingPlatform = s;
             }
-            this.vy = 0;
-          } else if (this.vy < 0) {
+            landedY = true;
+          } else if (cameFromBelow) {
             this.y = s.y + s.h;
             if (this.gravityDir < 0) {
-              if (!wasOnGround && Math.abs(this.vy) > 220) sound.playLand();
+              if (!wasOnGround && Math.abs(vyBefore) > 220) sound.playLand();
               this.onGround = true;
               this.airShiftReady = true;
+              this.extraJumpReady = true;
               if (s.isMoving) this.ridingPlatform = s;
             }
-            this.vy = 0;
+            hitCeil = true;
           }
+        } else if (
+          this.gravityDir > 0 &&
+          vyBefore >= 0 &&
+          this.x + this.w > s.x &&
+          this.x < s.x + s.w &&
+          Math.abs(this.feetY - s.y) <= 1.25
+        ) {
+          this.onGround = true;
+          this.airShiftReady = true;
+          this.extraJumpReady = true;
+          if (s.isMoving) this.ridingPlatform = s;
         }
       }
+      if (landedY && this.vy > 0) this.vy = 0;
+      if (hitCeil && this.vy < 0) this.vy = 0;
 
       // If phase dash or shield ends slightly overlapping a passable barrier, nudge cleanly out
       for (const s of extraSolids) {
@@ -4330,11 +4433,28 @@
       ctx.arc(cx, cy - 4, 68, 0, Math.PI * 2);
       ctx.fill();
       if (this.dashTimer > 0 || this.shieldTimer > 0) {
-        ctx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-        ctx.stroke();
+        if (this.shieldTimer > 0) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 29, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
       ctx.restore();
 
@@ -4595,19 +4715,16 @@
       this.puzzleSolved = false;
       this.hearts = 3;
       this.damageProtection = 0;
+      this.shieldInventory = 0;
+      this.shieldActiveTimer = 0;
       this.checkpointSpawn = null;
       this.shieldPowerTimer = 0;
+      this.survivalShieldTimer = 0;
       this.speedPowerTimer = 0;
       this.extraJumpPowerTimer = 0;
       this.timeoutTriggered = false;
       this.level6RouteSelected = null;
       this.routeSelectionOpen = false;
-      this.countdownRemaining = this.specialMode
-        ? null
-        : (levelConfig.targetCompletionSeconds || levelConfig.parTimeSeconds || null);
-      this.level6RouteSelected = null;
-      this.routeSelectionOpen = false;
-      this.timeoutTriggered = false;
       this.environmentState = null;
       this.countdownRemaining = null;
       this.environmentSwitch = null;
@@ -4615,16 +4732,12 @@
       this.timerIntervalId = null;
       this.specialMode = null;
       this.specialModeState = null;
-      this.shieldPowerTimer = 0;
-      this.speedPowerTimer = 0;
-      this.extraJumpPowerTimer = 0;
-      this.timeoutTriggered = false;
-      this.level6RouteSelected = null;
-      this.routeSelectionOpen = false;
-      this.countdownRemaining = null;
       this.lastFrameTime = performance.now();
       this.rafId = null;
+      this._loopToken = 0;
       this.timerChallengeInterval = null;
+      this._uiEventsBound = false;
+      this._resizeBound = false;
       this.touchForced = false;
       this.isTouchDevice =
         'ontouchstart' in window ||
@@ -4644,10 +4757,18 @@
     }
 
     bindGlobalShortcuts() {
+      if (this._globalShortcutsBound) return;
+      this._globalShortcutsBound = true;
       window.addEventListener('keydown', (e) => {
         if (e.repeat) return;
         if (e.code === 'Escape' || e.code === 'KeyP') {
-          if (this.state === GAME_STATES.EXIT_CONFIRM) {
+          if (this.state === GAME_STATES.PLAYING && this.routeSelectionOpen) {
+            this.sound.playClick();
+            this.selectLevel6Route(this.level6RouteSelected || 'A');
+          } else if (this.state === GAME_STATES.PLAYING) {
+            this.sound.playClick();
+            this.togglePause();
+          } else if (this.state === GAME_STATES.EXIT_CONFIRM) {
             this.sound.playClick();
             this.cancelExitConfirm();
           } else if (this.state === GAME_STATES.PAUSED) {
@@ -4657,13 +4778,12 @@
             this.state === GAME_STATES.LEVEL_SELECT ||
             this.state === GAME_STATES.HOW_TO_PLAY ||
             this.state === GAME_STATES.SETTINGS ||
-            this.state === GAME_STATES.CREDITS
-            || this.state === GAME_STATES.SHOP
-            || this.state === GAME_STATES.DASHBOARD
-            || this.state === GAME_STATES.SPECIAL_MODES
-            || this.state === GAME_STATES.ACHIEVEMENTS
-            || this.state === GAME_STATES.CHARACTER_SELECT
-            || this.state === GAME_STATES.SHOP
+            this.state === GAME_STATES.CREDITS ||
+            this.state === GAME_STATES.SHOP ||
+            this.state === GAME_STATES.DASHBOARD ||
+            this.state === GAME_STATES.SPECIAL_MODES ||
+            this.state === GAME_STATES.ACHIEVEMENTS ||
+            this.state === GAME_STATES.CHARACTER_SELECT
           ) {
             this.sound.playClick();
             this.setState(GAME_STATES.TITLE);
@@ -4685,6 +4805,11 @@
         hudCoins: document.getElementById('hud-coins'),
         routeOverlay: document.getElementById('route-selection-overlay'),
         hudPowerups: document.getElementById('hud-powerups'),
+        hudShields: document.getElementById('hud-shields'),
+        btnShield: document.getElementById('btn-shield'),
+        btnShieldText: document.getElementById('btn-shield-text'),
+        touchShield: document.getElementById('touch-shield'),
+        touchShieldCount: document.getElementById('touch-shield-count'),
         titleProgressBadge: document.getElementById('title-progress-badge'),
         pauseChamberLabel: document.getElementById('pause-chamber-label'),
         solenoidInstruction: document.getElementById('solenoid-instruction'),
@@ -4767,6 +4892,9 @@
     }
 
     bindUIEvents() {
+      if (this._uiEventsBound) return;
+      this._uiEventsBound = true;
+
       // Main Menu Navigation Buttons
       const btnPlay = document.getElementById('btn-play');
       btnPlay.addEventListener('click', () => {
@@ -4834,7 +4962,13 @@
       if (btnMainExit) {
         btnMainExit.addEventListener('click', () => {
           this.triggerButtonFeedback(btnMainExit);
-          window.close();
+          this.progression.save();
+          const statusEl = document.getElementById('engine-status-text');
+          if (statusEl) {
+            statusEl.textContent = 'PROGRESS SAVED // SESSION STANDBY';
+          }
+          this.showRewardNotice('Progress saved! Safe to exit tab.');
+          this.setState(GAME_STATES.TITLE);
         });
       }
 
@@ -5001,6 +5135,16 @@
         });
       }
 
+      if (this.dom.btnShield) {
+        this.dom.btnShield.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.sound.unlock();
+          if (this.state === GAME_STATES.PLAYING) {
+            this.activateProtectionShield();
+          }
+        });
+      }
+
       this.dom.btnSound.addEventListener('click', () => {
         this.sound.toggleSound();
         this.syncSettingsUI();
@@ -5016,7 +5160,8 @@
 
       this.dom.btnRestart.addEventListener('click', () => {
         this.triggerButtonFeedback(this.dom.btnRestart);
-        this.startChamber(this.activeLevel.id);
+        if (this.specialMode) this.startSpecialMode(this.specialMode);
+        else this.startChamber(this.activeLevel.id);
       });
 
       this.dom.btnPause.addEventListener('click', () => {
@@ -5083,6 +5228,8 @@
         const nextId = this.activeLevel.id + 1;
         if (nextId <= LEVEL_CONFIGS.length && this.progression.isUnlocked(nextId)) {
           this.triggerButtonFeedback(this.dom.btnNextLevel);
+          this.specialMode = null;
+          this.specialModeState = null;
           this.startChamber(nextId);
         }
       });
@@ -5096,14 +5243,31 @@
       const btnCompleteLevels = document.getElementById('btn-complete-levels');
       btnCompleteLevels.addEventListener('click', () => {
         this.triggerButtonFeedback(btnCompleteLevels);
+        this.clearTemporaryGameplayState();
+        this.buildLevelRegistry();
         this.setState(GAME_STATES.LEVEL_SELECT);
       });
 
       const btnCompleteTitle = document.getElementById('btn-complete-title');
       btnCompleteTitle.addEventListener('click', () => {
         this.triggerButtonFeedback(btnCompleteTitle);
+        this.clearTemporaryGameplayState();
+        this.buildLevelRegistry();
         this.setState(GAME_STATES.TITLE);
       });
+
+      // Level 6 Route Selection (Route A / Route B / Route C)
+      if (this.dom.routeOverlay) {
+        const routeBtns = this.dom.routeOverlay.querySelectorAll('.route-choice');
+        routeBtns.forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const route = btn.dataset.route;
+            this.triggerButtonFeedback(btn);
+            this.selectLevel6Route(route);
+          });
+        });
+      }
 
       // Multi-touch pointer bindings for responsive mobile pad
       const touchButtons = this.dom.touchControls.querySelectorAll('.touch-btn');
@@ -5183,6 +5347,8 @@
     }
 
     observeResize() {
+      if (this._resizeBound) return;
+      this._resizeBound = true;
       window.addEventListener('resize', () => this.handleResize());
       if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(() => this.handleResize());
@@ -5414,6 +5580,15 @@
     }
 
     loadChamber(levelConfig) {
+      this.stopTimer();
+      this.stopLoop();
+      this.survivalShieldTimer = 0;
+      this.shieldPowerTimer = 0;
+      this.speedPowerTimer = 0;
+      this.extraJumpPowerTimer = 0;
+      this.damageProtection = 0;
+      this.robotStuckTimer = 0;
+      this.timeoutTriggered = false;
       this.activeLevel = levelConfig;
       this.sound.playEnvironmentAmbience(levelConfig.id);
       this.environmentState = {
@@ -5447,11 +5622,13 @@
       for (const coin of this.worldCoins) {
         coin.collected = this.progression.collectedWorldCoins.has(`${levelConfig.id}:${coin.id}`);
       }
-      this.powerUps = [
-        { id: `PU${levelConfig.id}-shield`, type: 'shield', x: 520, y: 620, active: false, duration: 8 },
-        { id: `PU${levelConfig.id}-speed`, type: 'speed', x: 720, y: 620, active: false, duration: 7 },
-        { id: `PU${levelConfig.id}-jump`, type: 'jump', x: 920, y: 620, active: false, duration: 10 }
-      ];
+      this.powerUps = Array.isArray(levelConfig.powerUps)
+        ? levelConfig.powerUps.map((pu) => ({ ...pu, active: false }))
+        : [
+            { id: `PU${levelConfig.id}-shield`, type: 'shield', x: 520, y: 620, active: false, duration: 8 },
+            { id: `PU${levelConfig.id}-speed`, type: 'speed', x: 720, y: 620, active: false, duration: 7 },
+            { id: `PU${levelConfig.id}-jump`, type: 'jump', x: 920, y: 620, active: false, duration: 10 }
+          ];
       this.caveExit = levelConfig.caveExit ? { ...levelConfig.caveExit, open: false } : null;
       this.elevators = (levelConfig.elevators || []).map((e) => ({ ...e, active: false, vy: 0 }));
       this.underwaterZone = levelConfig.underwaterZone ? { ...levelConfig.underwaterZone } : null;
@@ -5641,6 +5818,12 @@
           }
         : null;
       this.puzzleSolved = false;
+      this.level6RouteSelected = null;
+      this.routeSelectionOpen = false;
+      if (this.dom.routeOverlay) {
+        this.dom.routeOverlay.classList.add('hidden');
+        this.dom.routeOverlay.querySelectorAll('.route-choice').forEach((b) => b.classList.remove('selected'));
+      }
       this.player.reset(levelConfig.spawn);
       if (levelConfig.id === 11) this.showTemporaryBanner('CHAPTER I: The Shadow Titan guards the Eclipse Depths!', 3);
       if (levelConfig.id === 12) this.showTemporaryBanner('CHAPTER II: The Inferno Machine awaits in the crucible!', 3);
@@ -5723,6 +5906,14 @@
       this.puzzleSolved = false;
       this.specialMode = null;
       this.specialModeState = null;
+      this.survivalShieldTimer = 0;
+      this.shieldPowerTimer = 0;
+      this.speedPowerTimer = 0;
+      this.extraJumpPowerTimer = 0;
+      this.damageProtection = 0;
+      this.level6RouteSelected = null;
+      this.routeSelectionOpen = false;
+      if (this.dom.routeOverlay) this.dom.routeOverlay.classList.add('hidden');
       this.player.gravityDir = 1;
       this.elapsedSeconds = 0;
       this.dom.puzzleBanner.textContent = '';
@@ -5794,8 +5985,97 @@
     startChamber(levelId) {
       const cfg = LEVEL_CONFIGS.find((l) => l.id === levelId && l.implemented);
       if (!cfg || !this.progression.isUnlocked(cfg.id)) return;
+      this.specialMode = null;
+      this.specialModeState = null;
       this.loadChamber(cfg);
+      if (cfg.id === 6 && this.dom.routeOverlay) {
+        this.routeSelectionOpen = true;
+      }
       this.setState(GAME_STATES.PLAYING);
+    }
+
+    openRouteSelection() {
+      if (!this.dom.routeOverlay || !this.activeLevel || this.activeLevel.id !== 6) return;
+      this.routeSelectionOpen = true;
+      this.setState(GAME_STATES.PLAYING);
+    }
+
+    selectLevel6Route(route) {
+      const normalized = route === 'A' || route === 'B' || route === 'C' ? route : 'A';
+      this.level6RouteSelected = normalized;
+      this.routeSelectionOpen = false;
+      if (this.dom.routeOverlay) {
+        this.dom.routeOverlay.querySelectorAll('.route-choice').forEach((btn) => {
+          btn.classList.toggle('selected', btn.dataset.route === normalized);
+        });
+        this.dom.routeOverlay.classList.add('hidden');
+      }
+      this.movingPlatforms = this.movingPlatforms.filter((mp) => !String(mp.id).startsWith('L6_ROUTE_'));
+      if (this.activeLevel && this.activeLevel.id === 6) {
+        if (normalized === 'A') {
+          this.movingPlatforms.push({
+            id: 'L6_ROUTE_A',
+            x: 645,
+            y: 530,
+            w: 120,
+            h: 22,
+            axis: 'x',
+            min: 620,
+            max: 775,
+            speed: 78,
+            dir: 1,
+            dx: 0,
+            dy: 0,
+            isMoving: true
+          });
+          this.showTemporaryBanner('Route A Activated: Lift Bridge Deployed!', 2.0);
+        } else if (normalized === 'B') {
+          this.movingPlatforms.push({
+            id: 'L6_ROUTE_B',
+            x: 295,
+            y: 528,
+            w: 120,
+            h: 22,
+            axis: 'y',
+            min: 430,
+            max: 540,
+            speed: 70,
+            dir: 1,
+            dx: 0,
+            dy: 0,
+            isMoving: true
+          });
+          this.showTemporaryBanner('Route B Activated: Node Relay Elevator Online!', 2.0);
+        } else {
+          this.movingPlatforms.push({
+            id: 'L6_ROUTE_C',
+            x: 350,
+            y: 410,
+            w: 120,
+            h: 22,
+            axis: 'x',
+            min: 340,
+            max: 455,
+            speed: 85,
+            dir: 1,
+            dx: 0,
+            dy: 0,
+            isMoving: true
+          });
+          for (const bot of this.sentinels) {
+            if (bot.type === 'guardian') {
+              bot.shielded = false;
+              bot.pinLockTimer = Math.max(bot.pinLockTimer || 0, 4.0);
+            }
+          }
+          this.showTemporaryBanner('Route C Activated: Guardian Shortcut Deployed!', 2.0);
+        }
+      }
+      if (this.state === GAME_STATES.PLAYING) {
+        this.startLoop();
+        this.startTimer();
+        this.render();
+      }
     }
 
     startSpecialMode(mode) {
@@ -5961,16 +6241,17 @@
 
     startLoop() {
       if (this.rafId !== null) return;
+      const token = ++this._loopToken;
       this.lastFrameTime = performance.now();
       const tick = (ts) => {
-        if (this.state !== GAME_STATES.PLAYING) {
-          this.rafId = null;
+        if (token !== this._loopToken || this.state !== GAME_STATES.PLAYING) {
+          if (token === this._loopToken) this.rafId = null;
           return;
         }
         this.loop(ts);
-        if (this.state === GAME_STATES.PLAYING) {
+        if (token === this._loopToken && this.state === GAME_STATES.PLAYING) {
           this.rafId = requestAnimationFrame(tick);
-        } else {
+        } else if (token === this._loopToken) {
           this.rafId = null;
         }
       };
@@ -5985,7 +6266,7 @@
       const bossVictories = Array.from(p.defeatedBosses).filter((id) => id >= 11).length;
       const stars = Object.values(p.starRatings).reduce((sum, value) => sum + Number(value || 0), 0);
       content.innerHTML = `
-        <div class="setting-row"><div class="setting-info"><h3>COINS</h3><p>${p.coins} Amber Coins</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>COINS &amp; SHIELDS</h3><p>${p.coins} Amber Coins • ${p.shieldCharges} Protection Shield(s)</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>PROGRESSION</h3><p>${normalCompleted}/10 normal levels • ${bossVictories}/3 bosses</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>STAR ACHIEVEMENTS</h3><p>${stars} stars earned</p></div></div>
         <div class="setting-row"><div class="setting-info"><h3>BOSS ACHIEVEMENTS</h3><p>${Array.from(p.achievements).join(', ') || 'None yet'}</p></div></div>
@@ -6050,10 +6331,17 @@
           if (p.ownedCharacters.has(id)) {
             p.equippedCharacter = id;
             p.save();
+            this.triggerButtonFeedback(button);
+            this.showRewardNotice(`Equipped character: ${id}`);
           } else if (p.spendCoins(price)) {
             p.ownedCharacters.add(id);
             p.equippedCharacter = id;
             p.save();
+            this.triggerButtonFeedback(button);
+            this.showRewardNotice(`Unlocked & equipped: ${id}`);
+          } else {
+            this.triggerButtonFeedback(button, true);
+            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
           }
           if (this.player) this.player.characterStyle = p.equippedCharacter;
           this.renderCharacterSelection();
@@ -6063,9 +6351,51 @@
         const canvas = row.querySelector('canvas');
         if (canvas) this.drawCharacterPreview(canvas, row.dataset.characterPreview);
       });
+      const claimStarterBtn = document.getElementById('btn-claim-shield-reward');
+      if (claimStarterBtn) {
+        claimStarterBtn.addEventListener('click', () => {
+          if (p.claimShieldReward('starter-shield', 2)) {
+            this.triggerButtonFeedback(claimStarterBtn);
+            this.showRewardNotice('Claimed +2 Free Protection Shields!');
+            this.renderShop();
+            this.updateHUD();
+          } else {
+            this.triggerButtonFeedback(claimStarterBtn, true);
+          }
+        });
+      }
+      const claimKitBtn = document.getElementById('btn-claim-survival-kit');
+      if (claimKitBtn) {
+        claimKitBtn.addEventListener('click', () => {
+          if (p.claimShieldReward('survival-boost-kit', 2)) {
+            this.triggerButtonFeedback(claimKitBtn);
+            this.showRewardNotice('Claimed +2 Level 6–7 Survival Shields!');
+            this.renderShop();
+            this.updateHUD();
+          } else {
+            this.triggerButtonFeedback(claimKitBtn, true);
+          }
+        });
+      }
+      grid.querySelectorAll('[data-shield-pack]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const count = Number(btn.dataset.shieldPack || 1);
+          const price = Number(btn.dataset.price || 60);
+          if (p.purchaseShield(count, price)) {
+            this.triggerButtonFeedback(btn);
+            this.showRewardNotice(`Purchased +${count} Protection Shield(s)!`);
+            this.renderShop();
+            this.updateHUD();
+          } else {
+            this.triggerButtonFeedback(btn, true);
+            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
+          }
+        });
+      });
     }
 
     stopLoop() {
+      this._loopToken += 1;
       if (this.rafId !== null) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
@@ -6075,7 +6405,7 @@
     renderShop() {
       const p = this.progression;
       const coins = document.getElementById('shop-coins');
-      if (coins) coins.textContent = `${p.coins} Amber Coins`;
+      if (coins) coins.textContent = `${p.coins} Amber Coins • ${p.shieldCharges} Shield(s)`;
       const now = new Date();
       const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const claimed = p.dailyHistory[today];
@@ -6087,13 +6417,31 @@
         const minutes = Math.max(0, Math.ceil((tomorrow - now) / 60000));
         daily.innerHTML = `
           <div class="setting-info"><h3>DAILY REWARD</h3>
-          <p>${claimed ? `Claimed today • Next in ${Math.floor(minutes / 60)}h ${minutes % 60}m` : `Day ${(p.loginStreak % 7) + 1} reward ready`}</p></div>
+          <p>${claimed ? `Claimed today • Next in ${Math.floor(minutes / 60)}h ${minutes % 60}m` : `Day ${(p.loginStreak % 7) + 1} reward ready (+Coins & +1 Shield)`}</p></div>
           <button id="btn-daily-claim" class="btn btn-primary btn-sm" ${claimed ? 'disabled' : ''}>${claimed ? 'CLAIMED' : 'CLAIM REWARD'}</button>`;
         const claim = document.getElementById('btn-daily-claim');
-        if (claim) claim.addEventListener('click', () => this.claimDailyReward());
+        if (claim) {
+          claim.addEventListener('click', () => {
+            this.triggerButtonFeedback(claim);
+            this.claimDailyReward();
+          });
+        }
       }
       const grid = document.getElementById('outfit-shop-grid');
       if (!grid) return;
+      const starterShieldClaimed = p.claimedShieldRewards.has('starter-shield');
+      const survivalKitClaimed = p.claimedShieldRewards.has('survival-boost-kit');
+      const shieldSectionHtml = `
+        <div class="setting-row"><div class="setting-info"><h3>SURVIVAL SHIELD SUPPLY</h3><p>Owned: ${p.shieldCharges} Shield(s) • Press F or 🛡 in-game for 8s protection</p></div></div>
+        <div class="setting-row"><div class="setting-info"><h3>FREE SHIELD REWARD (+2)</h3><p>${starterShieldClaimed ? 'Already claimed' : '0 Coins • Free survival shield supply'}</p></div>
+          <button id="btn-claim-shield-reward" class="btn btn-primary btn-sm" ${starterShieldClaimed ? 'disabled' : ''}>${starterShieldClaimed ? 'CLAIMED' : 'CLAIM FREE'}</button></div>
+        <div class="setting-row"><div class="setting-info"><h3>LEVEL 6–7 SURVIVAL BOOST (+2)</h3><p>${survivalKitClaimed ? 'Already claimed' : '0 Coins • Free Reactor & Memory Vault shields'}</p></div>
+          <button id="btn-claim-survival-kit" class="btn btn-primary btn-sm" ${survivalKitClaimed ? 'disabled' : ''}>${survivalKitClaimed ? 'CLAIMED' : 'CLAIM BOOST'}</button></div>
+        <div class="setting-row"><div class="setting-info"><h3>1x PROTECTION SHIELD</h3><p>60 coins • Blocks enemy attacks &amp; collisions (8s)</p></div>
+          <button class="btn btn-secondary btn-sm" data-shield-pack="1" data-price="60">BUY (60)</button></div>
+        <div class="setting-row"><div class="setting-info"><h3>3x SHIELD BUNDLE</h3><p>150 coins • Stock up for tough chambers</p></div>
+          <button class="btn btn-secondary btn-sm" data-shield-pack="3" data-price="150">BUY (150)</button></div>
+      `;
       const items = [
         ['outfit-amber', 'Amber Explorer Dress', 225],
         ['outfit-emerald', 'Emerald Forest Coat', 280],
@@ -6104,7 +6452,7 @@
         ['accessory-lantern', 'Lantern Accessory', 140],
         ['accessory-crown', 'Crystal Crown', 260]
       ];
-      grid.innerHTML = items.map(([id, label, price]) => {
+      grid.innerHTML = shieldSectionHtml + items.map(([id, label, price]) => {
         const owned = p.ownedOutfits.has(id) || p.ownedHairstyles.has(id) || p.ownedAccessories.has(id);
         const equipped = p.equippedOutfit === id || p.equippedHairstyle === id || p.equippedAccessory === id;
         return `<div class="setting-row"><div class="setting-info"><h3>${label}</h3><p>${owned ? (equipped ? 'EQUIPPED' : 'PURCHASED') : `${price} coins • LOCKED`}</p></div>
@@ -6140,35 +6488,101 @@
             else if (id.startsWith('accessory-')) p.equippedAccessory = id;
             else p.equippedOutfit = id;
             p.save();
+            this.triggerButtonFeedback(button);
+            this.showRewardNotice(`Equipped ${id}`);
           } else if (p.spendCoins(price)) {
-            if (id.startsWith('hair-')) p.ownedHairstyles.add(id);
-            else if (id.startsWith('accessory-')) p.ownedAccessories.add(id);
-            else p.ownedOutfits.add(id);
+            if (id.startsWith('hair-')) {
+              p.ownedHairstyles.add(id);
+              p.equippedHairstyle = id;
+            } else if (id.startsWith('accessory-')) {
+              p.ownedAccessories.add(id);
+              p.equippedAccessory = id;
+            } else {
+              p.ownedOutfits.add(id);
+              p.equippedOutfit = id;
+            }
             p.save();
+            this.triggerButtonFeedback(button);
+            this.showRewardNotice(`Purchased & equipped ${id}`);
+          } else {
+            this.triggerButtonFeedback(button, true);
+            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
           }
-          if (this.player) this.player.outfitId = p.equippedOutfit || 'outfit-default';
+          if (this.player) {
+            this.player.outfitId = p.equippedOutfit || 'outfit-default';
+            this.player.hairId = p.equippedHairstyle || null;
+            this.player.accessoryId = p.equippedAccessory || null;
+          }
           this.renderShop();
         });
-        grid.querySelectorAll('[data-character]').forEach((button) => {
-          button.addEventListener('click', () => {
-            const id = button.dataset.character;
-            const price = Number(button.dataset.price);
-            const owned = p.ownedCharacters.has(id);
-            if (owned) {
-              p.equippedCharacter = id;
-              p.save();
-            } else if (p.spendCoins(price)) {
-              p.ownedCharacters.add(id);
-              p.equippedCharacter = id;
-              p.save();
-            }
-            if (this.player) this.player.characterStyle = p.equippedCharacter;
-            this.renderShop();
-          });
+      });
+      grid.querySelectorAll('[data-character]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = button.dataset.character;
+          const price = Number(button.dataset.price);
+          const owned = p.ownedCharacters.has(id);
+          if (owned) {
+            p.equippedCharacter = id;
+            p.save();
+            this.triggerButtonFeedback(button);
+            this.showRewardNotice(`Equipped character: ${id}`);
+          } else if (p.spendCoins(price)) {
+            p.ownedCharacters.add(id);
+            p.equippedCharacter = id;
+            p.save();
+            this.triggerButtonFeedback(button);
+            this.showRewardNotice(`Purchased & equipped ${id}`);
+          } else {
+            this.triggerButtonFeedback(button, true);
+            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
+          }
+          if (this.player) this.player.characterStyle = p.equippedCharacter;
+          this.renderShop();
         });
-        grid.querySelectorAll('[data-character-preview]').forEach((row) => {
-          const canvas = row.querySelector('canvas');
-          if (canvas) this.drawCharacterPreview(canvas, row.dataset.characterPreview);
+      });
+      grid.querySelectorAll('[data-character-preview]').forEach((row) => {
+        const canvas = row.querySelector('canvas');
+        if (canvas) this.drawCharacterPreview(canvas, row.dataset.characterPreview);
+      });
+      const claimStarterBtn = document.getElementById('btn-claim-shield-reward');
+      if (claimStarterBtn) {
+        claimStarterBtn.addEventListener('click', () => {
+          if (p.claimShieldReward('starter-shield', 2)) {
+            this.triggerButtonFeedback(claimStarterBtn);
+            this.showRewardNotice('Claimed +2 Free Protection Shields!');
+            this.renderShop();
+            this.updateHUD();
+          } else {
+            this.triggerButtonFeedback(claimStarterBtn, true);
+          }
+        });
+      }
+      const claimKitBtn = document.getElementById('btn-claim-survival-kit');
+      if (claimKitBtn) {
+        claimKitBtn.addEventListener('click', () => {
+          if (p.claimShieldReward('survival-boost-kit', 2)) {
+            this.triggerButtonFeedback(claimKitBtn);
+            this.showRewardNotice('Claimed +2 Level 6–7 Survival Shields!');
+            this.renderShop();
+            this.updateHUD();
+          } else {
+            this.triggerButtonFeedback(claimKitBtn, true);
+          }
+        });
+      }
+      grid.querySelectorAll('[data-shield-pack]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const count = Number(btn.dataset.shieldPack || 1);
+          const price = Number(btn.dataset.price || 60);
+          if (p.purchaseShield(count, price)) {
+            this.triggerButtonFeedback(btn);
+            this.showRewardNotice(`Purchased +${count} Protection Shield(s)!`);
+            this.renderShop();
+            this.updateHUD();
+          } else {
+            this.triggerButtonFeedback(btn, true);
+            this.showRewardNotice(`Need ${price} Amber Coins (you have ${p.coins})`);
+          }
         });
       });
     }
@@ -6211,10 +6625,11 @@
       p.loginStreak = Math.min(7, p.loginStreak);
       p.dailyHistory[today] = p.loginStreak;
       const rewards = [50, 75, 100, 125, 150, 200, 350];
+      p.shieldCharges += 1;
       p.addCoins(rewards[p.loginStreak - 1]);
       if (p.loginStreak === 7) p.trophyStreak = true;
       p.save();
-      this.showRewardNotice(`Day ${p.loginStreak} reward: ${rewards[p.loginStreak - 1]} coins`);
+      this.showRewardNotice(`Day ${p.loginStreak} reward: ${rewards[p.loginStreak - 1]} coins + 1 Shield`);
       this.renderShop();
     }
 
@@ -6234,6 +6649,10 @@
       this.dom.screenPause.classList.toggle('hidden', newState !== GAME_STATES.PAUSED);
       this.dom.screenExitConfirm.classList.toggle('hidden', newState !== GAME_STATES.EXIT_CONFIRM);
       this.dom.screenComplete.classList.toggle('hidden', newState !== GAME_STATES.CHAMBER_COMPLETE);
+      if (this.dom.routeOverlay) {
+        const showRoute = newState === GAME_STATES.PLAYING && this.routeSelectionOpen;
+        this.dom.routeOverlay.classList.toggle('hidden', !showRoute);
+      }
 
       const inGameplay =
         newState === GAME_STATES.PLAYING ||
@@ -6306,9 +6725,12 @@
       }
 
       this.syncTouchVisibility();
+      if (newState === GAME_STATES.PLAYING) {
+        this.input.syncPrevFromHeld();
+      }
       this.render();
 
-      if (newState === GAME_STATES.PLAYING) {
+      if (newState === GAME_STATES.PLAYING && !this.routeSelectionOpen) {
         this.startLoop();
         this.startTimer();
       }
@@ -6412,6 +6834,9 @@
         const fo = this.environmentState.floatingObject;
         solids.push({ x: fo.x, y: fo.y, w: fo.w, h: fo.h, isMoving: true });
       }
+      for (const el of this.elevators) {
+        solids.push({ x: el.x, y: el.y, w: el.w, h: el.h, isMoving: true });
+      }
       return solids;
     }
 
@@ -6439,25 +6864,59 @@
       this.dom.puzzleBanner.classList.remove('hidden');
     }
 
-    triggerHazardReset(message) {
-      this.sound.playHazardHit();
-      if (this.damageProtection > 0) return;
-      this.hearts = Math.max(0, this.hearts - 1);
-      this.damageProtection = 1.25;
-      if (this.hearts <= 0) {
-        this.player.reset(this.checkpointSpawn || this.activeLevel.spawn);
-        this.hearts = 3;
-        this.showTemporaryBanner('Game Over — Checkpoint Restart', 2.2);
-      } else {
-        this.player.reset(this.checkpointSpawn || this.activeLevel.spawn);
-        this.showTemporaryBanner(`${message} • ${this.hearts} hearts`, 1.8);
+    activateProtectionShield() {
+      if (this.state !== GAME_STATES.PLAYING) return false;
+      if (this.survivalShieldTimer > 0) {
+        this.showTemporaryBanner(`Protection Shield Already Active (${this.survivalShieldTimer.toFixed(1)}s)!`, 1.2);
+        return false;
       }
+      if (this.progression.shieldCharges <= 0) {
+        this.sound.playLocked();
+        this.showTemporaryBanner('No Shields Available! Claim Free Shields in Shop.', 1.6);
+        return false;
+      }
+      this.progression.shieldCharges -= 1;
+      this.progression.save();
+      this.survivalShieldTimer = 8.0;
+      this.shieldPowerTimer = Math.max(this.shieldPowerTimer, 8.0);
+      this.player.shieldTimer = Math.max(this.player.shieldTimer, 8.0);
+      this.sound.playShieldActivate();
+      this.abilityEffects.push({
+        x: this.player.centerX,
+        y: this.player.centerY,
+        elapsed: 0,
+        duration: 0.42,
+        maxRadius: 85,
+        color: '#38bdf8'
+      });
+      this.showTemporaryBanner(`Protection Shield Activated (8.0s)! Left: ${this.progression.shieldCharges}`, 1.8);
+      this.updateHUD();
+      return true;
+    }
+
+    triggerHazardReset(message, allowShieldBypass = false) {
+      if (this.damageProtection > 0) return;
+      if (allowShieldBypass && (this.player.shieldTimer > 0 || this.survivalShieldTimer > 0)) {
+        this.damageProtection = 0.45;
+        this.sound.playAbilityPulse();
+        this.showTemporaryBanner('Shield Blocked Attack!', 1.2);
+        return;
+      }
+      this.sound.playHazardHit();
+      this.damageProtection = 1.25;
+      if (this.player.shieldTimer <= 0 && this.survivalShieldTimer <= 0) {
+        this.hearts = Math.max(0, this.hearts - 1);
+      }
+      this.player.reset(this.checkpointSpawn || this.activeLevel.spawn);
       this.abilityCooldown = 0;
-      this.player.shieldTimer = 0.65;
-      if (!this.puzzleSolved) {
-        this.showTemporaryBanner(message, 1.8);
+      this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.75);
+      if (this.hearts <= 0) {
+        this.hearts = 3;
+        this.showTemporaryBanner('Out of Hearts — Checkpoint Restart!', 2.2);
+      } else if (!this.puzzleSolved) {
+        this.showTemporaryBanner(`${message} (${this.hearts}/3 ♥)`, 1.8);
       } else {
-        this.showPrompt(message);
+        this.showPrompt(`${message} (${this.hearts}/3 ♥)`);
       }
     }
 
@@ -6597,6 +7056,33 @@
       this.dom.hudBestTime.textContent = `Best: ${best !== null ? formatTime(best) : '--:--'}`;
       if (this.dom.hudHearts) this.dom.hudHearts.textContent = '♥'.repeat(this.hearts) + '♡'.repeat(3 - this.hearts);
       if (this.dom.hudCoins) this.dom.hudCoins.textContent = String(this.progression.coins);
+      const charges = this.progression.shieldCharges || 0;
+      const activeSec = this.survivalShieldTimer;
+      if (this.dom.hudShields) {
+        this.dom.hudShields.textContent = activeSec > 0 ? `${activeSec.toFixed(1)}s (${charges})` : String(charges);
+      }
+      if (this.dom.hudPowerups) {
+        if (activeSec > 0) this.dom.hudPowerups.textContent = `SHIELD ${activeSec.toFixed(1)}s`;
+        else if (this.speedPowerTimer > 0) this.dom.hudPowerups.textContent = `SPEED ${this.speedPowerTimer.toFixed(1)}s`;
+        else if (this.extraJumpPowerTimer > 0) this.dom.hudPowerups.textContent = `JUMP ${this.extraJumpPowerTimer.toFixed(1)}s`;
+        else if (this.shieldPowerTimer > 0) this.dom.hudPowerups.textContent = `SHIELD ${this.shieldPowerTimer.toFixed(1)}s`;
+        else this.dom.hudPowerups.textContent = 'NONE';
+      }
+      if (this.dom.btnShield) {
+        this.dom.btnShield.classList.toggle('active-shield', activeSec > 0);
+        this.dom.btnShield.classList.toggle('ready', activeSec <= 0 && charges > 0);
+        this.dom.btnShield.classList.toggle('empty', activeSec <= 0 && charges <= 0);
+        if (this.dom.btnShieldText) {
+          this.dom.btnShieldText.textContent = activeSec > 0 ? `SHIELD ${activeSec.toFixed(1)}s` : `SHIELD (${charges})`;
+        }
+      }
+      if (this.dom.touchShield) {
+        this.dom.touchShield.classList.toggle('active-shield', activeSec > 0);
+        this.dom.touchShield.classList.toggle('empty', activeSec <= 0 && charges <= 0);
+        if (this.dom.touchShieldCount) {
+          this.dom.touchShieldCount.textContent = activeSec > 0 ? `${Math.ceil(activeSec)}s` : String(charges);
+        }
+      }
       this.updateTimerDisplay();
     }
 
@@ -7053,25 +7539,29 @@
           if (bot.activeAttack === 0) {
             const onPulseLine = Math.abs(py - (bot.y - bot.h / 2)) < 70 &&
               Math.abs(px - cx) < 230;
-            if (onPulseLine && bot.activeTimer > 0.18) this.triggerHazardReset('Amber Pulse! Returned to Start');
+            if (onPulseLine && bot.activeTimer > 0.18) this.triggerHazardReset('Amber Pulse! Returned to Start', true);
           } else if (bot.activeAttack === 1) {
             const zone1 = cx - 145;
             const zone2 = cx + 145;
             if (bot.activeTimer > 0.18 &&
               (Math.abs(px - zone1) < 75 || Math.abs(px - zone2) < 75) &&
               py > bot.y - bot.h - 20) {
-              this.triggerHazardReset('Amber Slam! Returned to Start');
+              this.triggerHazardReset('Amber Slam! Returned to Start', true);
             }
           } else if (bot.activeAttack === 2) {
-            if (Math.abs(px - cx) < 300) {
-              this.player.x += Math.sign(cx - px) * 95 * dt;
-              if (Math.abs(px - cx) < 85) this.triggerHazardReset('Magnetic Lock! Returned to Start');
+            if (Math.abs(px - cx) < 300 && this.player.shieldTimer <= 0 && this.survivalShieldTimer <= 0) {
+              this.player.x += Math.sign(cx - px) * 75 * dt;
+              if (Math.abs(px - cx) < 75) this.triggerHazardReset('Magnetic Lock! Returned to Start', true);
             }
           }
 
           if (bot.activeTimer === 0) {
             bot.activeAttack = null;
-            bot.attackTimer = bot.stage === 1 ? 2.6 : bot.stage === 2 ? 2.05 : 1.55;
+            if (pt === 'crystals_charge') {
+              bot.attackTimer = bot.stage === 1 ? 3.8 : bot.stage === 2 ? 3.1 : 2.5;
+            } else {
+              bot.attackTimer = bot.stage === 1 ? 2.6 : bot.stage === 2 ? 2.05 : 1.55;
+            }
           }
           continue;
         }
@@ -7082,7 +7572,9 @@
           if (pattern === bot.lastPattern) pattern = (pattern + 1) % 3;
           bot.lastPattern = pattern;
           bot.warningPattern = pattern;
-          bot.warningTimer = bot.stage === 3 ? 0.75 : bot.stage === 2 ? 0.9 : 1.05;
+          bot.warningTimer = pt === 'crystals_charge'
+            ? (bot.stage === 3 ? 1.0 : 1.25)
+            : (bot.stage === 3 ? 0.75 : bot.stage === 2 ? 0.9 : 1.05);
           this.showTemporaryBanner(
             pattern === 0 ? 'Guardian: Amber Pulse!' : pattern === 1 ? 'Guardian: Amber Slam!' : 'Guardian: Magnetic Lock!',
             bot.warningTimer
@@ -7482,8 +7974,8 @@
               h: Math.abs(beam.y2 - beam.y1) + 8
             };
             if (rectsOverlap(playerHitbox, beamRect)) {
-              this.triggerHazardReset('Laser Hit! Returned to Start');
-              return;
+              this.triggerHazardReset('Laser Hit! Returned to Start', true);
+              if (this.damageProtection > 0) break;
             }
           }
         }
@@ -7492,8 +7984,8 @@
       // 3D. Hazard Floors / Abyss Trenches / Ceiling Spikes
       for (const hz of this.hazards) {
         if (rectsOverlap(playerHitbox, hz)) {
-          this.triggerHazardReset(hz.label || 'Hazard Hit! Returned to Start');
-          return;
+          this.triggerHazardReset(hz.label || 'Hazard Hit! Returned to Start', false);
+          break;
         }
       }
 
@@ -7536,11 +8028,13 @@
 
         const kind = bot.type || 'patrol';
         const prevBotX = bot.x;
+        const seqWatching = Boolean(this.memoryState && this.memoryState.isPlayingSeq && !this.memoryState.solved);
         if (kind === 'guard') {
           const botCx = bot.x + bot.w / 2;
           const botCy = bot.y - bot.h / 2;
           const dist = Math.hypot(this.player.centerX - botCx, this.player.centerY - botCy);
           const inZone =
+            !seqWatching &&
             this.player.centerX >= bot.minX - 24 &&
             this.player.centerX <= bot.maxX + 24 &&
             Math.abs(this.player.centerY - botCy) <= 90;
@@ -7572,6 +8066,7 @@
 
         const botBox = { x: bot.x, y: bot.y - bot.h, w: bot.w, h: bot.h };
         for (const b of [...this.blocks, ...extraSolids, ...this.activeLevel.platforms]) {
+          if (Math.abs(b.y - bot.y) <= 2) continue;
           if (rectsOverlap(botBox, b)) {
             bot.x = bot.x >= prevBotX ? b.x - bot.w : b.x + b.w;
             bot.x = clamp(bot.x, bot.minX, bot.maxX - bot.w);
@@ -7587,19 +8082,18 @@
             this.player.vy = -440;
             this.player.onGround = false;
             this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.55);
-          } else if (this.player.shieldTimer > 0) {
+          } else if (this.player.shieldTimer > 0 || this.survivalShieldTimer > 0) {
             bot.stunTimer = 1.1;
             this.sound.playAbilityPulse();
             this.showTemporaryBanner('Shield Blocked Enemy!', 1.2);
-          } else {
+          } else if (this.damageProtection <= 0) {
             const msg =
               kind === 'guardian'
                 ? 'Blocked by Crystal Guardian!'
                 : kind === 'guard'
                   ? 'Intercepted by Chamber Guard!'
                   : 'Caught by Patrol Drone!';
-            this.triggerHazardReset(msg);
-            return;
+            this.triggerHazardReset(msg, true);
           }
         }
       }
@@ -7640,12 +8134,12 @@
             const seq = ms.rounds[ms.roundIndex];
             if (ms.litPillarId !== -1) {
               ms.litPillarId = -1;
-              ms.seqTimer = ms.roundIndex >= 2 ? 0.14 : 0.16;
+              ms.seqTimer = ms.roundIndex >= 2 ? 0.18 : 0.18;
             } else if (ms.seqCursor < seq.length) {
               ms.litPillarId = seq[ms.seqCursor];
               this.sound.playChimeNote(ms.litPillarId);
               ms.seqCursor += 1;
-              ms.seqTimer = ms.roundIndex >= 2 ? 0.36 : 0.45;
+              ms.seqTimer = ms.roundIndex >= 2 ? 0.42 : 0.48;
             } else {
               ms.isPlayingSeq = false;
               ms.litPillarId = -1;
@@ -7659,6 +8153,15 @@
         this.abilityCooldown = Math.max(0, this.abilityCooldown - dt);
       }
       if (this.damageProtection > 0) this.damageProtection = Math.max(0, this.damageProtection - dt);
+      if (this.survivalShieldTimer > 0) {
+        this.survivalShieldTimer = Math.max(0, this.survivalShieldTimer - dt);
+        if (this.survivalShieldTimer > 0) {
+          this.player.shieldTimer = Math.max(this.player.shieldTimer, this.survivalShieldTimer);
+        } else {
+          this.sound.playShieldExpire();
+          this.showTemporaryBanner('Protection Shield Expired!', 1.5);
+        }
+      }
       this.shieldPowerTimer = Math.max(0, this.shieldPowerTimer - dt);
       this.speedPowerTimer = Math.max(0, this.speedPowerTimer - dt);
       this.extraJumpPowerTimer = Math.max(0, this.extraJumpPowerTimer - dt);
@@ -7669,13 +8172,17 @@
           power.active = true;
           if (power.type === 'shield') {
             this.shieldPowerTimer = power.duration;
-            this.player.shieldTimer = power.duration;
+            this.survivalShieldTimer = Math.max(this.survivalShieldTimer, power.duration);
+            this.player.shieldTimer = Math.max(this.player.shieldTimer, power.duration);
+            this.sound.playShieldActivate();
           } else if (power.type === 'speed') {
             this.speedPowerTimer = power.duration;
+            this.sound.playNodeActivate();
           } else {
             this.extraJumpPowerTimer = power.duration;
+            this.sound.playNodeActivate();
           }
-          this.showTemporaryBanner(`${power.type.toUpperCase()} POWER-UP ACTIVE`, 1.6);
+          this.showTemporaryBanner(`${power.type.toUpperCase()} POWER-UP ACTIVE (${power.duration}s)`, 1.6);
         }
       }
       if (this.droneState) {
@@ -7928,10 +8435,14 @@
     checkLevel7RouteUnlock(allowAudio = true) {
       if (this.activeLevel.puzzleType !== 'memory_sequence' || this.puzzleSolved) return false;
       const memoryReady = Boolean(this.memoryState && this.memoryState.solved);
+      if (memoryReady && this.hiddenPassage) {
+        this.hiddenPassage.revealed = true;
+      }
       const routeReady = this.mazeSwitches.length >= 3 &&
         this.mazeSwitches.every((sw) => sw.active);
       if (!memoryReady || !routeReady) return false;
 
+      if (this.hiddenPassage) this.hiddenPassage.revealed = true;
       this.puzzleSolved = true;
       if (this.door && !this.door.isOpen) {
         this.door.isOpen = true;
@@ -8407,7 +8918,7 @@
       }
       if (this.hiddenPassage) {
         const h = this.hiddenPassage;
-        if (this.memoryState && this.memoryState.solved && Math.abs(this.player.centerX - h.x) <= 90) {
+        if (!h.revealed && !this.findNearbyMazeSwitch() && this.memoryState && this.memoryState.solved && Math.abs(this.player.centerX - h.x) <= 90) {
           h.revealed = true;
           this.showTemporaryBanner('Hidden Passage revealed beyond the resonance wall!', 2);
           return;
@@ -8617,6 +9128,7 @@
               platform.isMoving = true;
             }
           }
+          if (this.hiddenPassage) this.hiddenPassage.revealed = true;
           this.sound.playNodeActivate();
           this.showTemporaryBanner(`${nearMazeSwitch.label} Platform Route Activated!`, 1.5);
           this.checkLevel7RouteUnlock(true);
@@ -8739,13 +9251,9 @@
     }
 
     updateGameplay(dt) {
-      if (this.input.justPressed.pause) {
-        this.togglePause();
-        return;
-      }
-
       if (this.input.justPressed.reset) {
-        this.startChamber(this.activeLevel.id);
+        if (this.specialMode) this.startSpecialMode(this.specialMode);
+        else this.startChamber(this.activeLevel.id);
         return;
       }
 
@@ -8805,6 +9313,16 @@
             this.player.gravityDir < 0 ? '▲ Polarity Inverted!' : '▼ Gravity Normalized!',
             1.0
           );
+        }
+      }
+
+      if (this.input.justPressed.shieldKey) {
+        if (this.input.touch.shield) {
+          this.activateProtectionShield();
+        } else if (this.progression.shieldCharges > 0 && this.survivalShieldTimer <= 0) {
+          this.activateProtectionShield();
+        } else {
+          this.handleAbilityAction();
         }
       }
 
@@ -9058,8 +9576,9 @@
     }
 
     loop(now) {
-      const dt = Math.max(0, Math.min((now - this.lastFrameTime) / 1000, CONFIG.MAX_DT));
-      this.lastFrameTime = now;
+      const frameNow = typeof now === 'number' && Number.isFinite(now) ? now : performance.now();
+      const dt = Math.max(0, Math.min((frameNow - this.lastFrameTime) / 1000, CONFIG.MAX_DT));
+      this.lastFrameTime = frameNow;
 
       this.input.update();
 

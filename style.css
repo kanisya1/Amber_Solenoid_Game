@@ -1409,6 +1409,64 @@ kbd,
   pointer-events: none;
 }
 
+.shield-hud-btn {
+  border-color: rgba(56, 189, 248, 0.52);
+  color: #bae6fd;
+}
+
+.shield-hud-btn.ready {
+  background: rgba(12, 74, 110, 0.9);
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
+}
+
+.shield-hud-btn.active-shield {
+  background: rgba(14, 116, 144, 0.95);
+  border-color: #fde047;
+  color: #fef08a;
+  box-shadow: 0 0 14px rgba(103, 232, 249, 0.55);
+}
+
+.shield-hud-btn.empty {
+  opacity: 0.56;
+}
+
+.touch-shield {
+  position: relative;
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #bae6fd;
+}
+
+.touch-shield.active-shield {
+  border-color: #fde047;
+  background: rgba(14, 116, 144, 0.92);
+  color: #fef08a;
+  box-shadow: 0 0 16px rgba(103, 232, 249, 0.55);
+}
+
+.touch-shield.empty {
+  opacity: 0.48;
+}
+
+.touch-shield-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #0f172a;
+  border: 1.5px solid #38bdf8;
+  color: #e0f2fe;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
 /* ==========================================================================
    Responsive Breakpoints (Mobile Portrait / Small Landscape / Tablet)
    ========================================================================== */

@@ -46,6 +46,10 @@
           <span class="stat-label">BOOST</span>
           <span class="stat-value mono" id="hud-powerups">NONE</span>
         </div>
+        <div class="hud-pill stat-pill" title="Available Protection Shields (Press F)">
+          <span class="stat-label">SHIELD</span>
+          <span class="stat-value mono" id="hud-shields">0</span>
+        </div>
         <div class="hud-pill stat-pill" title="Best Completion Time">
           <span class="stat-label">BEST</span>
           <span class="stat-value mono" id="hud-best-time">--:--</span>
@@ -53,6 +57,10 @@
       </div>
 
       <div class="hud-group hud-right">
+        <button id="btn-shield" class="icon-btn shield-hud-btn" type="button" aria-label="Activate Protection Shield (F)" title="Activate Protection Shield (F)">
+          <span aria-hidden="true">🛡</span>
+          <span class="btn-text" id="btn-shield-text">SHIELD (0)</span>
+        </button>
         <button id="btn-ability" class="icon-btn ability-hud-btn hidden" type="button" aria-label="Special Ability (F or Shift)" title="Activate Chamber Ability (F / Shift)">
           <span aria-hidden="true">✦</span>
           <span class="btn-text" id="btn-ability-text">ABILITY (F)</span>
@@ -579,6 +587,10 @@
         <button id="touch-right" class="touch-btn" type="button" data-action="right" aria-label="Move Right">▶</button>
       </div>
       <div class="touch-cluster touch-right">
+        <button id="touch-shield" class="touch-btn touch-shield" type="button" data-action="shield" aria-label="Activate Protection Shield">
+          <span>🛡</span>
+          <span class="touch-shield-badge" id="touch-shield-count">0</span>
+        </button>
         <button id="touch-ability" class="touch-btn touch-ability hidden" type="button" data-action="ability" aria-label="Chamber Special Ability">
           <span>✦</span>
           <span class="touch-ability-meter" id="touch-ability-meter" aria-hidden="true"></span>
