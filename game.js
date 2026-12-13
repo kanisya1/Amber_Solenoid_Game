@@ -1732,6 +1732,7 @@
     constructor() {
       this.keys = new Set();
       this.touch = { left: false, right: false, jump: false, interact: false, ability: false, shield: false };
+      this.activeTouches = new Map();
       this.prev = { jump: false, interact: false, ability: false, shieldKey: false, pause: false, reset: false, gravityFlip: false };
       this.justPressed = { jump: false, interact: false, ability: false, shieldKey: false, pause: false, reset: false, gravityFlip: false };
       this._bound = false;
@@ -1754,13 +1755,23 @@
         this.keys.delete(e.code);
       });
 
-      window.addEventListener('pointerup', () => {
-        this.clearTouch();
-      });
-
-      window.addEventListener('pointercancel', () => {
-        this.clearTouch();
-      });
+      const releasePointer = (e) => {
+        if (e && e.pointerId !== undefined && this.activeTouches.has(e.pointerId)) {
+          const releasedAction = this.activeTouches.get(e.pointerId);
+          this.activeTouches.delete(e.pointerId);
+          const stillHeld = Array.from(this.activeTouches.values()).includes(releasedAction);
+          if (!stillHeld && Object.prototype.hasOwnProperty.call(this.touch, releasedAction)) {
+            this.touch[releasedAction] = false;
+          }
+          document.querySelectorAll(`.touch-btn[data-action="${releasedAction}"]`).forEach((b) => {
+            if (!stillHeld) b.classList.remove('pressed');
+          });
+        } else if (this.activeTouches.size === 0) {
+          this.clearTouch();
+        }
+      };
+      window.addEventListener('pointerup', releasePointer);
+      window.addEventListener('pointercancel', releasePointer);
 
       window.addEventListener('blur', () => {
         this.clearAllInputs();
@@ -1792,17 +1803,27 @@
     }
 
     clearTouch() {
+      this.activeTouches.clear();
       this.touch.left = false;
       this.touch.right = false;
       this.touch.jump = false;
       this.touch.interact = false;
       this.touch.ability = false;
       this.touch.shield = false;
+      if (typeof document !== 'undefined') {
+        document.querySelectorAll('.touch-btn.pressed').forEach((b) => b.classList.remove('pressed'));
+      }
     }
 
-    setTouchAction(action, active) {
-      if (Object.prototype.hasOwnProperty.call(this.touch, action)) {
-        this.touch[action] = active;
+    setTouchAction(action, active, pointerId = null) {
+      if (!Object.prototype.hasOwnProperty.call(this.touch, action)) return;
+      const key = pointerId !== null && pointerId !== undefined ? pointerId : `syn-${action}`;
+      if (active) {
+        this.activeTouches.set(key, action);
+        this.touch[action] = true;
+      } else {
+        this.activeTouches.delete(key);
+        this.touch[action] = Array.from(this.activeTouches.values()).includes(action);
       }
     }
 
@@ -4398,7 +4419,8 @@
         const friction = this.onGround ? CONFIG.GROUND_FRICTION : CONFIG.AIR_FRICTION;
 
         if (moveDir !== 0) {
-          this.vx += moveDir * accel * dt;
+          const turning = this.vx !== 0 && Math.sign(this.vx) !== moveDir;
+          this.vx += moveDir * accel * (turning ? 1.6 : 1) * dt;
           const moveLimit = CONFIG.MOVE_SPEED * (this.speedMultiplier || 1);
           this.vx = clamp(this.vx, -moveLimit, moveLimit);
         } else {
@@ -4559,6 +4581,14 @@
         const dCenter = closedDoorRect.x + closedDoorRect.w * 0.5;
         this.x = this.centerX < dCenter ? closedDoorRect.x - this.w : closedDoorRect.x + closedDoorRect.w;
         this.vx = 0;
+      }
+      // Anti-stuck separation against newly closing gates/solids
+      for (const s of activeExtras) {
+        if (this.overlaps(s) && this.feetY > s.y + 8 && this.y < s.y + s.h - 8) {
+          const sCenter = s.x + s.w * 0.5;
+          this.x = clamp(this.centerX < sCenter ? s.x - this.w : s.x + s.w, 26, CONFIG.LOGICAL_WIDTH - 26 - this.w);
+          this.vx = 0;
+        }
       }
 
       // Vertical movement + gravity + ground/platform/moving/block collision
@@ -5428,9 +5458,13 @@
         this.triggerButtonFeedback(this.dom.btnConfirmReset);
       });
 
-      // HUD Buttons
+      // HUD Buttons (blur on activation so Space/Enter gameplay keys never re-trigger HUD icons)
+      const blurAfter = (el) => {
+        if (el && typeof el.blur === 'function' && document.activeElement === el) el.blur();
+      };
       this.dom.btnInteract.addEventListener('click', (e) => {
         e.stopPropagation();
+        blurAfter(this.dom.btnInteract);
         this.sound.unlock();
         if (this.state === GAME_STATES.PLAYING) {
           this.triggerButtonFeedback(this.dom.btnInteract);
@@ -5441,6 +5475,7 @@
       if (this.dom.btnAbility) {
         this.dom.btnAbility.addEventListener('click', (e) => {
           e.stopPropagation();
+          blurAfter(this.dom.btnAbility);
           this.sound.unlock();
           if (this.state === GAME_STATES.PLAYING) {
             this.triggerButtonFeedback(this.dom.btnAbility);
@@ -5452,6 +5487,7 @@
       if (this.dom.btnShield) {
         this.dom.btnShield.addEventListener('click', (e) => {
           e.stopPropagation();
+          blurAfter(this.dom.btnShield);
           this.sound.unlock();
           if (this.state === GAME_STATES.PLAYING) {
             this.activateProtectionShield();
@@ -5460,12 +5496,14 @@
       }
 
       this.dom.btnSound.addEventListener('click', () => {
+        blurAfter(this.dom.btnSound);
         this.sound.toggleSound();
         this.syncSettingsUI();
         this.triggerButtonFeedback(this.dom.btnSound);
       });
 
       this.dom.btnTouchToggle.addEventListener('click', () => {
+        blurAfter(this.dom.btnTouchToggle);
         this.touchForced = !this.touchForced;
         this.syncSettingsUI();
         this.syncTouchVisibility();
@@ -5473,18 +5511,21 @@
       });
 
       this.dom.btnRestart.addEventListener('click', () => {
+        blurAfter(this.dom.btnRestart);
         this.triggerButtonFeedback(this.dom.btnRestart);
         if (this.specialMode) this.startSpecialMode(this.specialMode);
         else this.startChamber(this.activeLevel.id);
       });
 
       this.dom.btnPause.addEventListener('click', () => {
+        blurAfter(this.dom.btnPause);
         this.triggerButtonFeedback(this.dom.btnPause);
         this.togglePause();
       });
 
       this.dom.btnExit.addEventListener('click', (e) => {
         e.stopPropagation();
+        blurAfter(this.dom.btnExit);
         this.triggerButtonFeedback(this.dom.btnExit);
         this.openExitConfirm();
       });
@@ -5590,13 +5631,16 @@
         const setActive = (active, ev) => {
           if (ev) ev.preventDefault();
           this.sound.unlock();
-          this.input.setTouchAction(action, active);
-          btn.classList.toggle('pressed', active);
+          const pid = ev && ev.pointerId !== undefined ? ev.pointerId : null;
+          this.input.setTouchAction(action, active, pid);
+          btn.classList.toggle('pressed', this.input.touch[action]);
         };
         btn.addEventListener('pointerdown', (e) => setActive(true, e));
         btn.addEventListener('pointerup', (e) => setActive(false, e));
         btn.addEventListener('pointercancel', (e) => setActive(false, e));
-        btn.addEventListener('pointerleave', (e) => setActive(false, e));
+        btn.addEventListener('pointerleave', (e) => {
+          if (e.buttons === 0 && e.pointerType !== 'touch') setActive(false, e);
+        });
       });
     }
 
@@ -8575,7 +8619,7 @@
 
         if (rectsOverlap(playerHitbox, botBox)) {
           const prevFeet = this.player.feetY - this.player.vy * dt;
-          if (kind === 'guardian' && this.player.vy > 0 && prevFeet <= botBox.y + 20) {
+          if (kind === 'guardian' && this.player.vy > 0 && prevFeet <= botBox.y + 24) {
             this.damageGuardian(bot, 1);
             this.player.vy = -440;
             this.player.onGround = false;
