@@ -2004,41 +2004,95 @@
         ctx.fillStyle='rgba(238,190,98,0.22)';
         for(let x=50;x<W;x+=210){ctx.fillRect(x,360,120,260);ctx.fillRect(x+30,300,60,60);}
       } else if (level.id === 6) {
-        ctx.fillStyle='#3c2820';
-        for(const x of [140,640,1140]){ctx.fillRect(x-70,145,140,475);ctx.fillRect(x-85,125,170,20);}
-        ctx.fillStyle='#a65d28';ctx.fillRect(0,620,W,100);
+        ctx.fillStyle = '#3c2820';
+        for (const x of [140, 640, 1140]) {
+          ctx.fillRect(x - 70, 145, 140, 475);
+          ctx.fillRect(x - 85, 125, 170, 20);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+          ctx.fillRect(x - 16, 175, 32, 410);
+          ctx.fillStyle = '#3c2820';
+        }
+        const crucGrad = ctx.createLinearGradient(0, 560, 0, H);
+        crucGrad.addColorStop(0, 'rgba(234, 88, 12, 0)');
+        crucGrad.addColorStop(1, 'rgba(194, 65, 12, 0.28)');
+        ctx.fillStyle = crucGrad;
+        ctx.fillRect(0, 560, W, H - 560);
       } else if (level.id === 7) {
-        ctx.fillStyle='rgba(239,68,68,0.20)';
-        ctx.fillRect(0,610,W,110);
-        ctx.fillStyle='#5a1d12';
-        for(let x=40;x<W;x+=180){ctx.beginPath();ctx.moveTo(x,620);ctx.lineTo(x+90,430);ctx.lineTo(x+180,620);ctx.fill();}
+        const resGrad = ctx.createLinearGradient(0, 520, 0, H);
+        resGrad.addColorStop(0, 'rgba(245, 158, 11, 0)');
+        resGrad.addColorStop(1, 'rgba(239, 68, 68, 0.24)');
+        ctx.fillStyle = resGrad;
+        ctx.fillRect(0, 520, W, H - 520);
+        ctx.fillStyle = 'rgba(90, 29, 18, 0.65)';
+        for (let x = 40; x < W; x += 180) {
+          ctx.beginPath(); ctx.moveTo(x, 620); ctx.lineTo(x + 90, 430); ctx.lineTo(x + 180, 620); ctx.fill();
+        }
       } else if (level.id === 8) {
-        ctx.fillStyle='rgba(103,232,249,0.12)';
-        ctx.fillRect(0,380,W,340);
-        for(let x=110;x<W;x+=220){ctx.fillRect(x,280,18,340);ctx.beginPath();ctx.arc(x+9,280,55,Math.PI,0);ctx.fill();}
+        const mazeMist = ctx.createLinearGradient(0, 360, 0, H);
+        mazeMist.addColorStop(0, 'rgba(103, 232, 249, 0.04)');
+        mazeMist.addColorStop(1, 'rgba(20, 184, 166, 0.16)');
+        ctx.fillStyle = mazeMist;
+        ctx.fillRect(0, 360, W, 360);
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.12)';
+        for (let x = 110; x < W; x += 220) {
+          ctx.fillRect(x, 280, 18, 340);
+          ctx.beginPath(); ctx.arc(x + 9, 280, 55, Math.PI, 0); ctx.fill();
+        }
       } else if (level.id === 9) {
-        ctx.fillStyle='rgba(99,102,241,0.12)';
-        for(let i=0;i<8;i++){const x=(i*170+rand()%90)%W;ctx.beginPath();ctx.moveTo(x,180);ctx.lineTo(x+90,260);ctx.lineTo(x+40,420);ctx.closePath();ctx.fill();}
+        ctx.fillStyle = 'rgba(129, 140, 248, 0.14)';
+        for (let i = 0; i < 8; i++) {
+          const x = (i * 170 + rand() % 90) % W;
+          ctx.beginPath(); ctx.moveTo(x, 180); ctx.lineTo(x + 90, 260); ctx.lineTo(x + 40, 420); ctx.closePath(); ctx.fill();
+        }
       } else if (level.id === 10) {
-        ctx.fillStyle='#4a3517';
-        for(const x of [80,640,1200]){ctx.fillRect(x-55,180,110,440);ctx.fillRect(x-75,160,150,24);}
-        ctx.fillStyle='rgba(255,209,102,0.28)';
-        ctx.fillRect(0,520,W,200);
+        ctx.fillStyle = '#3b2912';
+        for (const x of [80, 640, 1200]) {
+          ctx.fillRect(x - 55, 180, 110, 440);
+          ctx.fillRect(x - 75, 160, 150, 24);
+          ctx.fillStyle = 'rgba(255, 209, 102, 0.14)';
+          ctx.fillRect(x - 20, 220, 40, 140);
+          ctx.fillStyle = '#3b2912';
+        }
+        const royalGlow = ctx.createLinearGradient(0, 470, 0, H);
+        royalGlow.addColorStop(0, 'rgba(255, 209, 102, 0)');
+        royalGlow.addColorStop(1, 'rgba(245, 158, 11, 0.24)');
+        ctx.fillStyle = royalGlow;
+        ctx.fillRect(0, 470, W, 250);
       } else if (level.id === 11) {
-        ctx.fillStyle='rgba(129,140,248,0.12)';
-        ctx.fillRect(0,0,W,H);
-        ctx.fillStyle='#24194a';
-        for (let x=80;x<W;x+=260){ctx.beginPath();ctx.moveTo(x,620);ctx.lineTo(x+70,260);ctx.lineTo(x+140,620);ctx.fill();}
+        const voidGlow = ctx.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.45, W * 0.65);
+        voidGlow.addColorStop(0, 'rgba(129, 140, 248, 0.18)');
+        voidGlow.addColorStop(1, 'rgba(15, 10, 35, 0)');
+        ctx.fillStyle = voidGlow;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#24194a';
+        for (let x = 80; x < W; x += 260) {
+          ctx.beginPath(); ctx.moveTo(x, 620); ctx.lineTo(x + 70, 260); ctx.lineTo(x + 140, 620); ctx.fill();
+        }
       } else if (level.id === 12) {
-        ctx.fillStyle='rgba(239,68,68,0.18)';
-        ctx.fillRect(0,540,W,180);
-        ctx.fillStyle='#35120d';
-        for (let x=60;x<W;x+=220){ctx.fillRect(x,200,28,420);ctx.fillRect(x-18,180,64,24);}
+        const magmaGlow = ctx.createLinearGradient(0, 480, 0, H);
+        magmaGlow.addColorStop(0, 'rgba(239, 68, 68, 0)');
+        magmaGlow.addColorStop(1, 'rgba(239, 68, 68, 0.28)');
+        ctx.fillStyle = magmaGlow;
+        ctx.fillRect(0, 480, W, H - 480);
+        ctx.fillStyle = '#35120d';
+        for (let x = 60; x < W; x += 220) {
+          ctx.fillRect(x, 200, 28, 420);
+          ctx.fillRect(x - 18, 180, 64, 24);
+        }
       } else if (level.id === 13) {
-        ctx.fillStyle='#4a3517';
-        for (const x of [120,640,1160]) { ctx.fillRect(x-75,100,150,520); ctx.fillRect(x-95,80,190,28); }
-        ctx.fillStyle='rgba(255,209,102,0.32)';
-        ctx.fillRect(0,590,W,130);
+        ctx.fillStyle = '#3d2a12';
+        for (const x of [120, 640, 1160]) {
+          ctx.fillRect(x - 75, 100, 150, 520);
+          ctx.fillRect(x - 95, 80, 190, 28);
+          ctx.fillStyle = 'rgba(255, 224, 102, 0.16)';
+          ctx.fillRect(x - 24, 150, 48, 180);
+          ctx.fillStyle = '#3d2a12';
+        }
+        const throneGlow = ctx.createLinearGradient(0, 500, 0, H);
+        throneGlow.addColorStop(0, 'rgba(255, 209, 102, 0)');
+        throneGlow.addColorStop(1, 'rgba(255, 209, 102, 0.26)');
+        ctx.fillStyle = throneGlow;
+        ctx.fillRect(0, 500, W, H - 500);
       }
       ctx.restore();
     }
@@ -2163,6 +2217,18 @@
     }
 
     drawDistantCavernLayers(ctx, W, H, rand) {
+      // Distant upper cavern ridge & atmospheric depth haze
+      ctx.fillStyle = 'rgba(10, 7, 5, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 72) {
+        const y = 265 + Math.cos(x * 0.0065) * 42 + (rand() - 0.5) * 28;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
       // Far basalt ridge
       ctx.fillStyle = '#120b07';
       ctx.beginPath();
@@ -2174,6 +2240,14 @@
       ctx.lineTo(W, H);
       ctx.closePath();
       ctx.fill();
+
+      // Subtle atmospheric depth wash dividing backdrop from playable foreground
+      const horizonHaze = ctx.createLinearGradient(0, 290, 0, H - 100);
+      horizonHaze.addColorStop(0, 'rgba(245, 158, 11, 0)');
+      horizonHaze.addColorStop(0.65, 'rgba(214, 146, 68, 0.055)');
+      horizonHaze.addColorStop(1, 'rgba(8, 5, 3, 0.16)');
+      ctx.fillStyle = horizonHaze;
+      ctx.fillRect(0, 290, W, H - 390);
 
       // Ancient carved subterranean arches in background
       const archPositions = [250, 640, 1020];
@@ -2851,7 +2925,7 @@
       ctx.restore();
     }
 
-    renderVignette(ctx) {
+    renderVignette(ctx, damageFlash = 0, rewardFlash = 0) {
       const vig = ctx.createRadialGradient(
         this.width * 0.5,
         this.height * 0.48,
@@ -2864,6 +2938,34 @@
       vig.addColorStop(1, 'rgba(4, 2, 1, 0.54)');
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, this.width, this.height);
+
+      if (damageFlash > 0) {
+        const dmgGrad = ctx.createRadialGradient(
+          this.width * 0.5,
+          this.height * 0.5,
+          this.width * 0.24,
+          this.width * 0.5,
+          this.height * 0.5,
+          this.width * 0.72
+        );
+        dmgGrad.addColorStop(0, 'rgba(220, 38, 38, 0)');
+        dmgGrad.addColorStop(1, `rgba(220, 38, 38, ${Math.min(0.45, damageFlash * 1.1).toFixed(3)})`);
+        ctx.fillStyle = dmgGrad;
+        ctx.fillRect(0, 0, this.width, this.height);
+      } else if (rewardFlash > 0) {
+        const rwGrad = ctx.createRadialGradient(
+          this.width * 0.5,
+          this.height * 0.5,
+          this.width * 0.26,
+          this.width * 0.5,
+          this.height * 0.5,
+          this.width * 0.72
+        );
+        rwGrad.addColorStop(0, 'rgba(253, 224, 71, 0)');
+        rwGrad.addColorStop(1, `rgba(245, 158, 11, ${Math.min(0.28, rewardFlash * 0.85).toFixed(3)})`);
+        ctx.fillStyle = rwGrad;
+        ctx.fillRect(0, 0, this.width, this.height);
+      }
     }
 
     renderLaserEmitter(ctx, emitter) {
@@ -3642,8 +3744,24 @@
       const kind = bot.type || 'patrol';
       const stunned = bot.stunTimer > 0;
       const hitFlash = bot.hitTimer > 0;
+      const strideBob = stunned ? 0 : Math.abs(Math.sin((bot.x || 0) * 0.14)) * 1.6;
+      // Ground contact shadow + boss stage aura
       ctx.save();
-      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 1, Math.max(12, bot.w * 0.44), 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (kind === 'guardian' && !stunned) {
+        const auraColor = (bot.stage || 1) >= 3 ? 'rgba(239, 68, 68, 0.18)' : (bot.stage || 1) === 2 ? 'rgba(245, 158, 11, 0.16)' : 'rgba(56, 189, 248, 0.14)';
+        ctx.fillStyle = auraColor;
+        ctx.beginPath();
+        ctx.arc(cx, cy - bot.h * 0.5, bot.w * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy - strideBob);
       ctx.scale(bot.dir, 1);
 
       const scaleH = bot.h / 46;
@@ -4172,6 +4290,10 @@
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       this.walkCycle = 0;
+      this.landSquashTimer = 0;
+      this.attackAnimTimer = 0;
+      this.hurtFlashTimer = 0;
+      this.justLandedDust = null;
       this.dashTimer = 0;
       this.dashDir = 1;
       this.dashSpeed = 860;
@@ -4203,8 +4325,18 @@
     }
 
     update(dt, input, platforms, blocks, door, sound, mirrors = [], movingPlatforms = [], extraSolids = []) {
+      this.justLandedDust = null;
       if (this.shieldTimer > 0) {
         this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+      }
+      if (this.landSquashTimer > 0) {
+        this.landSquashTimer = Math.max(0, this.landSquashTimer - dt);
+      }
+      if (this.attackAnimTimer > 0) {
+        this.attackAnimTimer = Math.max(0, this.attackAnimTimer - dt);
+      }
+      if (this.hurtFlashTimer > 0) {
+        this.hurtFlashTimer = Math.max(0, this.hurtFlashTimer - dt);
       }
 
       // Carry explorer smoothly with any moving platform stood on
@@ -4470,10 +4602,18 @@
         if (this.vy > 0) this.vy = 0;
       }
 
-      // Walking animation runs ONLY while the explorer is actively moving on ground
+      // Walking, running, landing squash & air stretch animations
+      if (!wasOnGround && this.onGround && Math.abs(vyBefore) > 170) {
+        this.landSquashTimer = 0.16;
+        this.justLandedDust = {
+          x: this.centerX,
+          y: this.gravityDir < 0 ? this.y : this.feetY,
+          inverted: this.gravityDir < 0
+        };
+      }
       this.isWalking = this.onGround && Math.abs(this.vx) > 12;
       if (this.isWalking) {
-        this.walkCycle += dt * (Math.abs(this.vx) / 34);
+        this.walkCycle += dt * (Math.abs(this.vx) / 31);
       } else {
         this.walkCycle = 0;
       }
@@ -4542,12 +4682,44 @@
         ctx.fill();
       }
 
+      if (this.hurtFlashTimer > 0 && Math.floor(this.hurtFlashTimer * 18) % 2 === 0) {
+        ctx.globalAlpha = 0.55;
+      }
+
+      const squashT = this.landSquashTimer > 0 ? this.landSquashTimer / 0.16 : 0;
+      const airStretch = !this.onGround ? clamp(Math.abs(this.vy) / 900, 0, 0.1) : 0;
+      const sx = 1 + squashT * 0.13 - airStretch * 0.6;
+      const sy = 1 - squashT * 0.12 + airStretch;
+      const runTilt = this.onGround && Math.abs(this.vx) > 95 ? Math.min(0.08, (Math.abs(this.vx) - 95) / 2200) : 0;
+
       if (this.gravityDir < 0) {
         ctx.translate(cx, this.y + walkStep);
-        ctx.scale(this.facing, -1);
+        ctx.scale(this.facing * sx, -sy);
       } else {
         ctx.translate(cx, this.feetY - walkStep);
-        ctx.scale(this.facing, 1);
+        ctx.scale(this.facing * sx, sy);
+      }
+      if (runTilt > 0) ctx.rotate(runTilt);
+
+      // Ninja flowing scarf tail / Knight cape accent (preserved 2D identity)
+      const cStyle = this.characterStyle || 'original';
+      if (cStyle === 'ninja') {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(-7, -34);
+        ctx.lineTo(-19 - Math.abs(legStride) * 0.5, -31);
+        ctx.lineTo(-16 - Math.abs(legStride) * 0.4, -27);
+        ctx.lineTo(-7, -31);
+        ctx.closePath();
+        ctx.fill();
+      } else if (cStyle === 'knight' || cStyle === 'amber-warrior') {
+        ctx.fillStyle = cStyle === 'knight' ? '#475569' : '#92400e';
+        ctx.beginPath();
+        ctx.moveTo(-7, -30);
+        ctx.lineTo(-15 - Math.abs(legStride) * 0.35, -13);
+        ctx.lineTo(-6, -15);
+        ctx.closePath();
+        ctx.fill();
       }
 
       // Explorer leather satchel / backpack
@@ -4640,19 +4812,32 @@
       ctx.fillStyle = '#e5b35d';
       ctx.fillRect(1, -18.5, 4, 4.5);
 
-      // Small amber lantern badge on chest
+      // Small amber lantern badge on chest + tunic specular highlight
+      ctx.fillStyle = 'rgba(255, 243, 196, 0.16)';
+      ctx.fillRect(-6, -29, 3, 10);
       ctx.fillStyle = '#ffcf5c';
       ctx.beginPath();
       ctx.arc(3, -24, 2.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Front arm (swings only while walking)
+      // Front arm (extends with kinetic pulse arc on ability/stomp/interact, swings while running)
       ctx.strokeStyle = '#9c6c3c';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.moveTo(1, -26);
-      ctx.lineTo(2 + armSwing, -16);
-      ctx.stroke();
+      if (this.attackAnimTimer > 0) {
+        ctx.moveTo(1, -26);
+        ctx.lineTo(13, -24);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(11, -24, 8, -0.85, 0.85);
+        ctx.stroke();
+      } else {
+        ctx.moveTo(1, -26);
+        ctx.lineTo(2 + armSwing, -16);
+        ctx.stroke();
+      }
 
       // Explorer face / chin beneath hood
       ctx.fillStyle = '#d9b28c';
@@ -4690,7 +4875,7 @@
       ctx.roundRect(4, -37, 8, 3.5, 2);
       ctx.fill();
 
-      // Brass-rimmed glowing amber explorer goggles
+      // Brass-rimmed glowing amber explorer goggles + lens glint
       ctx.fillStyle = '#8b5e34';
       ctx.beginPath();
       ctx.roundRect(0, -40, 8, 5, 2);
@@ -4699,6 +4884,8 @@
       ctx.beginPath();
       ctx.roundRect(1.5, -39, 5.5, 3, 1.2);
       ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(2.2, -38.7, 2.2, 1.1);
 
       ctx.restore();
     }
@@ -4791,6 +4978,11 @@
       this.hearts = this.progression.ownedUpgrades.has('heart') ? 4 : 3;
       this.maxHearts = this.hearts;
       this.damageProtection = 0;
+      this.chamberFadeTimer = 0;
+      this.damageFlashTimer = 0;
+      this.rewardFlashTimer = 0;
+      this.cameraShakeTimer = 0;
+      this.floatingTexts = [];
       this.shieldInventory = 0;
       this.shieldActiveTimer = 0;
       this.checkpointSpawn = null;
@@ -5671,6 +5863,11 @@
       this.speedPowerTimer = 0;
       this.extraJumpPowerTimer = 0;
       this.damageProtection = 0;
+      this.chamberFadeTimer = 0.28;
+      this.damageFlashTimer = 0;
+      this.rewardFlashTimer = 0;
+      this.cameraShakeTimer = 0;
+      this.floatingTexts = [];
       this.robotStuckTimer = 0;
       this.timeoutTriggered = false;
       this.activeLevel = levelConfig;
@@ -6939,6 +7136,12 @@
       this.rewardNoticeTimer = setTimeout(() => notice.classList.remove('visible'), 2600);
     }
 
+    spawnFloatingText(x, y, text, color = '#fde68a') {
+      if (!Array.isArray(this.floatingTexts)) this.floatingTexts = [];
+      this.floatingTexts.push({ x, y, text, color, elapsed: 0, duration: 0.78 });
+      if (this.floatingTexts.length > 12) this.floatingTexts.shift();
+    }
+
     showTemporaryBanner(text, duration = 1.6) {
       this.crystalToastTimer = duration;
       this.dom.puzzleBanner.textContent = text;
@@ -6963,6 +7166,9 @@
       this.shieldPowerTimer = Math.max(this.shieldPowerTimer, duration);
       this.player.shieldTimer = Math.max(this.player.shieldTimer, duration);
       this.sound.playShieldActivate();
+      this.player.attackAnimTimer = 0.22;
+      this.rewardFlashTimer = Math.max(this.rewardFlashTimer, 0.16);
+      this.spawnFloatingText(this.player.centerX, this.player.y - 12, 'SHIELD ACTIVE!', '#67e8f9');
       this.abilityEffects.push({
         x: this.player.centerX,
         y: this.player.centerY,
@@ -6981,16 +7187,21 @@
       if (allowShieldBypass && (this.player.shieldTimer > 0 || this.survivalShieldTimer > 0)) {
         this.damageProtection = 0.45;
         this.sound.playAbilityPulse();
+        this.spawnFloatingText(this.player.centerX, this.player.y - 10, 'BLOCKED!', '#67e8f9');
         this.showTemporaryBanner('Shield Blocked Attack!', 1.2);
         return;
       }
       this.sound.playHazardHit();
       this.damageProtection = 1.25;
+      this.damageFlashTimer = 0.35;
+      this.cameraShakeTimer = 0.22;
       const maxH = this.maxHearts || 3;
       if (this.player.shieldTimer <= 0 && this.survivalShieldTimer <= 0) {
         this.hearts = Math.max(0, this.hearts - 1);
       }
+      this.spawnFloatingText(this.player.centerX, this.player.y - 10, '-1 ♥', '#fca5a5');
       this.player.reset(this.checkpointSpawn || this.activeLevel.spawn);
+      this.player.hurtFlashTimer = 0.55;
       this.abilityCooldown = 0;
       this.player.shieldTimer = Math.max(this.player.shieldTimer, 0.75);
       if (this.hearts <= 0) {
@@ -7556,6 +7767,10 @@
       bot.shielded = true;
       bot.shieldTimer = 0;
       bot.pinLockTimer = 0;
+      this.player.attackAnimTimer = 0.24;
+      this.cameraShakeTimer = 0.16;
+      this.rewardFlashTimer = Math.max(this.rewardFlashTimer, 0.2);
+      this.spawnFloatingText(bot.x + bot.w / 2, bot.y - bot.h - 10, `-${dmg} HP!`, '#fde047');
       this.collectionEffects.push({
         x: bot.x + bot.w / 2,
         y: bot.y - bot.h / 2,
@@ -7721,6 +7936,8 @@
         return false;
       }
       c.collected = true;
+      this.rewardFlashTimer = Math.max(this.rewardFlashTimer, 0.22);
+      this.spawnFloatingText(c.x, c.inverted ? c.y + 18 : c.y - 26, '+1 CRYSTAL', '#ffd166');
       this.collectionEffects.push({
         x: c.x,
         y: c.y,
@@ -7950,6 +8167,14 @@
                 : `+${coin.value || 10} Amber Coins — coin collected`
             );
           }
+          const isSecCoin = Boolean(coin.hidden || coin.id.includes('SECRET'));
+          this.rewardFlashTimer = Math.max(this.rewardFlashTimer, isSecCoin ? 0.28 : 0.14);
+          this.spawnFloatingText(
+            coin.x,
+            coin.y - 16,
+            isSecCoin ? `SECRET +${coin.value || 10}` : `+${coin.value || 10}`,
+            isSecCoin ? '#67e8f9' : '#fde68a'
+          );
           this.progression.save();
           this.collectionEffects.push({ x: coin.x, y: coin.y, elapsed: 0, duration: 0.45 });
         }
@@ -8339,6 +8564,16 @@
           this.collectionEffects.splice(i, 1);
         }
       }
+      for (let i = (this.floatingTexts || []).length - 1; i >= 0; i--) {
+        this.floatingTexts[i].elapsed += dt;
+        if (this.floatingTexts[i].elapsed >= this.floatingTexts[i].duration) {
+          this.floatingTexts.splice(i, 1);
+        }
+      }
+      if (this.chamberFadeTimer > 0) this.chamberFadeTimer = Math.max(0, this.chamberFadeTimer - dt);
+      if (this.damageFlashTimer > 0) this.damageFlashTimer = Math.max(0, this.damageFlashTimer - dt);
+      if (this.rewardFlashTimer > 0) this.rewardFlashTimer = Math.max(0, this.rewardFlashTimer - dt);
+      if (this.cameraShakeTimer > 0) this.cameraShakeTimer = Math.max(0, this.cameraShakeTimer - dt);
       if (this.crystalToastTimer > 0 && !this.puzzleSolved) {
         this.crystalToastTimer = Math.max(0, this.crystalToastTimer - dt);
         if (this.crystalToastTimer === 0) {
@@ -8549,6 +8784,8 @@
             bot.stunTimer = Math.max(bot.stunTimer || 0, 0.85);
           }
         }
+        this.rewardFlashTimer = Math.max(this.rewardFlashTimer, 0.2);
+        this.spawnFloatingText(unit.x, unit.y - unit.r - 12, 'COOLANT ON!', '#67e8f9');
         this.showTemporaryBanner(`${unit.label} Engaged! Flame Beam Cooled & Core Exposed (4s)!`, 2.0);
         return true;
       }
@@ -8664,6 +8901,7 @@
       const castCooldown = (sec) => {
         this.abilityCooldown = sec;
         this.abilityMaxCooldown = sec;
+        this.player.attackAnimTimer = 0.22;
       };
 
       if (pt === 'boss_shadow' || pt === 'boss_inferno' || pt === 'boss_overlord' || pt === 'special-boss-rush') {
@@ -9056,6 +9294,7 @@
 
     handleInteractAction() {
       if (this.state !== GAME_STATES.PLAYING) return;
+      this.player.attackAnimTimer = 0.18;
 
       // Phase 17-style puzzle interactions: portable core, clone switch, polarity, hidden passage and moving wall.
       if (this.energyCore) {
@@ -9468,6 +9707,15 @@
         this.movingPlatforms.filter((mp) => !mp.controlled || mp.enabled),
         this.getActiveExtraSolids()
       );
+      if (this.player.justLandedDust) {
+        this.collectionEffects.push({
+          x: this.player.justLandedDust.x,
+          y: this.player.justLandedDust.y,
+          inverted: this.player.justLandedDust.inverted,
+          elapsed: 0,
+          duration: 0.24
+        });
+      }
       if (this.player.onGround && !this.player.ridingPlatform && this.player.gravityDir > 0 && this.activeLevel.id <= 10) {
         const snapX = clamp(Math.round(this.player.centerX), 60, CONFIG.LOGICAL_WIDTH - 60);
         const bucket = Math.floor(snapX / 320);
@@ -9798,7 +10046,14 @@
       const ctx = this.ctx;
       const scaleX = this.canvas.width / CONFIG.LOGICAL_WIDTH;
       const scaleY = this.canvas.height / CONFIG.LOGICAL_HEIGHT;
-      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      let shakeX = 0;
+      let shakeY = 0;
+      if (this.cameraShakeTimer > 0) {
+        const amp = Math.min(3.5, (this.cameraShakeTimer / 0.22) * 3.5);
+        shakeX = Math.sin(this.cameraShakeTimer * 85) * amp;
+        shakeY = Math.cos(this.cameraShakeTimer * 65) * amp * 0.6;
+      }
+      ctx.setTransform(scaleX, 0, 0, scaleY, shakeX * scaleX, shakeY * scaleY);
 
       // 1. Pre-rendered static ancient cavern rock, arches, gears, solenoids, and stone platforms
       this.cavern.renderStatic(ctx);
@@ -10130,11 +10385,25 @@
 
       for (const power of this.powerUps || []) {
         if (power.active) continue;
+        const orbColor = power.type === 'shield' ? '#38bdf8' : power.type === 'speed' ? '#facc15' : '#52d18a';
+        const glyph = power.type === 'shield' ? 'S' : power.type === 'speed' ? '»' : '▲';
         ctx.save();
-        ctx.fillStyle = power.type === 'shield' ? '#67e8f9' : power.type === 'speed' ? '#facc15' : '#52d18a';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
         ctx.beginPath();
-        ctx.arc(power.x, power.y - 22, 11, 0, Math.PI * 2);
+        ctx.ellipse(power.x, power.y + 1, 10, 3, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = orbColor;
+        ctx.strokeStyle = '#fff7d6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(power.x, power.y - 22, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0d0907';
+        ctx.font = 'bold 11px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(glyph, power.x, power.y - 21);
         ctx.restore();
       }
 
@@ -10154,8 +10423,28 @@
         this.player.render(ctx);
       }
 
-      // 9. Static atmospheric vignette
-      this.cavern.renderVignette(ctx);
+      // Floating 2D damage/reward/action callouts
+      for (const ft of this.floatingTexts || []) {
+        const t = clamp(ft.elapsed / ft.duration, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = 1 - t * t;
+        ctx.font = 'bold 12px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(8, 6, 5, 0.85)';
+        ctx.fillText(ft.text, ft.x + 1, ft.y - t * 24 + 1);
+        ctx.fillStyle = ft.color || '#fde68a';
+        ctx.fillText(ft.text, ft.x, ft.y - t * 24);
+        ctx.restore();
+      }
+
+      // 9. Static atmospheric vignette + impact/reward pulses + chamber fade transition
+      this.cavern.renderVignette(ctx, this.damageFlashTimer || 0, this.rewardFlashTimer || 0);
+      if (this.chamberFadeTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(8, 6, 5, ${clamp(this.chamberFadeTimer / 0.28, 0, 1).toFixed(3)})`;
+        ctx.fillRect(0, 0, CONFIG.LOGICAL_WIDTH, CONFIG.LOGICAL_HEIGHT);
+        ctx.restore();
+      }
     }
   }
 
