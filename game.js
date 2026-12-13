@@ -85,6 +85,7 @@
       ],
       blocks: [{ id: 'B1', x: 640, y: 620, w: 44, h: 44 }],
       worldCoins: [
+        { id: 'L1-SECRET', x: 75, y: 432, value: 25, hidden: true },
         { id: 'L1C1', x: 290, y: 525, value: 10 },
         { id: 'L1C2', x: 820, y: 525, value: 10 }
       ],
@@ -239,7 +240,16 @@
       sentinels: [
         { id: 'E3', type: 'patrol', label: 'Patrol', x: 880, y: 620, w: 32, h: 42, minX: 825, maxX: 1015, speed: 90, dir: 1 }
       ],
+      powerUps: [
+        { id: 'PU3-shield', type: 'shield', x: 270, y: 530, duration: 7 },
+        { id: 'PU3-vault', type: 'speed', x: 755, y: 620, duration: 8 }
+      ],
       blocks: [],
+      worldCoins: [
+        { id: 'L3C1', x: 490, y: 455, value: 15 },
+        { id: 'L3-SECRET', x: 760, y: 620, value: 30, hidden: true },
+        { id: 'L3C2', x: 905, y: 445, value: 15 }
+      ],
       platforms: [
         { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
         { x: 205, y: 530, w: 130, h: 26, style: 'ledge', pillar: false },
@@ -401,6 +411,11 @@
         { x: 180, y: 685, w: 875, h: 35, label: 'Fell into Amber Chasm!' }
       ],
       blocks: [],
+      worldCoins: [
+        { id: 'L5C1', x: 275, y: 535, value: 15 },
+        { id: 'L5-SECRET', x: 408, y: 360, value: 35, hidden: true },
+        { id: 'L5C2', x: 675, y: 375, value: 15 }
+      ],
       platforms: [
         { x: 0, y: 560, w: 180, h: 160, style: 'bedrock' },
         { x: 1055, y: 560, w: 225, h: 160, style: 'bedrock' }
@@ -567,6 +582,11 @@
         ]
       },
       blocks: [],
+      worldCoins: [
+        { id: 'L7C1', x: 480, y: 460, value: 20 },
+        { id: 'L7C2', x: 170, y: 535, value: 20 },
+        { id: 'L7-SECRET', x: 815, y: 375, value: 40, hidden: true }
+      ],
       platforms: [
         { x: 0, y: 620, w: 875, h: 100, style: 'bedrock' },
         { x: 995, y: 620, w: 285, h: 100, style: 'bedrock' },
@@ -7478,69 +7498,6 @@
           ? { x: this.door.x, y: this.door.y - this.door.h, w: this.door.w, h: this.door.h }
           : null;
 
-      // Portable energy core follows the player until it is placed in the Level 6 pedestal.
-      if (this.energyCore && this.energyCore.held) {
-        this.energyCore.x = this.player.centerX - 14;
-        this.energyCore.y = this.player.y - 24;
-      }
-
-      // Temporary clone routes toward the clone mechanism target and activates its switch once.
-      if (this.cloneCharacter) {
-        this.cloneCharacter.timer -= dt;
-        const dx = this.cloneCharacter.targetX - this.cloneCharacter.x;
-        if (Math.abs(dx) > 4) this.cloneCharacter.x += Math.sign(dx) * 120 * dt;
-        if (this.cloneMechanism && Math.abs(dx) <= 8 && !this.cloneMechanism.active) {
-          this.cloneMechanism.active = true;
-          this.showTemporaryBanner('Clone activated the distant switch!', 1.8);
-          if (this.mazeGate) this.mazeGate.isOpen = true;
-        }
-        if (this.cloneCharacter.timer <= 0) this.cloneCharacter = null;
-      }
-
-      // Magnetic polarity moves nearby blocks toward zones matching or opposing player polarity.
-      for (const zone of this.magneticPolarityZones) {
-        for (const block of this.blocks) {
-          const cx = block.x + block.w / 2;
-          const cy = block.y + block.h / 2;
-          const zx = zone.x + zone.w / 2;
-          const zy = zone.y - zone.h / 2;
-          if (Math.hypot(cx - zx, cy - zy) < 150 && zone.polarity === this.playerPolarity) {
-            block.x = clamp(block.x + Math.sign(zx - cx) * 28 * dt, 26, 1254 - block.w);
-          }
-        }
-      }
-
-      // Moving wall opens only after the gear/override mechanism reaches Level 3.
-      if (this.movingWall) {
-        if (this.gearGate && this.gearGate.isOpen) this.movingWall.open = true;
-      }
-
-      // Pressure plates accept 0, 1, 2 in sequence; incorrect activation resets the lock.
-      if (this.pressurePlates.length > 0) {
-        let changed = false;
-        for (const plate of this.pressurePlates) {
-          const box = { x: plate.x, y: plate.y - plate.h, w: plate.w, h: plate.h };
-          const pressed = rectsOverlap(this.player, box);
-          if (pressed && !plate.active) {
-            if (plate.order === this.pressurePlateStep) {
-              plate.active = true;
-              this.pressurePlateStep += 1;
-              if (this.pressurePlateStep >= this.pressurePlates.length) {
-                this.pressurePlateStep = this.pressurePlates.length;
-                if (this.castleGate) this.castleGate.isOpen = true;
-                this.showTemporaryBanner('Pressure combination solved! Citadel lock released.', 2);
-              }
-            } else {
-              for (const p of this.pressurePlates) p.active = false;
-              this.pressurePlateStep = 0;
-              this.showTemporaryBanner('Pressure plates reset — begin at I', 1.4);
-            }
-            changed = true;
-            break;
-          }
-        }
-      }
-
       for (let bounce = 0; bounce < 10; bounce++) {
         let bestT = Infinity;
         let bestHit = null;
@@ -8382,10 +8339,11 @@
             Math.abs(this.player.centerY - botCy) <= 90;
           if (inZone && dist <= bot.detectRange) {
             bot.alerted = true;
+            const rainDampen = this.environmentState && this.environmentState.rainActive ? 0.72 : 1;
             const targetX = clamp(this.player.centerX - bot.w / 2, bot.minX, bot.maxX - bot.w);
             if (Math.abs(targetX - bot.x) > 3) {
               bot.dir = targetX > bot.x ? 1 : -1;
-              bot.x += bot.dir * bot.chaseSpeed * dt;
+              bot.x += bot.dir * bot.chaseSpeed * rainDampen * dt;
             }
           } else {
             bot.alerted = false;
@@ -8578,6 +8536,67 @@
         this.crystalToastTimer = Math.max(0, this.crystalToastTimer - dt);
         if (this.crystalToastTimer === 0) {
           this.dom.puzzleBanner.classList.add('hidden');
+        }
+      }
+
+      // Portable energy core follows the player until placed in pedestal (Level 6).
+      if (this.energyCore && this.energyCore.held) {
+        this.energyCore.x = this.player.centerX - 14;
+        this.energyCore.y = this.player.y - 24;
+      }
+
+      // Temporary clone routes toward target switch and activates it once (Level 8).
+      if (this.cloneCharacter) {
+        this.cloneCharacter.timer -= dt;
+        const cdx = this.cloneCharacter.targetX - this.cloneCharacter.x;
+        if (Math.abs(cdx) > 4) this.cloneCharacter.x += Math.sign(cdx) * 120 * dt;
+        if (this.cloneMechanism && Math.abs(cdx) <= 8 && !this.cloneMechanism.active) {
+          this.cloneMechanism.active = true;
+          this.showTemporaryBanner('Clone activated the distant switch!', 1.8);
+          if (this.mazeGate) this.mazeGate.isOpen = true;
+        }
+        if (this.cloneCharacter.timer <= 0) this.cloneCharacter = null;
+      }
+
+      // Magnetic polarity pulls blocks matching player polarity (Level 9).
+      for (const zone of this.magneticPolarityZones) {
+        for (const block of this.blocks) {
+          const cx = block.x + block.w / 2;
+          const cy = block.y + block.h / 2;
+          const zx = zone.x + zone.w / 2;
+          const zy = zone.y - zone.h / 2;
+          if (Math.hypot(cx - zx, cy - zy) < 150 && zone.polarity === this.playerPolarity) {
+            block.x = clamp(block.x + Math.sign(zx - cx) * 28 * dt, 26, 1254 - block.w);
+          }
+        }
+      }
+
+      // Moving wall opens after Gear Drive II raises the override shutter (Level 3).
+      if (this.movingWall && this.gearGate && this.gearGate.isOpen) {
+        this.movingWall.open = true;
+      }
+
+      // Ordered pressure plates accept I -> II -> III in sequence (Level 10).
+      if (this.pressurePlates.length > 0) {
+        for (const plate of this.pressurePlates) {
+          const box = { x: plate.x, y: plate.y - plate.h, w: plate.w, h: plate.h };
+          const pressed = rectsOverlap(this.player, box);
+          if (pressed && !plate.active) {
+            if (plate.order === this.pressurePlateStep) {
+              plate.active = true;
+              this.pressurePlateStep += 1;
+              if (this.pressurePlateStep >= this.pressurePlates.length) {
+                this.pressurePlateStep = this.pressurePlates.length;
+                if (this.castleGate) this.castleGate.isOpen = true;
+                this.showTemporaryBanner('Pressure combination solved! Citadel lock released.', 2);
+              }
+            } else {
+              for (const p of this.pressurePlates) p.active = false;
+              this.pressurePlateStep = 0;
+              this.showTemporaryBanner('Pressure plates reset — begin at I', 1.4);
+            }
+            break;
+          }
         }
       }
 
@@ -9308,8 +9327,20 @@
         if (this.energyCore.held && this.isNearEnergyPedestal()) {
           this.energyCore.held = false;
           this.energyCore.placed = true;
-          this.showTemporaryBanner('Energy Core placed — reactor power restored!', 2);
           this.energyPedestal.charged = true;
+          this.progression.addCoins(30);
+          this.hearts = Math.min(this.maxHearts || 3, this.hearts + 1);
+          for (const bot of this.sentinels || []) {
+            if (bot.type === 'guardian' && !bot.defeated) {
+              bot.shielded = false;
+              bot.pinLockTimer = Math.max(bot.pinLockTimer || 0, 5.0);
+              bot.stunTimer = Math.max(bot.stunTimer || 0, 1.0);
+            }
+          }
+          this.sound.playCoreCharge();
+          this.rewardFlashTimer = Math.max(this.rewardFlashTimer, 0.28);
+          this.spawnFloatingText(this.energyPedestal.x + 21, this.energyPedestal.y - 45, 'OVERCHARGE +30!', '#67e8f9');
+          this.showTemporaryBanner('Energy Core Overcharge! +30 Coins, +1 ♥ & Guardian Core Exposed!', 2.4);
           return;
         }
       }
@@ -9638,7 +9669,8 @@
           env.floatingObject.y = env.waterY - 55 + Math.sin(env.clock * 1.4) * 8;
         }
       } else if (config.type === 'wind') {
-        env.windDirection = config.direction || 1;
+        const reversed = Boolean(this.environmentSwitch && this.environmentSwitch.active);
+        env.windDirection = reversed ? -1 : (config.direction || 1);
         this.player.vx += env.windDirection * config.strength * dt;
         for (const block of this.blocks) {
           block.x = clamp(block.x + env.windDirection * config.strength * dt * 0.12, 26, CONFIG.LOGICAL_WIDTH - block.w - 26);
@@ -10192,17 +10224,30 @@
             const y = (i * 83 + env.clock * 260) % 720;
             ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 18); ctx.stroke();
           }
+          ctx.fillStyle = '#bae6fd';
+          ctx.font = 'bold 11px "Cascadia Mono", Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('GEODE RAIN — GUARD DAMPENED', 640, 68);
         } else if (cfg && cfg.type === 'rising_water') {
           ctx.fillStyle = 'rgba(56, 189, 248, 0.20)';
           ctx.fillRect(0, env.waterY, 1280, 720 - env.waterY);
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.45)';
+          ctx.fillRect(0, env.waterY, 1280, 2.5);
           if (env.floatingObject) {
+            const fo = env.floatingObject;
+            ctx.fillStyle = '#5c3b1e';
+            ctx.fillRect(fo.x, fo.y, fo.w, fo.h);
             ctx.fillStyle = '#d6a25e';
-            ctx.fillRect(env.floatingObject.x, env.floatingObject.y, env.floatingObject.w, env.floatingObject.h);
+            ctx.fillRect(fo.x + 4, fo.y + 3, fo.w - 8, 5);
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(fo.x + 0.5, fo.y + 0.5, fo.w - 1, fo.h - 1);
           }
         } else if (cfg && cfg.type === 'wind') {
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.28)';
-          ctx.font = 'bold 12px Consolas';
-          ctx.fillText(env.windDirection > 0 ? 'WIND →' : 'WIND ←', 610, 68);
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+          ctx.font = 'bold 12px "Cascadia Mono", Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(env.windDirection > 0 ? 'WIND → [E AT SWITCH]' : 'WIND ← [E AT SWITCH]', 640, 68);
         } else if (cfg && cfg.type === 'day_night') {
           if (env.night) {
             ctx.fillStyle = 'rgba(30, 41, 59, 0.28)';
@@ -10311,8 +10356,23 @@
       }
       for (const elevator of this.elevators) {
         ctx.save();
-        ctx.fillStyle = '#d6a25e';
+        ctx.strokeStyle = 'rgba(214, 162, 94, 0.36)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(elevator.x + elevator.w / 2, elevator.yMin);
+        ctx.lineTo(elevator.x + elevator.w / 2, elevator.y);
+        ctx.stroke();
+        ctx.fillStyle = '#4a3517';
         ctx.fillRect(elevator.x, elevator.y, elevator.w, elevator.h);
+        ctx.fillStyle = '#d6a25e';
+        ctx.fillRect(elevator.x + 2, elevator.y + 2, elevator.w - 4, 6);
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(elevator.x + 0.5, elevator.y + 0.5, elevator.w - 1, elevator.h - 1);
+        ctx.fillStyle = '#fff7d6';
+        ctx.font = 'bold 9px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`ELV FL${elevator.floor || 1} [E]`, elevator.x + elevator.w / 2, elevator.y + 18);
         ctx.restore();
       }
       if (this.underwaterZone) {
@@ -10380,6 +10440,14 @@
         ctx.save();
         ctx.fillStyle = plate.active ? '#52d18a' : '#d97706';
         ctx.fillRect(plate.x, plate.y - plate.h, plate.w, plate.h);
+        ctx.strokeStyle = '#fff7d6';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(plate.x + 0.5, plate.y - plate.h + 0.5, plate.w - 1, plate.h - 1);
+        ctx.fillStyle = plate.active ? '#bbf7d0' : '#fde68a';
+        ctx.font = 'bold 10px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        const roman = ['I', 'II', 'III'][plate.order] || String((plate.order || 0) + 1);
+        ctx.fillText(roman, plate.x + plate.w / 2, plate.y - plate.h - 5);
         ctx.restore();
       }
 
