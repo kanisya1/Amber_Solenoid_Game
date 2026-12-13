@@ -272,14 +272,42 @@
     <section id="screen-special-modes" class="overlay-screen hidden" aria-label="Special Game Modes">
       <div class="ornate-panel levels-panel">
         <div class="panel-header">
-          <div><div class="eyebrow">EXTRA OPERATIONS</div><h2 class="panel-title">SPECIAL GAME MODES</h2></div>
+          <div><div class="eyebrow">EXTRA OPERATIONS // INDEPENDENT RUNS</div><h2 class="panel-title">SPECIAL GAME MODES</h2></div>
           <button id="btn-special-back" class="btn btn-ghost btn-sm" type="button">MAIN MENU</button>
         </div>
         <div class="settings-list">
-          <button id="mode-time" class="btn btn-primary menu-btn" type="button">TIME CHALLENGE</button>
-          <button id="mode-survival" class="btn btn-secondary menu-btn" type="button">SURVIVAL CHALLENGE</button>
-          <button id="mode-treasure" class="btn btn-secondary menu-btn" type="button">TREASURE HUNT</button>
-          <button id="mode-boss-rush" class="btn btn-danger menu-btn" type="button">BOSS RUSH</button>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>TIME CHALLENGE</h3>
+              <p>Sprint across overdrive lifts &amp; drone patrols to gather 3 Time Crystals within 60s.</p>
+              <p id="mode-meta-time" class="mono">Reward: +150c • Ready</p>
+            </div>
+            <button id="mode-time" class="btn btn-primary btn-sm" type="button">TIME CHALLENGE</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>SURVIVAL CHALLENGE</h3>
+              <p>Endure 3 escalating waves (Hunter, Sentry Reinforcements &amp; Laser Sweep) for 60s.</p>
+              <p id="mode-meta-survival" class="mono">Reward: +150c • Ready</p>
+            </div>
+            <button id="mode-survival" class="btn btn-secondary btn-sm" type="button">SURVIVAL CHALLENGE</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>TREASURE HUNT</h3>
+              <p>Explore vaulted platforms &amp; magnetic lift corridors to claim all 6 Ancient Relics within 90s.</p>
+              <p id="mode-meta-treasure" class="mono">Reward: +300c • Ready</p>
+            </div>
+            <button id="mode-treasure" class="btn btn-secondary btn-sm" type="button">TREASURE HUNT</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>BOSS RUSH</h3>
+              <p>Defeat Shadow Titan, Inferno Machine &amp; Amber Overlord back-to-back within 180s (+1 ♥ per boss).</p>
+              <p id="mode-meta-boss-rush" class="mono">Reward: +500c • Ready</p>
+            </div>
+            <button id="mode-boss-rush" class="btn btn-danger btn-sm" type="button">BOSS RUSH</button>
+          </div>
         </div>
       </div>
     </section>

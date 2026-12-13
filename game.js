@@ -2005,8 +2005,9 @@
     }
 
     bakeChamberStatic(level, force = false) {
-      if (!force && this.bakedLevelId === level.id) return;
-      this.bakedLevelId = level.id;
+      const cacheKey = level.cacheKey || level.id;
+      if (!force && this.bakedLevelId === cacheKey) return;
+      this.bakedLevelId = cacheKey;
       const ctx = this.staticCtx;
       const W = this.width;
       const H = this.height;
@@ -5448,6 +5449,7 @@
       if (btnSpecialModes) {
         btnSpecialModes.addEventListener('click', () => {
           this.triggerButtonFeedback(btnSpecialModes);
+          this.renderSpecialModes();
           this.setState(GAME_STATES.SPECIAL_MODES);
         });
       }
@@ -6147,7 +6149,7 @@
         collected: false
       }));
       this.worldCoins = (levelConfig.worldCoins || []).map((c) => ({ ...c, collected: false }));
-      if (this.worldCoins.length === 0) {
+      if (!this.specialMode && this.worldCoins.length === 0) {
         const xs = [260, 640, 980];
         this.worldCoins = xs.map((x, i) => ({
           id: `L${levelConfig.id}-C${i + 1}`,
@@ -6157,8 +6159,10 @@
           collected: false
         }));
       }
-      for (const coin of this.worldCoins) {
-        coin.collected = this.progression.collectedWorldCoins.has(`${levelConfig.id}:${coin.id}`);
+      if (!this.specialMode) {
+        for (const coin of this.worldCoins) {
+          coin.collected = this.progression.collectedWorldCoins.has(`${levelConfig.id}:${coin.id}`);
+        }
       }
       this.powerUps = Array.isArray(levelConfig.powerUps)
         ? levelConfig.powerUps.map((pu) => ({ ...pu, active: false }))
@@ -6625,67 +6629,187 @@
       }
     }
 
+    renderSpecialModes() {
+      const p = this.progression;
+      const modes = [
+        ['time', 150, 'best'],
+        ['survival', 150, 'survived'],
+        ['treasure', 300, 'best'],
+        ['boss-rush', 500, 'best']
+      ];
+      for (const [id, baseReward, kind] of modes) {
+        const metaEl = document.getElementById(`mode-meta-${id}`);
+        if (!metaEl) continue;
+        const rec = p.modeRecords[id];
+        const claimed = p.modeRewards.has(id);
+        const bestTxt = rec && rec.bestTime !== null
+          ? (kind === 'survived' ? `${Math.floor(rec.bestTime)}s` : formatTime(rec.bestTime))
+          : '--:--';
+        const clears = rec ? Number(rec.completions || 0) : 0;
+        metaEl.textContent = `Reward: ${claimed ? `+${baseReward}c Claimed` : `+${baseReward}c First Clear`} • Best: ${bestTxt} • Clears: ${clears}`;
+      }
+    }
+
     startSpecialMode(mode) {
       this.specialMode = mode;
+      const modeConfigs = {
+        time: {
+          id: 5,
+          cacheKey: 'special-time',
+          code: 'TIME',
+          name: 'Time Challenge',
+          theme: 'amber',
+          puzzleType: 'special',
+          crystalTarget: 3,
+          abilityName: 'ENERGY SHIELD (F)',
+          parTimeSeconds: 60,
+          platforms: [
+            { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+            { x: 240, y: 510, w: 150, h: 24, style: 'ledge', pillar: true },
+            { x: 545, y: 390, w: 175, h: 24, style: 'ledge', pillar: true },
+            { x: 890, y: 470, w: 185, h: 24, style: 'ledge', pillar: true }
+          ],
+          movingPlatforms: [
+            { id: 'M_TIME1', x: 400, y: 460, w: 110, h: 22, axis: 'x', min: 395, max: 525, speed: 95, dir: 1 }
+          ],
+          crystals: [
+            { id: 'TIME1', x: 315, y: 510, scale: 1 },
+            { id: 'TIME2', x: 632, y: 390, scale: 1 },
+            { id: 'TIME3', x: 982, y: 470, scale: 1 }
+          ],
+          sentinels: [
+            { id: 'E_TIME1', type: 'patrol', label: 'Chrono Drone', x: 560, y: 390, w: 30, h: 40, minX: 548, maxX: 716, speed: 78, dir: 1 }
+          ],
+          powerUps: [
+            { id: 'PU_TIME_SPD', type: 'speed', x: 205, y: 620, duration: 10 },
+            { id: 'PU_TIME_JMP', type: 'jump', x: 475, y: 620, duration: 10 }
+          ],
+          banner: 'TIME CHALLENGE: Grab Speed/Jump orbs & claim all 3 crystals in 60s!'
+        },
+        survival: {
+          id: 6,
+          cacheKey: 'special-survival',
+          code: 'SURV',
+          name: 'Survival Challenge',
+          theme: 'cavern',
+          puzzleType: 'special',
+          crystalTarget: 0,
+          abilityName: 'SURVIVAL PULSE (F)',
+          parTimeSeconds: 60,
+          platforms: [
+            { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+            { x: 250, y: 500, w: 165, h: 24, style: 'ledge', pillar: true },
+            { x: 545, y: 420, w: 190, h: 24, style: 'ledge', pillar: true },
+            { x: 875, y: 500, w: 165, h: 24, style: 'ledge', pillar: true }
+          ],
+          sentinels: [
+            { id: 'SUR1', type: 'guard', label: 'Hunter', x: 520, homeX: 520, y: 620, w: 34, h: 44, minX: 250, maxX: 980, speed: 76, chaseSpeed: 118, detectRange: 190, dir: 1 },
+            { id: 'SUR2', type: 'patrol', label: 'Drone', x: 860, y: 620, w: 32, h: 42, minX: 600, maxX: 1120, speed: 96, dir: -1 }
+          ],
+          powerUps: [
+            { id: 'PU_SUR_SHD', type: 'shield', x: 640, y: 420, duration: 8 }
+          ],
+          banner: 'SURVIVAL WAVE 1/3: Evade Hunter & Drone for 60s!'
+        },
+        treasure: {
+          id: 10,
+          cacheKey: 'special-treasure',
+          code: 'HUNT',
+          name: 'Treasure Hunt',
+          theme: 'castle',
+          puzzleType: 'special',
+          crystalTarget: 0,
+          abilityName: 'TREASURE SCAN (F)',
+          parTimeSeconds: 90,
+          platforms: [
+            { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+            { x: 220, y: 520, w: 160, h: 24, style: 'ledge', pillar: true },
+            { x: 470, y: 430, w: 195, h: 24, style: 'ledge', pillar: true },
+            { x: 830, y: 470, w: 205, h: 24, style: 'ledge', pillar: true },
+            { x: 1050, y: 390, w: 155, h: 24, style: 'ledge', pillar: true }
+          ],
+          movingPlatforms: [
+            { id: 'M_TR_LIFT', x: 720, y: 540, w: 88, h: 22, axis: 'y', min: 430, max: 585, speed: 85, dir: -1 }
+          ],
+          worldCoins: [
+            { id: 'TR1', x: 295, y: 520, value: 25 },
+            { id: 'TR2', x: 565, y: 430, value: 25 },
+            { id: 'TR3', x: 640, y: 620, value: 25 },
+            { id: 'TR4', x: 930, y: 470, value: 35, hidden: true },
+            { id: 'TR5', x: 1060, y: 620, value: 25 },
+            { id: 'TR6', x: 1128, y: 390, value: 45, hidden: true }
+          ],
+          sentinels: [
+            { id: 'TR_GUARD', type: 'patrol', label: 'Vault Watcher', x: 845, y: 470, w: 32, h: 42, minX: 835, maxX: 1030, speed: 68, dir: 1 }
+          ],
+          powerUps: [
+            { id: 'PU_TR_MAG', type: 'speed', x: 190, y: 620, duration: 10 }
+          ],
+          banner: 'TREASURE HUNT: Explore ledges & lifts to find all 6 Ancient Relics!'
+        },
+        'boss-rush': {
+          id: 11,
+          cacheKey: 'special-boss-rush',
+          code: 'RUSH',
+          name: 'Boss Rush',
+          theme: 'castle',
+          puzzleType: 'special-boss-rush',
+          crystalTarget: 0,
+          abilityName: 'GAUNTLET PULSE (F)',
+          parTimeSeconds: 180,
+          platforms: [
+            { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
+            { x: 270, y: 500, w: 155, h: 24, style: 'ledge', pillar: true },
+            { x: 560, y: 430, w: 165, h: 24, style: 'ledge', pillar: true },
+            { x: 860, y: 500, w: 155, h: 24, style: 'ledge', pillar: true }
+          ],
+          sentinels: LEVEL_CONFIGS.find((l) => l.id === 11).sentinels.map((bot) => ({ ...bot })),
+          powerUps: [
+            { id: 'PU_BR_SHD', type: 'shield', x: 345, y: 500, duration: 8 },
+            { id: 'PU_BR_SPD', type: 'speed', x: 935, y: 500, duration: 8 }
+          ],
+          banner: 'BOSS RUSH 1/3: Shadow Titan! Press F/Shift to Expose, then Stomp!'
+        }
+      };
+      const cfg = modeConfigs[mode] || modeConfigs.time;
       const common = {
-        id: 100,
-        code: 'EXTRA',
-        name: mode === 'time' ? 'Time Challenge' : mode === 'survival' ? 'Survival Challenge' : mode === 'treasure' ? 'Treasure Hunt' : 'Boss Rush',
-        puzzleType: 'special',
-        crystalTarget: mode === 'time' ? 3 : 0,
+        id: cfg.id,
+        cacheKey: cfg.cacheKey,
+        code: cfg.code,
+        name: cfg.name,
+        theme: cfg.theme,
+        puzzleType: cfg.puzzleType,
+        crystalTarget: cfg.crystalTarget,
         implemented: true,
-        abilityName: 'MODE ABILITY (F)',
+        abilityName: cfg.abilityName,
         spawn: { x: 120, y: 620 },
         gate: { x: 1180, y: 620 },
         door: { x: 1080, y: 620, w: 28, h: 112 },
-        platforms: [
-          { x: 0, y: 620, w: 1280, h: 100, style: 'bedrock' },
-          { x: 280, y: 500, w: 150, h: 24, style: 'ledge', pillar: true },
-          { x: 560, y: 430, w: 150, h: 24, style: 'ledge', pillar: true },
-          { x: 840, y: 500, w: 150, h: 24, style: 'ledge', pillar: true }
-        ],
+        platforms: cfg.platforms,
+        movingPlatforms: cfg.movingPlatforms || [],
         blocks: [],
-        crystals: mode === 'time' ? [
-          { id: 'TIME1', x: 340, y: 500, scale: 1 },
-          { id: 'TIME2', x: 635, y: 430, scale: 1 },
-          { id: 'TIME3', x: 915, y: 500, scale: 1 }
-        ] : [],
-        worldCoins: mode === 'treasure' ? [
-          { id: 'TR1', x: 180, y: 520, value: 25 },
-          { id: 'TR2', x: 350, y: 480, value: 25 },
-          { id: 'TR3', x: 620, y: 410, value: 25 },
-          { id: 'TR4', x: 900, y: 480, value: 25 },
-          { id: 'TR5', x: 1050, y: 520, value: 25 },
-          { id: 'TR6', x: 1125, y: 420, value: 25 }
-        ] : [],
-        sentinels: [],
+        crystals: cfg.crystals || [],
+        worldCoins: cfg.worldCoins || [],
+        sentinels: cfg.sentinels || [],
+        powerUps: cfg.powerUps || [],
         gears: [],
         solenoids: [],
         pistons: [],
         lanterns: [],
         conduits: [],
         hazards: [],
-        parTimeSeconds: mode === 'time' ? 60 : mode === 'survival' ? 60 : mode === 'treasure' ? 90 : 180
+        parTimeSeconds: cfg.parTimeSeconds
       };
-      if (mode === 'survival') {
-        common.sentinels = [
-          { id: 'SUR1', type: 'guard', label: 'Hunter', x: 520, homeX: 520, y: 620, w: 34, h: 44, minX: 280, maxX: 900, speed: 75, chaseSpeed: 115, detectRange: 180, dir: 1 },
-          { id: 'SUR2', type: 'patrol', label: 'Drone', x: 820, y: 620, w: 32, h: 42, minX: 650, maxX: 1080, speed: 95, dir: -1 }
-        ];
-      }
-      if (mode === 'boss-rush') {
-        const first = LEVEL_CONFIGS.find((l) => l.id === 11);
-        common.sentinels = first.sentinels.map((bot) => ({ ...bot }));
-        common.puzzleType = 'special-boss-rush';
-      }
       this.specialModeState = {
-        remaining: mode === 'time' ? 60 : mode === 'survival' ? 60 : mode === 'treasure' ? 90 : 180,
+        remaining: cfg.parTimeSeconds,
         survived: 0,
+        wave: 1,
         bossIndex: 11,
         complete: false
       };
       this.loadChamber(common);
       this.setState(GAME_STATES.PLAYING);
+      this.showTemporaryBanner(cfg.banner, 2.5);
     }
 
     updateSpecialMode(dt) {
@@ -6704,7 +6828,52 @@
         }
       } else {
         state.survived += dt;
+        this.countdownRemaining = Math.max(0, 60 - state.survived);
+        if (state.wave === 1 && state.survived >= 20) {
+          state.wave = 2;
+          for (const bot of this.sentinels) {
+            bot.speed = Math.round((bot.speed || 75) * 1.15);
+            if (bot.chaseSpeed) bot.chaseSpeed = Math.round(bot.chaseSpeed * 1.15);
+          }
+          this.sentinels.push({
+            id: 'SUR3',
+            type: 'patrol',
+            label: 'Sky Sentry',
+            x: 560,
+            y: 420,
+            w: 30,
+            h: 40,
+            minX: 548,
+            maxX: 730,
+            speed: 88,
+            dir: 1,
+            hitTimer: 0,
+            stunTimer: 0,
+            pauseTimer: 0
+          });
+          this.powerUps.push({ id: 'PU_SUR_SPD', type: 'speed', x: 330, y: 500, active: false, duration: 8 });
+          this.sound.playAlert ? this.sound.playAlert() : this.sound.playAbilityPulse();
+          this.showTemporaryBanner('WAVE 2/3 — Sky Sentry Joined & Speed Boost Dropped!', 2.4);
+        } else if (state.wave === 2 && state.survived >= 40) {
+          state.wave = 3;
+          this.hazardLasers.push({
+            x1: 590,
+            y1: 420,
+            x2: 590,
+            y2: 620,
+            cycle: 4.0,
+            onTime: 1.7,
+            phase: 0.4,
+            active: false,
+            warning: false
+          });
+          this.powerUps.push({ id: 'PU_SUR_SHD2', type: 'shield', x: 955, y: 500, active: false, duration: 8 });
+          this.sound.playAbilityPulse();
+          this.showTemporaryBanner('FINAL WAVE 3/3 — Sweeping Core Laser Active! Hold 20s!', 2.5);
+        }
         if (state.survived >= 60) {
+          state.survived = 60;
+          this.countdownRemaining = 0;
           this.specialModeState.complete = true;
           this.completeSpecialMode(true);
           return;
@@ -6728,6 +6897,18 @@
             state.bossIndex += 1;
             const next = LEVEL_CONFIGS.find((l) => l.id === state.bossIndex);
             if (next) {
+              const maxH = this.maxHearts || 3;
+              const healed = this.hearts < maxH;
+              if (healed) this.hearts = Math.min(maxH, this.hearts + 1);
+              this.abilityCooldown = 0;
+              this.powerUps.push({
+                id: `PU_BR_${state.bossIndex}`,
+                type: state.bossIndex === 12 ? 'shield' : 'speed',
+                x: 640,
+                y: 430,
+                active: false,
+                duration: 8
+              });
               this.sentinels = next.sentinels.map((bot) => ({
                 ...bot,
                 homeX: bot.homeX || bot.x,
@@ -6750,7 +6931,11 @@
                 blinkTargetX: null,
                 stage: 1
               }));
-              this.showTemporaryBanner(`Boss Rush: ${next.name} incoming!`, 2.2);
+              this.sound.playCoreCharge();
+              this.showTemporaryBanner(
+                `Boss ${state.bossIndex - 10}/3: ${next.name} incoming!${healed ? ' (+1 ♥ Recovered)' : ''}`,
+                2.5
+              );
             }
           }
         }
@@ -6762,32 +6947,58 @@
       this.timeoutTriggered = true;
       this.stopTimer();
       this.stopLoop();
+      this.sound.playVictory();
       const mode = this.specialMode;
       const recordKey = mode;
       const state = this.specialModeState;
-      const timeUsed = mode === 'survival' ? 60 : (this.activeLevel.parTimeSeconds || 90) - state.remaining;
+      const timeUsed = mode === 'survival'
+        ? Math.min(60, Math.round(state.survived || 60))
+        : Math.max(0, (this.activeLevel.parTimeSeconds || 90) - state.remaining);
       const current = this.progression.modeRecords[recordKey];
       const record = current || { bestTime: null, completions: 0 };
       record.completions = (record.completions || 0) + 1;
-      if (mode !== 'survival' && (record.bestTime === null || timeUsed < record.bestTime)) record.bestTime = timeUsed;
-      if (mode === 'survival' && (!record.bestTime || state.survived > record.bestTime)) record.bestTime = state.survived;
+      if (mode !== 'survival' && (record.bestTime === null || timeUsed < record.bestTime)) {
+        record.bestTime = timeUsed;
+      }
+      if (mode === 'survival' && (!record.bestTime || state.survived > record.bestTime)) {
+        record.bestTime = state.survived;
+      }
       this.progression.modeRecords[recordKey] = record;
+
+      let coinsAwarded = 0;
+      const unlockedAch = [];
       if (!this.progression.modeRewards.has(recordKey)) {
         this.progression.modeRewards.add(recordKey);
-        this.progression.addCoins(mode === 'boss-rush' ? 500 : mode === 'treasure' ? 300 : 150);
-        this.showRewardNotice(`${mode === 'boss-rush' ? 'Boss Rush' : mode} reward: coins earned`);
+        const firstCoins = mode === 'boss-rush' ? 500 : mode === 'treasure' ? 300 : 150;
+        coinsAwarded += firstCoins;
+        unlockedAch.push(...this.progression.addCoins(firstCoins));
+      } else {
+        const replayBonus = mode === 'boss-rush' ? 60 : mode === 'treasure' ? 35 : 25;
+        coinsAwarded += replayBonus;
+        unlockedAch.push(...this.progression.addCoins(replayBonus));
       }
+      const achBonus = unlockedAch.reduce((s, a) => s + (a.rewardCoins || 0), 0);
+      const totalEarned = coinsAwarded + achBonus;
       this.progression.save();
+      this.updateHUD();
+      const achMsg = this.formatAchievementUnlockNotice(unlockedAch);
+      this.showRewardNotice(
+        `${this.activeLevel.name} Cleared! +${totalEarned} Amber Coins${achMsg ? ` • ${achMsg}` : ''}`
+      );
+
       this.dom.completeEyebrow.textContent = 'SPECIAL MODE COMPLETE';
       this.dom.completeTitle.textContent = mode === 'boss-rush' ? 'Boss Rush Cleared!' : 'Challenge Complete!';
-      this.dom.completeCopy.textContent = mode === 'survival' ? 'You survived the full encounter.' : 'The special objective was completed.';
+      this.dom.completeCopy.textContent = mode === 'survival'
+        ? `Survived all 3 waves with ${this.hearts}/${this.maxHearts || 3} ♥ (+${totalEarned}c earned).`
+        : `${this.activeLevel.name} objective mastered in ${formatTime(timeUsed)} (+${totalEarned}c earned).`;
       this.dom.completeTime.textContent = formatTime(Math.max(0, timeUsed));
       this.dom.completeBestTime.textContent = record.bestTime !== null ? formatTime(record.bestTime) : '--:--';
-      this.dom.completeCrystals.textContent = 'Challenge Reward Saved';
+      this.dom.completeCrystals.textContent = `Clears: ${record.completions} (+${totalEarned}c)`;
       this.dom.completeCode.textContent = mode.toUpperCase();
       this.dom.btnNextLevel.classList.add('hidden');
       this.dom.btnPlayAgain.classList.remove('hidden');
       this.puzzleSolved = true;
+      this.renderSpecialModes();
       this.setState(GAME_STATES.CHAMBER_COMPLETE);
     }
 
@@ -7368,6 +7579,10 @@
         this.buildLevelRegistry();
       }
 
+      if (newState === GAME_STATES.SPECIAL_MODES) {
+        this.renderSpecialModes();
+      }
+
       this.syncTouchVisibility();
       if (newState === GAME_STATES.PLAYING) {
         this.input.syncPrevFromHeld();
@@ -7565,7 +7780,10 @@
       this.dom.completeTitle.textContent = 'Game Over';
       this.dom.completeCopy.textContent = `${reason} Progress remains saved—retry chamber or return to menu.`;
       this.dom.completeTime.textContent = formatTime(Math.max(0, this.elapsedSeconds));
-      const bestSeconds = !this.specialMode && this.activeLevel ? this.progression.getBestTime(this.activeLevel.id) : null;
+      const modeRec = this.specialMode ? this.progression.modeRecords[this.specialMode] : null;
+      const bestSeconds = this.specialMode
+        ? (modeRec && modeRec.bestTime !== null ? modeRec.bestTime : null)
+        : (this.activeLevel ? this.progression.getBestTime(this.activeLevel.id) : null);
       this.dom.completeBestTime.textContent = bestSeconds !== null ? formatTime(bestSeconds) : '--:--';
       this.dom.completeCrystals.textContent = `${this.collectedCount} / ${this.activeLevel ? this.activeLevel.crystalTarget : 0}`;
       this.dom.completeCode.textContent = this.specialMode ? this.specialMode.toUpperCase() : (this.activeLevel ? this.activeLevel.code : 'G0708');
@@ -7648,12 +7866,14 @@
       }
       if (this.specialMode) {
         if (this.specialMode === 'survival') {
-          this.dom.hudCrystals.textContent = `Survived: ${Math.floor(this.specialModeState.survived || 0)} / 60s`;
+          this.dom.hudCrystals.textContent = `Wave ${this.specialModeState.wave || 1}/3 • ${Math.floor(this.specialModeState.survived || 0)}/60s`;
         } else if (this.specialMode === 'treasure') {
           const found = this.worldCoins.filter((coin) => coin.collected).length;
           this.dom.hudCrystals.textContent = `Treasures: ${found}/${this.worldCoins.length}`;
         } else if (this.specialMode === 'boss-rush') {
-          this.dom.hudCrystals.textContent = `Boss: ${this.specialModeState.bossIndex}/13`;
+          const bossCfg = LEVEL_CONFIGS.find((l) => l.id === this.specialModeState.bossIndex);
+          const bossIdx = Math.max(1, (this.specialModeState.bossIndex || 11) - 10);
+          this.dom.hudCrystals.textContent = `Boss ${bossIdx}/3: ${bossCfg ? bossCfg.name : ''}`;
         } else {
           this.dom.hudCrystals.textContent = `Crystals: ${this.collectedCount}/${this.activeLevel.crystalTarget}`;
         }
@@ -7751,7 +7971,10 @@
           }
         }
       }
-      const best = this.progression.getBestTime(this.activeLevel.id);
+      const modeRecBest = this.specialMode && this.progression.modeRecords[this.specialMode]
+        ? this.progression.modeRecords[this.specialMode].bestTime
+        : null;
+      const best = this.specialMode ? modeRecBest : this.progression.getBestTime(this.activeLevel.id);
       this.dom.hudBestTime.textContent = `Best: ${best !== null ? formatTime(best) : '--:--'}`;
       const maxH = this.maxHearts || 3;
       if (this.dom.hudHearts) {
@@ -8138,7 +8361,7 @@
           this.checkCastleFinaleUnlock(true);
         } else if (this.activeLevel.puzzleType === 'maze') {
           this.checkMazeUnlock(true);
-        } else if (this.activeLevel.puzzleType === 'crystals_charge') {
+        } else if (this.activeLevel.puzzleType === 'crystals_charge' && !this.specialMode) {
           const bossRes = this.progression.markBossDefeated(this.activeLevel.id);
           this.buildLevelRegistry();
           this.updateHUD();
@@ -8150,9 +8373,9 @@
           if (this.collectedCount >= this.activeLevel.crystalTarget && nodesReady) {
             this.showTemporaryBanner('Guardian Down! Charge the Central Core Pedestal (E)!', 2.2);
           }
-        } else if (this.activeLevel.puzzleType === 'boss_shadow' ||
+        } else if (!this.specialMode && (this.activeLevel.puzzleType === 'boss_shadow' ||
                    this.activeLevel.puzzleType === 'boss_inferno' ||
-                   this.activeLevel.puzzleType === 'boss_overlord') {
+                   this.activeLevel.puzzleType === 'boss_overlord')) {
           const bossRes = this.progression.markBossDefeated(this.activeLevel.id);
           this.puzzleSolved = true;
           this.door.isOpen = true;
@@ -8439,7 +8662,9 @@
       });
       const count = this.collectedCount;
       this.sound.playCrystalCollect(count - 1);
-      this.progression.recordCrystalCount(this.activeLevel.id, count);
+      if (!this.specialMode) {
+        this.progression.recordCrystalCount(this.activeLevel.id, count);
+      }
 
       const pt = this.activeLevel.puzzleType;
       if (pt === 'crystals_charge') {
@@ -8648,17 +8873,22 @@
         const box = { x: coin.x - 10, y: coin.y - 20, w: 20, h: 20 };
         if (dronePickup || rectsOverlap(this.player, box)) {
           coin.collected = true;
-          const coinKey = `${this.activeLevel.id}:${coin.id}`;
+          const coinKey = this.specialMode
+            ? `special-${this.specialMode}:${coin.id}`
+            : `${this.activeLevel.id}:${coin.id}`;
           const isSecCoin = Boolean(coin.hidden || coin.id.includes('SECRET'));
           this.sound.playCoinCollect(isSecCoin);
           if (!this.progression.collectedWorldCoins.has(coinKey)) {
             this.progression.collectedWorldCoins.add(coinKey);
-            if (isSecCoin) this.progression.secretCollectibles.add(coinKey);
+            if (isSecCoin && !this.specialMode) this.progression.secretCollectibles.add(coinKey);
             const achUnlocked = this.progression.addCoins(coin.value || 10);
             const achMsg = this.formatAchievementUnlockNotice(achUnlocked);
             this.showRewardNotice(
               `${isSecCoin ? `Secret Relic! +${coin.value || 10} Amber Coins` : `+${coin.value || 10} Amber Coins — coin collected`}${achMsg ? ` • ${achMsg}` : ''}`
             );
+            this.updateHUD();
+          } else if (this.specialMode) {
+            this.progression.addCoins(5);
             this.updateHUD();
           } else {
             this.progression.save();
